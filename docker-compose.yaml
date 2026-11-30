@@ -1,0 +1,20 @@
+services:
+  database:
+    image: postgres:18-alpine
+    container_name: pancomidodb
+    restart: unless-stopped
+    command: postgres -p ${PGPORT}
+    environment:
+      POSTGRES_USER: ${PGUSER}
+      POSTGRES_PASSWORD: ${PGPASSWORD}
+      POSTGRES_DB: ${PGDATABASE}
+    ports:
+      - 0.0.0.0:${PGPORT}:${PGPORT}
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${PGUSER} -d ${PGDATABASE} -p ${PGPORT}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ./database/scripts:/docker-entrypoint-initdb.d

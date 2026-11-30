@@ -1,0 +1,21 @@
+CREATE TABLE pedidos (
+    id_pedido INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+    -- //TODO: DEBERÍA asignarse solito en base a fecha_entrega, si hay para ese día esa, si no hay para ese día, el día anterior.
+    id_produccion INTEGER NOT NULL REFERENCES produccion(id_produccion), 
+    importe NUMERIC(10,1) NOT NULL DEFAULT 0,   -- TODO: Calcular con trigger al agregar/modificar pedido_productos
+    saldo NUMERIC(10,1) NOT NULL DEFAULT 0,     -- TODO: Calcular en base a los pagos y al importe del pedido
+    fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, -- Fecha en que se registró.
+    fecha_entrega TIMESTAMP NOT NULL,           -- Fecha para la que es el pedido.
+    fecha_entregado TIMESTAMP                   -- Fecha y hora en que pasó a estado Entregado
+);
+
+CREATE TABLE pedido_productos (
+    id_pedido   INTEGER NOT NULL REFERENCES pedidos(id_pedido),
+    id_producto INTEGER NOT NULL REFERENCES productos(id_producto),
+    cantidad INTEGER NOT NULL,              -- Cantidad necesaria en unidades
+    peso_unitario INTEGER NOT NULL,         -- Tomada del peso_unitario del producto
+    precio_unitario NUMERIC(10,2) NOT NULL, -- Tomado del precio actual del producto,
+    importe NUMERIC(10,1) NOT NULL GENERATED ALWAYS AS (cantidad * precio_unitario),
+    CONSTRAINT pedido_productos_pk PRIMARY KEY (id_pedido,id_producto)
+);
