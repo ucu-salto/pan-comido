@@ -1,20 +1,23 @@
 class ClienteRepository {
-    public getall()
+    public getAll()
+    {
+        return []
+    }
+    public getById()
+    {
+        return []
+    }
+    public create(cliente: any)
     {
         return []
     }
     
-    public Create(cliente: any)
+    public getByName(name: string)
     {
         return []
     }
     
-    public GetByName(name: string)
-    {
-        return []
-    }
-    
-    public GetByNumber(number: string)
+    public getByNumber(number: string)
     {
         return []
     }
