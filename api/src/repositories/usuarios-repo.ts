@@ -1,4 +1,4 @@
-import type { Usuarios } from "../models/usuarios.ts";
+import type { Usuarios } from "../models/usuarios-models.ts";
 
 class UsuariosRepository {
   public getAll() {
@@ -8,7 +8,7 @@ class UsuariosRepository {
   public getById(id_usuario: number) {
     return [];
   }
-
+  
   public getByEmail(email: string) {
     return [];
   }
