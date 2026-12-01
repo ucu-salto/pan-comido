@@ -8,7 +8,7 @@ class UsuariosRepository {
   public getById(id_usuario: number) {
     return [];
   }
-
+  
   public getByEmail(email: string) {
     return [];
   }

@@ -1,9 +1,9 @@
 import { type FastifyPluginAsync } from 'fastify'
 
-const example: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
+const usuarios: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.get('/', async function (request, reply) {
-    return 'this is an example'
+    return 'this is an usuarios routes'
   })
 }
 
-export default example
+export default usuarios

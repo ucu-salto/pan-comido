@@ -1,9 +1,0 @@
-CREATE TABLE usuarios (
-    id_usuario INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    username VARCHAR(20) NOT NULL UNIQUE,
-    nombre TEXT NOT NULL,
-    email VARCHAR(254) NOT NULL UNIQUE,
-    rol ROL_USUARIO NOT NULL,
-    fecha_desactivado TIMESTAMP,
-    activo BOOLEAN NOT NULL GENERATED ALWAYS AS (fecha_desactivado IS NULL)
-);
