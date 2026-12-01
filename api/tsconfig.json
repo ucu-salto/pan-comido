@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "outDir": "dist",
-    "sourceMap": true,    
+    "sourceMap": true,
     "target": "esnext",
     "module": "nodenext",
     "allowImportingTsExtensions": true,
