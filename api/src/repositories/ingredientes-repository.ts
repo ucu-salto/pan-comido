@@ -1,4 +1,4 @@
-import type { Ingrediente, IngredienteInput } from '../model/ingredientes-models.ts'
+import type { Ingrediente } from '../model/ingredientes-models.ts'
 
 const ingredientes: Ingrediente[] = [
   { id_ingrediente: 1, nombre: 'harina' },
