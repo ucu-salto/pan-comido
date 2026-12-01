@@ -1,4 +1,4 @@
-import type { Producto, ProductoInput } from "../model/producto.ts";
+import type { Producto, ProductoInput } from "../models/producto.ts";
 
 export const productosRepository = {
   async getAll(): Promise<Producto[]> {
