@@ -1,4 +1,4 @@
-interface BaseRepository<T> {
+export interface BaseRepository<T> {
     getAll(): Promise<T[]>;
     getById(id: number): Promise<T | null>;
     create(entity: T): Promise<T>;

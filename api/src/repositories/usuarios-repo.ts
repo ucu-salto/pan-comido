@@ -1,25 +1,20 @@
 import type { Usuarios } from "../models/usuarios-models.ts";
+import type { BaseRepository } from "./base-repo.ts";
 
-class UsuariosRepository {
-  public getAll() {
-    return [];
+class UsuariosRepository implements BaseRepository<Usuarios> {
+  getAll(): Promise<Usuarios[]> {
+    throw new Error("Method not implemented.");
   }
-
-  public getById(id_usuario: number) {
-    return [];
+  getById(id: number): Promise<Usuarios | null> {
+    throw new Error("Method not implemented.");
   }
-  
-  public getByEmail(email: string) {
-    return [];
+  create(entity: Usuarios): Promise<Usuarios> {
+    throw new Error("Method not implemented.");
   }
-
-  public create(usuario: Usuarios) {
+  update(id: number, entity: Partial<Usuarios>): Promise<Usuarios | null> {
+    throw new Error("Method not implemented.");
   }
-
-  public desactivarUsuario(id_usuario: number) {
-  }
-
-  public activarUsuario(id_usuario: number) {
+  delete(id: number): Promise<boolean> {
+    throw new Error("Method not implemented.");
   }
 }
-// capaz haya que modificar que el metodo getbyid() y getbyemail(), sean arrays vacias
