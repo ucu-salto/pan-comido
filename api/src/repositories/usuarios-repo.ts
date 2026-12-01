@@ -1,14 +1,25 @@
-class UsiaroposRepository {
-  public getall() {
+import type { Usuarios } from "../models/usuarios.ts";
+
+class UsuariosRepository {
+  public getAll() {
     return [];
   }
 
-  public getbyid(id_usuario: number) {
+  public getById(id_usuario: number) {
     return [];
   }
 
-  public getbyemail(email: string) {
+  public getByEmail(email: string) {
     return [];
+  }
+
+  public create(usuario: Usuarios) {
+  }
+
+  public desactivarUsuario(id_usuario: number) {
+  }
+
+  public activarUsuario(id_usuario: number) {
   }
 }
 // capaz haya que modificar que el metodo getbyid() y getbyemail(), sean arrays vacias
