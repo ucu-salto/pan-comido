@@ -1,4 +1,4 @@
-import type { Usuarios } from "../models/usuarios.ts";
+import type { Usuarios } from "../models/usuarios-models.ts";
 
 class UsuariosRepository {
   public getAll() {
