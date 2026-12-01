@@ -1,5 +1,5 @@
 import { type FastifyPluginAsync } from "fastify";
-import type { ProductoInput } from "../../models/producto-model.ts";
+import type { ProductoInput } from "../../Models/producto-model.ts";
 import { productosRepository } from "../../repositories/productos-repository.ts";
 /*
 interface ParamsProducto {
