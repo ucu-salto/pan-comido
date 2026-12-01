@@ -1,15 +1,18 @@
-class ClienteRepository {
-    public getall()
+import type { Cliente } from '../models/clientes-model.ts'
+import type { BaseRepository } from './base-repo.ts'
+
+class ClienteRepository implements BaseRepository<any> {
+    public async getAll()
     {
         return []
     }
     
-    public Create(cliente: any)
+    public async create(cliente: any)
     {
         return []
     }
     
-    public GetByName(name: string)
+    public async getById(id: number)
     {
         return []
     }
@@ -17,6 +20,16 @@ class ClienteRepository {
     public GetByNumber(number: string)
     {
         return []
+    }
+
+    public async update(id: number, entity: any)
+    {
+        return null
+    }
+
+    public async delete(id: number)
+    {
+        return false
     }
 
     
