@@ -1,4 +1,0 @@
-CREATE TABLE ingredientes (
-    id_ingrediente INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nombre TEXT NOT NULL
-);
