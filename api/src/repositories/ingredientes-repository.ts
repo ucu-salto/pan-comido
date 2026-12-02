@@ -1,6 +1,7 @@
 import type { Ingrediente, IngredienteInput } from "../models/ingredientes-models.ts";
 import type { BaseRepository } from "./base-repo.ts";
 
+
 class IngredientesRepository implements BaseRepository<Ingrediente> {
   public async getAll(): Promise<Ingrediente[]> {
     throw new Error("No implementado");
