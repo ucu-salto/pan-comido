@@ -4,21 +4,25 @@ import { Cliente as ClienteSchema, type Cliente } from "../../Models/clientes-mo
 import { clienteRepository } from "../../repositories/cliente-repo.ts";
 
 interface ParamsCliente {
-  id: string;
+  id: Number;
 }
 
 const paramsClienteSchema = Type.Object({
-  id: Type.String({ pattern: "^[1-9]\\d*$" }),
+  id: Type.Number({ pattern: "^[1-9]\\d*$" }),
 });
 
 const clientesRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
-  fastify.get("/", async function () {
-    return clienteRepository.getAll();
-  });
+  fastify.get(
+    "/",
+    { schema: { tags: ["clientes"] } },
+    async function () {
+      return clienteRepository.getAll();
+    },
+  );
 
   fastify.get<{ Params: ParamsCliente }>(
     "/:id",
-    { schema: { params: paramsClienteSchema } },
+    { schema: { params: paramsClienteSchema, tags: ["clientes"] } },
     async function (request, reply) {
       const cliente = await clienteRepository.getById(Number(request.params.id));
       if (!cliente) return reply.notFound("Cliente no encontrado");
@@ -28,7 +32,7 @@ const clientesRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
 
   fastify.post<{ Body: Cliente }>(
     "/",
-    { schema: { body: ClienteSchema } },
+    { schema: { body: ClienteSchema, tags: ["clientes"] } },
     async function (request, reply) {
       const cliente = await clienteRepository.create(request.body);
       return reply.code(201).send(cliente);
@@ -41,6 +45,7 @@ const clientesRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
       schema: {
         params: paramsClienteSchema,
         body: Type.Partial(ClienteSchema),
+        tags: ["clientes"],
       },
     },
     async function (request, reply) {
@@ -55,7 +60,7 @@ const clientesRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
 
   fastify.delete<{ Params: ParamsCliente }>(
     "/:id",
-    { schema: { params: paramsClienteSchema } },
+    { schema: { params: paramsClienteSchema, tags: ["clientes"] } },
     async function (request, reply) {
       const eliminado = await clienteRepository.delete(Number(request.params.id));
       if (!eliminado) return reply.notFound("Cliente no encontrado");
