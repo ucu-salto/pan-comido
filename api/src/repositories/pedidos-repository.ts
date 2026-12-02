@@ -1,4 +1,4 @@
-import type { Pedido, PedidoInput } from "../model/pedido.ts";
+import type { Pedido, PedidoInput } from "../Models/pedido-model.ts";
 
 export const pedidosRepository = {
   async getAll(): Promise<Pedido[]> {
