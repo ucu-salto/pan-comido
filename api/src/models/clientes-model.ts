@@ -4,14 +4,14 @@ export const Cliente = Type.Object({
     id: Type.Number(),
     telefono: Type.String(),
     saldo: Type.Number(),
-    ultimoPedido: Type.String({ format: "date-time" }),
-    ultimoPago: Type.String({ format: "date-time" }),
+    ultimoPedido: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
+    ultimoPago: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
 });
 
 export type Cliente = {
     id: number;
     telefono: string;
     saldo: number;
-    ultimoPedido: Date;
-    ultimoPago: Date;
+    ultimoPedido: Date | null;
+    ultimoPago: Date | null;
 }
