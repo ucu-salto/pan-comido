@@ -19,3 +19,21 @@ export const Usuario = Type.Object({
 });
 
 export type Usuario = Type.Static<typeof Usuario>;
+
+export const UsuarioInput = Type.Object({
+  username: Type.String({ minLength: 1, maxLength: 20 }),
+  nombre: Type.String({ minLength: 1 }),
+  email: Type.String({ minLength: 1, maxLength: 254 }),
+  rol: Type.Union([
+    Type.Literal("ADMIN"),
+    Type.Literal("PANADERO"),
+    Type.Literal("RECEPCION"),
+    Type.Literal("CLIENTE"),
+  ]),
+});
+
+export type UsuarioInput = Type.Static<typeof UsuarioInput>;
+
+export const UsuarioParams = Type.Object({
+  id_usuario: Type.Integer(),
+});
