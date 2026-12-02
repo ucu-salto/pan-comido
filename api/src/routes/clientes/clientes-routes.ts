@@ -1,6 +1,9 @@
 import { Type } from "typebox";
 import { type FastifyPluginAsync } from "fastify";
-import { Cliente as ClienteSchema, type Cliente } from "../../Models/clientes-model.ts";
+import {
+  Cliente as ClienteSchema,
+  type Cliente,
+} from "../../models/clientes-model.ts";
 import { clienteRepository } from "../../repositories/cliente-repo.ts";
 
 interface ParamsCliente {
@@ -12,19 +15,17 @@ const paramsClienteSchema = Type.Object({
 });
 
 const clientesRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
-  fastify.get(
-    "/",
-    { schema: { tags: ["clientes"] } },
-    async function () {
-      return clienteRepository.getAll();
-    },
-  );
+  fastify.get("/", { schema: { tags: ["clientes"] } }, async function () {
+    return clienteRepository.getAll();
+  });
 
   fastify.get<{ Params: ParamsCliente }>(
     "/:id",
     { schema: { params: paramsClienteSchema, tags: ["clientes"] } },
     async function (request, reply) {
-      const cliente = await clienteRepository.getById(Number(request.params.id));
+      const cliente = await clienteRepository.getById(
+        Number(request.params.id),
+      );
       if (!cliente) return reply.notFound("Cliente no encontrado");
       return cliente;
     },
@@ -62,7 +63,9 @@ const clientesRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
     "/:id",
     { schema: { params: paramsClienteSchema, tags: ["clientes"] } },
     async function (request, reply) {
-      const eliminado = await clienteRepository.delete(Number(request.params.id));
+      const eliminado = await clienteRepository.delete(
+        Number(request.params.id),
+      );
       if (!eliminado) return reply.notFound("Cliente no encontrado");
       return reply.code(204).send();
     },

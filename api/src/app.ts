@@ -2,9 +2,12 @@ import * as path from "node:path";
 import AutoLoad, { type AutoloadPluginOptions } from "@fastify/autoload";
 import { type FastifyPluginAsync } from "fastify";
 import { fileURLToPath } from "node:url";
+import { loadEnvFile } from "node:process";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+loadEnvFile(path.join(__dirname, "../../.env"));
 
 export type AppOptions = {
   // Place your custom options for app below here.
