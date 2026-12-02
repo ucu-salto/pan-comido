@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "outDir": "dist",
+<<<<<<< HEAD
     "rootDir": "src",
+=======
+>>>>>>> origin
     "sourceMap": true,
     "target": "esnext",
     "module": "nodenext",
