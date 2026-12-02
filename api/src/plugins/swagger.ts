@@ -3,6 +3,10 @@ import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 
 export default fastifyPlugin(async function (fastify, opt) {
+  const frontUrl = process.env.FRONT_URL;
+  if (!frontUrl) {
+    throw new Error("FRONT_URL environment variable is not defined");
+  }
   await fastify.register(swagger, {
     openapi: {
       openapi: "3.0.0",
@@ -14,6 +18,10 @@ export default fastifyPlugin(async function (fastify, opt) {
       servers: [
         {
           url: "http://localhost:3000",
+          description: "Development server",
+        },
+        {
+          url: frontUrl + "/api",
           description: "Development server",
         },
       ],
