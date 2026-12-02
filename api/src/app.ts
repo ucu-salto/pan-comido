@@ -2,8 +2,6 @@ import * as path from "node:path";
 import AutoLoad, { type AutoloadPluginOptions } from "@fastify/autoload";
 import { type FastifyPluginAsync } from "fastify";
 import { fileURLToPath } from "node:url";
-import swagger from "@fastify/swagger";
-import swaggerUi from "@fastify/swagger-ui";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,18 +18,6 @@ const app: FastifyPluginAsync<AppOptions> = async (
   opts,
 ): Promise<void> => {
   // Place here your custom code!
-  await fastify.register(swagger, {
-    openapi: {
-      info: {
-        title: "Pan Comido API",
-        version: "1.0.0",
-      },
-    },
-  });
-
-  await fastify.register(swaggerUi, {
-    routePrefix: "/docs",
-  });
 
   // Do not touch the following lines
 
@@ -54,6 +40,7 @@ const app: FastifyPluginAsync<AppOptions> = async (
     forceESM: true,
   });
 };
+//esto es de la doc de fastify
 
 export default app;
 export { app, options };
