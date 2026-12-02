@@ -1,14 +1,20 @@
-import type { OnInit } from '@angular/core';
-import { Component } from '@angular/core';
+import { Component, inject, resource } from '@angular/core';
+import { IonContent, IonHeader, IonTitle } from '@ionic/angular';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { ClientesService } from '../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-clientes',
   templateUrl: './clientes.page.html',
   styleUrls: ['./clientes.page.scss'],
-  imports: [],
+  imports: [IonContent, IonHeader, IonTitle, IonToolbar],
 })
-export class ClientesPage implements OnInit {
-  constructor() {}
+export class ClientesPage {
+  private clientesService = inject(ClientesService);
 
-  ngOnInit() {}
+  public clientesResource = resource({
+    loader: async () => {
+      return await this.clientesService.getAll();
+    },
+  });
 }
