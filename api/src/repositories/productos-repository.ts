@@ -1,26 +1,37 @@
-import type { Producto, ProductoInput } from "../models/producto-model.ts";
+import { myPool } from "../db/database.ts";
+import type { Producto } from "../models/producto-model.ts";
+import type { BaseRepository } from "./base-repo.ts";
 
-export const productosRepository = {
+class ProductosRepository implements BaseRepository<Producto> {
   async getAll(): Promise<Producto[]> {
-    throw new Error("No implementado");
-  },
+    const resultado = await myPool.query<Producto>(
+      "SELECT * FROM productos ORDER BY id_producto",
+    );
+    return resultado.rows;
+  }
 
-  async getById(id_producto: number): Promise<Producto | undefined> {
-    throw new Error("No implementado");
-  },
+  async getById(id_producto: number): Promise<Producto | null> {
+    const resultado = await myPool.query<Producto>(
+      "SELECT * FROM productos WHERE id_producto = $1",
+      [id_producto],
+    );
+    return resultado.rows[0] ?? null;
+  }
 
-  async create(datos: ProductoInput): Promise<Producto> {
+  async create(producto: Producto): Promise<Producto> {
     throw new Error("No implementado");
-  },
+  }
 
   async update(
     id_producto: number,
-    datos: ProductoInput,
-  ): Promise<Producto | undefined> {
+    producto: Partial<Producto>,
+  ): Promise<Producto | null> {
     throw new Error("No implementado");
-  },
+  }
 
-  async delete(id_producto: number): Promise<Producto | undefined> {
+  async delete(id_producto: number): Promise<boolean> {
     throw new Error("No implementado");
-  },
-};
+  }
+}
+
+export const productosRepository = new ProductosRepository();
