@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-interface BaseRepository<T> {
-=======
-export interface BaseRepository<T>{
->>>>>>> 7743089 (cambios de clase 2)
+export interface BaseRepository<T> {
     getAll(): Promise<T[]>;
     getById(id: number): Promise<T | null>;
     create(entity: T): Promise<T>;
