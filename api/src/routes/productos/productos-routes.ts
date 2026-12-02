@@ -1,6 +1,6 @@
 import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import Type from "typebox";
-import { Producto } from "../../models/producto-model.ts";
+import { Producto, ProductoInput } from "../../models/producto-model.ts";
 import { productosRepository } from "../../repositories/productos-repository.ts";
 
 const productos: FastifyPluginAsyncTypebox = async (
@@ -37,6 +37,60 @@ const productos: FastifyPluginAsyncTypebox = async (
       );
       if (!producto) return reply.notFound("Producto no encontrado");
       return producto;
+    },
+  });
+
+  fastify.post("/", {
+    schema: {
+      tags: ["productos"],
+      summary: "Crear un producto",
+      body: ProductoInput,
+      response: {
+        201: Producto,
+      },
+    },
+    handler: async function (request, reply) {
+      const producto = await productosRepository.create(request.body);
+      return reply.code(201).send(producto);
+    },
+  });
+
+  fastify.put("/:id_producto", {
+    schema: {
+      tags: ["productos"],
+      summary: "Modificar un producto",
+      params: Type.Object({
+        id_producto: Type.Integer(),
+      }),
+      body: ProductoInput,
+      response: {
+        200: Producto,
+      },
+    },
+    handler: async function (request, reply) {
+      const producto = await productosRepository.update(
+        request.params.id_producto,
+        request.body,
+      );
+      if (!producto) return reply.notFound("Producto no encontrado");
+      return producto;
+    },
+  });
+
+  fastify.delete("/:id_producto", {
+    schema: {
+      tags: ["productos"],
+      summary: "Desactivar un producto",
+      params: Type.Object({
+        id_producto: Type.Integer(),
+      }),
+    },
+    handler: async function (request, reply) {
+      const desactivado = await productosRepository.delete(
+        request.params.id_producto,
+      );
+      if (!desactivado) return reply.notFound("Producto no encontrado");
+      return reply.code(204).send();
     },
   });
 };

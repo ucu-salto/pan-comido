@@ -1,5 +1,5 @@
 import { myPool } from "../db/database.ts";
-import type { Producto } from "../models/producto-model.ts";
+import type { Producto, ProductoInput } from "../models/producto-model.ts";
 import type { BaseRepository } from "./base-repo.ts";
 
 class ProductosRepository implements BaseRepository<Producto> {
@@ -18,19 +18,57 @@ class ProductosRepository implements BaseRepository<Producto> {
     return resultado.rows[0] ?? null;
   }
 
-  async create(producto: Producto): Promise<Producto> {
-    throw new Error("No implementado");
+  async create(producto: ProductoInput): Promise<Producto> {
+    const resultado = await myPool.query<Producto>(
+      `INSERT INTO productos
+        (nombre, descripcion, peso_masa_pronta, peso_unitario, precio_unitario, cantidad_por_lata)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [
+        producto.nombre,
+        producto.descripcion ?? null,
+        producto.peso_masa_pronta,
+        producto.peso_unitario,
+        producto.precio_unitario,
+        producto.cantidad_por_lata,
+      ],
+    );
+    return resultado.rows[0];
   }
 
   async update(
     id_producto: number,
-    producto: Partial<Producto>,
+    producto: ProductoInput,
   ): Promise<Producto | null> {
-    throw new Error("No implementado");
+    const resultado = await myPool.query<Producto>(
+      `UPDATE productos SET
+        nombre = $1,
+        descripcion = $2,
+        peso_masa_pronta = $3,
+        peso_unitario = $4,
+        precio_unitario = $5,
+        cantidad_por_lata = $6
+       WHERE id_producto = $7
+       RETURNING *`,
+      [
+        producto.nombre,
+        producto.descripcion ?? null,
+        producto.peso_masa_pronta,
+        producto.peso_unitario,
+        producto.precio_unitario,
+        producto.cantidad_por_lata,
+        id_producto,
+      ],
+    );
+    return resultado.rows[0] ?? null;
   }
 
   async delete(id_producto: number): Promise<boolean> {
-    throw new Error("No implementado");
+    const resultado = await myPool.query(
+      "UPDATE productos SET fecha_desactivado = NOW() WHERE id_producto = $1",
+      [id_producto],
+    );
+    return resultado.rowCount === 1;
   }
 }
 

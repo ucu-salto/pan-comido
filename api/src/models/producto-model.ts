@@ -18,11 +18,13 @@ export const Producto = Type.Object({
 
 export type Producto = Static<typeof Producto>;
 
-export interface ProductoInput {
-  nombre: string;
-  descripcion?: string | null;
-  peso_masa_pronta: number;
-  peso_unitario: number;
-  precio_unitario: number;
-  cantidad_por_lata: number;
-}
+export const ProductoInput = Type.Object({
+  nombre: Type.String(),
+  descripcion: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+  peso_masa_pronta: Type.Number(),
+  peso_unitario: Type.Integer(),
+  precio_unitario: Type.Number(),
+  cantidad_por_lata: Type.Integer(),
+});
+
+export type ProductoInput = Static<typeof ProductoInput>;
