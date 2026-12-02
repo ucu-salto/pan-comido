@@ -1,5 +1,5 @@
 import { myPool } from "../db/database.ts";
-import type { Cliente } from "../Models/clientes-model.ts";
+import type { Cliente } from "../models/clientes-model.ts";
 import type { BaseRepository } from "./base-repo.ts";
 
 class ClienteRepository implements BaseRepository<Cliente> {
