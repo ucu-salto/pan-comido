@@ -6,23 +6,23 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
-    path:"admin/productos",
+    path: 'admin/productos',
     loadChildren: () => import('./routes/productos.routes').then((m) => m.productosRoutes),
   },
-    {
-    path:"admin/usuarios",
+  {
+    path: 'admin/usuarios',
     loadChildren: () => import('./routes/usuarios.routes').then((m) => m.usuariosRoutes),
   },
-    {
-    path:"admin/ingredientes",
+  {
+    path: 'admin/ingredientes',
     loadChildren: () => import('./routes/ingredientes.routes').then((m) => m.ingredientesRoutes),
   },
-      {
-    path:"admin/clientes",
+  {
+    path: 'admin/clientes',
     loadChildren: () => import('./routes/clientes.routes').then((m) => m.clientesRoutes),
   },
   {
-    path:"admin/producciones",
+    path: 'admin/producciones',
     loadChildren: () => import('./routes/producciones.routes').then((m) => m.produccionesRoutes),
   },
   {
@@ -30,4 +30,5 @@ export const routes: Routes = [
     redirectTo: 'home',
     pathMatch: 'full',
   },
+
 ];
