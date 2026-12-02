@@ -1,0 +1,5 @@
+<ion-content>usuarios works</ion-content>
+
+@for (usuario of this.usuariosResource.value()||[]; track $index){
+<p>{{ usuario.nombre }}</p>
+}
