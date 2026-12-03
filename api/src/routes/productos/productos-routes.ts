@@ -55,14 +55,14 @@ const productos: FastifyPluginAsyncTypebox = async (
     },
   });
 
-  fastify.put("/:id_producto", {
+  fastify.patch("/:id_producto", {
     schema: {
       tags: ["productos"],
-      summary: "Modificar un producto",
+      summary: "Editar un producto",
       params: Type.Object({
         id_producto: Type.Integer(),
       }),
-      body: ProductoInput,
+      body: Type.Partial(ProductoInput),
       response: {
         200: Producto,
       },
