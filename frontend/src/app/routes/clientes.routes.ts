@@ -1,5 +1,4 @@
 import type { Routes } from '@angular/router';
-import path from 'path/win32';
 
 export const clientesRoutes: Routes = [
 {
