@@ -8,7 +8,6 @@ import type { BaseRepository } from "./base-repo.ts";
 
 const COLUMNAS_ACTUALIZABLES = [
   "fecha",
-  "numero",
   "inicio",
   "fecha_inicio",
   "fecha_fin",
@@ -34,11 +33,19 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
     const resultado = await myPool.query<Produccion>(
       `INSERT INTO produccion
         (fecha, numero, inicio, fecha_inicio, fecha_fin)
-       VALUES ($1, COALESCE($2, 1), COALESCE($3, 1), $4, $5)
+       VALUES (
+         $1,
+         COALESCE(
+           (SELECT MAX(numero) + 1 FROM produccion WHERE fecha = $1),
+           1
+         ),
+         COALESCE($2, 1),
+         $3,
+         $4
+       )
        RETURNING *`,
       [
         datos.fecha,
-        datos.numero ?? null,
         datos.inicio ?? null,
         datos.fecha_inicio ?? null,
         datos.fecha_fin ?? null,
