@@ -4,4 +4,36 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content></ion-content>
+<ion-content>
+  @if (ingredientesResource.isLoading()) {
+    <p>Cargando ingredientes...</p>
+  } @else if (ingredientesResource.error()) {
+    <p>No se pudieron cargar los ingredientes.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (
+          ingrediente of ingredientesResource.value() ?? [];
+          track ingrediente.id_ingrediente
+        ) {
+          <tr>
+            <td>{{ ingrediente.id_ingrediente }}</td>
+            <td>{{ ingrediente.nombre }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="2">
+              Todavía no se registraron ingredientes.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</ion-content>
