@@ -1,13 +1,59 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import {
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonText,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { IngredientesService } from '../../../services/api/ingredientes.service';
 
 @Component({
   selector: 'app-ingredientes-crear',
   templateUrl: './ingredientes-crear.page.html',
   styleUrls: ['./ingredientes-crear.page.scss'],
-  imports: [],
+  imports: [
+    FormsModule,
+    RouterLink,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonText,
+    IonTitle,
+    IonToolbar,
+  ],
 })
-export class IngredientesCrearPage implements OnInit {
-  constructor() {}
+export class IngredientesCrearPage {
+  private readonly ingredientesService = inject(IngredientesService);
+  private readonly router = inject(Router);
 
-  ngOnInit() {}
+  public nombre = '';
+  public guardando = false;
+  public errorMessage = '';
+
+  async guardar(): Promise<void> {
+    const nombre = this.nombre.trim();
+    if (!nombre) {
+      this.errorMessage = 'El nombre del ingrediente es obligatorio.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.guardando = true;
+    try {
+      await this.ingredientesService.create({ nombre });
+      await this.router.navigate(['/admin/ingredientes']);
+    } catch {
+      this.errorMessage = 'No se pudo crear el ingrediente. Intenta nuevamente.';
+    } finally {
+      this.guardando = false;
+    }
+  }
 }

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { IngredientesListaPage } from './ingredientes-lista.page';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
@@ -11,6 +12,7 @@ describe('IngredientesListaPage', () => {
     await TestBed.configureTestingModule({
       imports: [IngredientesListaPage],
       providers: [
+        provideRouter([]),
         {
           provide: IngredientesService,
           useValue: { getAll: () => Promise.resolve([]) },
