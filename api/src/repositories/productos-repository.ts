@@ -36,7 +36,7 @@ class ProductosRepository implements BaseRepository<Producto> {
     return resultado.rows[0];
   }
 
-  async replace(
+  async update(
     id_producto: number,
     producto: ProductoInput,
   ): Promise<Producto | null> {
@@ -63,36 +63,29 @@ class ProductosRepository implements BaseRepository<Producto> {
     return resultado.rows[0] ?? null;
   }
 
-  async update(
-    id_producto: number,
-    producto: Partial<ProductoInput>,
-  ): Promise<Producto | null> {
+  async activate(id_producto: number): Promise<Producto | null> {
     const resultado = await myPool.query<Producto>(
-      `UPDATE productos SET
-        nombre = COALESCE($1, nombre),
-        descripcion = COALESCE($2, descripcion),
-        peso_masa_pronta = COALESCE($3, peso_masa_pronta),
-        peso_unitario = COALESCE($4, peso_unitario),
-        precio_unitario = COALESCE($5, precio_unitario),
-        cantidad_por_lata = COALESCE($6, cantidad_por_lata)
-       WHERE id_producto = $7
+      `UPDATE productos SET fecha_desactivado = NULL
+       WHERE id_producto = $1
        RETURNING *`,
-      [
-        producto.nombre ?? null,
-        producto.descripcion ?? null,
-        producto.peso_masa_pronta ?? null,
-        producto.peso_unitario ?? null,
-        producto.precio_unitario ?? null,
-        producto.cantidad_por_lata ?? null,
-        id_producto,
-      ],
+      [id_producto],
+    );
+    return resultado.rows[0] ?? null;
+  }
+
+  async deactivate(id_producto: number): Promise<Producto | null> {
+    const resultado = await myPool.query<Producto>(
+      `UPDATE productos SET fecha_desactivado = NOW()
+       WHERE id_producto = $1
+       RETURNING *`,
+      [id_producto],
     );
     return resultado.rows[0] ?? null;
   }
 
   async delete(id_producto: number): Promise<boolean> {
     const resultado = await myPool.query(
-      "UPDATE productos SET fecha_desactivado = NOW() WHERE id_producto = $1",
+      "DELETE FROM productos WHERE id_producto = $1",
       [id_producto],
     );
     return resultado.rowCount === 1;
