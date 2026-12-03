@@ -58,7 +58,7 @@ const productos: FastifyPluginAsyncTypebox = async (
   fastify.put("/:id_producto", {
     schema: {
       tags: ["productos"],
-      summary: "Modificar un producto completo",
+      summary: "Modificar un producto",
       params: Type.Object({
         id_producto: Type.Integer(),
       }),
@@ -68,7 +68,7 @@ const productos: FastifyPluginAsyncTypebox = async (
       },
     },
     handler: async function (request, reply) {
-      const producto = await productosRepository.replace(
+      const producto = await productosRepository.update(
         request.params.id_producto,
         request.body,
       );
@@ -80,20 +80,21 @@ const productos: FastifyPluginAsyncTypebox = async (
   fastify.patch("/:id_producto", {
     schema: {
       tags: ["productos"],
-      summary: "Editar un producto",
+      summary: "Activar o desactivar un producto",
       params: Type.Object({
         id_producto: Type.Integer(),
       }),
-      body: Type.Partial(ProductoInput),
+      body: Type.Object({
+        activo: Type.Boolean(),
+      }),
       response: {
         200: Producto,
       },
     },
     handler: async function (request, reply) {
-      const producto = await productosRepository.update(
-        request.params.id_producto,
-        request.body,
-      );
+      const producto = request.body.activo
+        ? await productosRepository.activate(request.params.id_producto)
+        : await productosRepository.deactivate(request.params.id_producto);
       if (!producto) return reply.notFound("Producto no encontrado");
       return producto;
     },
