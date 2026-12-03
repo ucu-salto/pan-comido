@@ -13,7 +13,7 @@ export interface Cliente {
 @Injectable({ providedIn: 'root' })
 export class ClientesService {
   private http = inject(HttpClient);
-  private url = 'https://localhost:4200/clientes';
+  private url = 'http://localhost:3000/clientes';
 
   getAll(): Promise<Cliente[]> {
     return firstValueFrom(this.http.get<Cliente[]>(this.url));
