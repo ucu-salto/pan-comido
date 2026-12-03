@@ -2,17 +2,6 @@ import { myPool } from "../db/database.ts";
 import type { Usuario, UsuarioInput } from "../models/usuarios-models.ts";
 import type { BaseRepository } from "./base-repo.ts";
 
-// function arreglarFecha(fila: any): Usuario {
-//   if (fila.fecha_desactivado) {
-//     fila.fecha_desactivado = new Date(fila.fecha_desactivado).toISOString();
-//   } else {
-//     fila.fecha_desactivado = null;
-//   }
-//   return fila;
-// }
-//esto borralo y hacerlo string como viene en la base de datos lo mandamos
-//a soculcionar
-
 class UsuariosRepository implements BaseRepository<Usuario> {
   async getAll(): Promise<Usuario[]> {
     const res = await myPool.query(
@@ -45,7 +34,13 @@ class UsuariosRepository implements BaseRepository<Usuario> {
     entity: Partial<UsuarioInput>,
   ): Promise<Usuario | null> {
     const res = await myPool.query(
-      "UPDATE usuarios SET username = COALESCE($2, username), nombre = COALESCE($3, nombre), email = COALESCE($4, email), rol = COALESCE($5, rol) WHERE id_usuario = $1 RETURNING *",
+      ` UPDATE usuarios 
+        SET username = COALESCE($2, username), 
+        nombre = COALESCE($3, nombre), 
+        email = COALESCE($4, email), r
+        ol = COALESCE($5, rol) 
+        WHERE id_usuario = $1 
+        RETURNING *`,
       [id_usuario, entity.username, entity.nombre, entity.email, entity.rol],
     );
     if (res.rows.length === 0) {
@@ -56,7 +51,23 @@ class UsuariosRepository implements BaseRepository<Usuario> {
 
   async delete(id_usuario: number): Promise<boolean> {
     const res = await myPool.query(
-      "UPDATE usuarios SET fecha_desactivado = now() WHERE id_usuario = $1 AND fecha_desactivado IS NULL",
+      "DELETE FROM usuarios WHERE id_usuario = $1",
+      [id_usuario],
+    );
+    return res.rowCount !== null && res.rowCount > 0;
+  }
+
+  async activate(id_usuario: number): Promise<boolean> {
+    const res = await myPool.query(
+      "UPDATE usuarios SET fecha_desactivado = NULL WHERE id_usuario = $1",
+      [id_usuario],
+    );
+    return res.rowCount !== null && res.rowCount > 0;
+  }
+
+  async deactivate(id_usuario: number): Promise<boolean> {
+    const res = await myPool.query(
+      "UPDATE usuarios SET fecha_desactivado = now() WHERE id_usuario = $1",
       [id_usuario],
     );
     return res.rowCount !== null && res.rowCount > 0;

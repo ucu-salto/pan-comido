@@ -52,31 +52,47 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
   });
 
   // Modificar un usuario
-  fastify.put(
-    "/:id_usuario",
-    {
-      schema: {
-        tags: ["usuarios"],
-        params: UsuarioParams,
-        body: Type.Partial(UsuarioInput),
-        response: { 200: Usuario },
-      },
-      handler: async function (request, reply) {
-        const id = request.params.id_usuario;
-        try {
-          const modificado = await usuariosRepository.update(id, request.body);
-          if (!modificado) {
-            return reply.notFound("Usuario no encontrado");
-          }
-          return modificado;
-        } catch (error) {
-          return reply.conflict("El username o el email ya existe");
+  fastify.put("/:id_usuario", {
+    schema: {
+      tags: ["usuarios"],
+      params: UsuarioParams,
+      body: Type.Partial(UsuarioInput),
+      response: { 200: Usuario },
+    },
+    handler: async function (request, reply) {
+      const id = request.params.id_usuario;
+      try {
+        const modificado = await usuariosRepository.update(id, request.body);
+        if (!modificado) {
+          return reply.notFound("Usuario no encontrado");
         }
-      },
-    }, //xd
-  );
+        return modificado;
+      } catch (error) {
+        return reply.conflict("El username o el email ya existe");
+      }
+    },
+  });
 
-  // Desactivar un usuario (borrado lógico)
+  // Activar o desactivar un usuario
+  fastify.patch("/:id_usuario", {
+    schema: {
+      tags: ["usuarios"],
+      params: UsuarioParams,
+      body: Type.Object({ activo: Type.Boolean() }),
+    },
+    handler: async function (request, reply) {
+      const id = request.params.id_usuario;
+      const updated = request.body.activo
+        ? await usuariosRepository.activate(id)
+        : await usuariosRepository.deactivate(id);
+      if (!updated) {
+        return reply.notFound("Usuario no encontrado");
+      }
+      return reply.code(200).send();
+    },
+  });
+
+  // Eliminar un usuario
   fastify.delete("/:id_usuario", {
     schema: { tags: ["usuarios"], params: UsuarioParams },
     handler: async function (request, reply) {
