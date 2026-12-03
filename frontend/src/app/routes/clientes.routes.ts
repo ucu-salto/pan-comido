@@ -14,6 +14,6 @@ export const clientesRoutes: Routes = [
   {
     path: 'create',
     loadComponent: () =>
-      import('../pages/clientes/clientes-crear/create.page').then((m) => m.CreatePage),
+      import('../pages/clientes/clientes-crear/clientes-crear.page').then((m) => m.CreatePage),
   },
 ];
