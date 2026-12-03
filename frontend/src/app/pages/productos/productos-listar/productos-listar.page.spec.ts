@@ -1,7 +1,8 @@
-import type { ComponentFixture} from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { ProductosPage } from './productos.page';
+import { ProductosPage } from './productos-listar.page';
+import { describe, beforeEach, it, expect } from 'vitest';
 
 describe('ProductosPage', () => {
   let component: ProductosPage;
@@ -17,3 +18,5 @@ describe('ProductosPage', () => {
     expect(component).toBeTruthy();
   });
 });
+
+
