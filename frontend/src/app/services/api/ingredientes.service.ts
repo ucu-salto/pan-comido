@@ -7,7 +7,7 @@ import { firstValueFrom } from 'rxjs';
 @Service()
 export class IngredientesService implements BaseApi<Ingrediente> {
   private http = inject(HttpClient);
-  private url = 'http://localhost:3000/ingredientes';
+  private url = 'http://localhost:3000/Ingredientes';
 
   getAll(): Promise<Ingrediente[]> {
     return firstValueFrom(this.http.get<Ingrediente[]>(this.url));
