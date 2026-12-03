@@ -85,7 +85,7 @@ class ProductosRepository implements BaseRepository<Producto> {
 
   async delete(id_producto: number): Promise<boolean> {
     const resultado = await myPool.query(
-      "UPDATE productos SET fecha_desactivado = NOW() WHERE id_producto = $1",
+      "DELETE FROM productos WHERE id_producto = $1",
       [id_producto],
     );
     return resultado.rowCount === 1;

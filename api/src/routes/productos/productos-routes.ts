@@ -103,16 +103,16 @@ const productos: FastifyPluginAsyncTypebox = async (
   fastify.delete("/:id_producto", {
     schema: {
       tags: ["productos"],
-      summary: "Desactivar un producto",
+      summary: "Eliminar un producto que no esté en uso",
       params: Type.Object({
         id_producto: Type.Integer(),
       }),
     },
     handler: async function (request, reply) {
-      const desactivado = await productosRepository.delete(
+      const borrado = await productosRepository.delete(
         request.params.id_producto,
       );
-      if (!desactivado) return reply.notFound("Producto no encontrado");
+      if (!borrado) return reply.notFound("Producto no encontrado");
       return reply.code(204).send();
     },
   });
