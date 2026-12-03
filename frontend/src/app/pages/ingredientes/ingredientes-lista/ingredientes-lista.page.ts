@@ -1,6 +1,6 @@
 import { Component, inject, resource } from '@angular/core';
 import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
-import { IngredientesService } from '../../services/api/ingredientes.service';
+import { IngredientesService } from '../../../services/api/ingredientes.service';
 
 @Component({
   selector: 'app-ingredientes-lista',

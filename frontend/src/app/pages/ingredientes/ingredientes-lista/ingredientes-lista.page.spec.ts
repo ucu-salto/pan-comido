@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IngredientesListaPage } from './ingredientes-lista.page';
-import { IngredientesService } from '../../services/api/ingredientes.service';
+import { IngredientesService } from '../../../services/api/ingredientes.service';
 
 describe('IngredientesListaPage', () => {
   let component: IngredientesListaPage;
