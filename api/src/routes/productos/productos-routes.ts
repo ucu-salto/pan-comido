@@ -55,6 +55,28 @@ const productos: FastifyPluginAsyncTypebox = async (
     },
   });
 
+  fastify.put("/:id_producto", {
+    schema: {
+      tags: ["productos"],
+      summary: "Modificar un producto completo",
+      params: Type.Object({
+        id_producto: Type.Integer(),
+      }),
+      body: ProductoInput,
+      response: {
+        200: Producto,
+      },
+    },
+    handler: async function (request, reply) {
+      const producto = await productosRepository.replace(
+        request.params.id_producto,
+        request.body,
+      );
+      if (!producto) return reply.notFound("Producto no encontrado");
+      return producto;
+    },
+  });
+
   fastify.patch("/:id_producto", {
     schema: {
       tags: ["productos"],

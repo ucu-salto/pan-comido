@@ -36,6 +36,33 @@ class ProductosRepository implements BaseRepository<Producto> {
     return resultado.rows[0];
   }
 
+  async replace(
+    id_producto: number,
+    producto: ProductoInput,
+  ): Promise<Producto | null> {
+    const resultado = await myPool.query<Producto>(
+      `UPDATE productos SET
+        nombre = $1,
+        descripcion = $2,
+        peso_masa_pronta = $3,
+        peso_unitario = $4,
+        precio_unitario = $5,
+        cantidad_por_lata = $6
+       WHERE id_producto = $7
+       RETURNING *`,
+      [
+        producto.nombre,
+        producto.descripcion ?? null,
+        producto.peso_masa_pronta,
+        producto.peso_unitario,
+        producto.precio_unitario,
+        producto.cantidad_por_lata,
+        id_producto,
+      ],
+    );
+    return resultado.rows[0] ?? null;
+  }
+
   async update(
     id_producto: number,
     producto: Partial<ProductoInput>,
