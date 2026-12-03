@@ -9,7 +9,7 @@ export default fp<FastifyCorsOptions>(async (fastify) => {
     throw new Error("FRONT_URL environment variable is not defined");
   }
   fastify.register(cors, {
-    origin: [frontUrl],
+    origin: [frontUrl, "http://localhost:3000"],
     methods: "*",
   });
 });
