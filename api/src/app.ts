@@ -7,8 +7,7 @@ import { loadEnvFile } from "node:process";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-//Cargar .env un directorio arriba.
-loadEnvFile(path.join(process.cwd(), "..", ".env"));
+loadEnvFile(path.join(__dirname, "../../.env"));
 
 export type AppOptions = {
   // Place your custom options for app below here.
@@ -44,6 +43,7 @@ const app: FastifyPluginAsync<AppOptions> = async (
     forceESM: true,
   });
 };
+//esto es de la doc de fastify
 
 export default app;
 export { app, options };
