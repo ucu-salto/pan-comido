@@ -5,9 +5,9 @@ import {
   Usuario,
   UsuarioInput,
   UsuarioParams,
-} from "../../models/usuarios-models.ts"; //BORRAR TODOS LOS
+} from "../../models/usuarios-models.ts";
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
-//aca tengo que agregar FastifyPluginAsyncTypebox...
+
 const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
   // Listar todos los usuarios
   fastify.get("/", {
@@ -24,8 +24,8 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
       params: UsuarioParams,
       response: { 200: Usuario },
     },
-    handler: async function (request: any, reply) {
-      const id = request.params.id_usuario; //no lo hacemos mas
+    handler: async function (request, reply) {
+      const id = request.params.id_usuario;
       const usuario = await usuariosRepository.getById(id);
       if (!usuario) {
         return reply.notFound("Usuario no encontrado");
@@ -41,49 +41,46 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
       body: UsuarioInput,
       response: { 201: Usuario },
     },
-    handler: async function (request: any, reply) {
+    handler: async function (request, reply) {
       try {
         const nuevo = await usuariosRepository.create(request.body);
         return reply.code(201).send(nuevo);
-      } catch (error: any) {
-        if (error.code === "23505") {
-          return reply.conflict("El username o el email ya existe");
-        }
-        throw error;
+      } catch (error) {
+        return reply.conflict("El username o el email ya existe");
       }
     },
   });
 
   // Modificar un usuario
-  fastify.put("/:id_usuario", {
-    schema: {
-      tags: ["usuarios"],
-      params: UsuarioParams,
-      body: Type.Partial(UsuarioInput),
-      response: { 200: Usuario },
-    },
-    handler: async function (request: any, reply) {
-      const id = Number(request.params.id_usuario);
-      try {
-        const modificado = await usuariosRepository.update(id, request.body);
-        if (!modificado) {
-          return reply.notFound("Usuario no encontrado");
-        }
-        return modificado;
-      } catch (error: any) {
-        if (error.code === "23505") {
+  fastify.put(
+    "/:id_usuario",
+    {
+      schema: {
+        tags: ["usuarios"],
+        params: UsuarioParams,
+        body: Type.Partial(UsuarioInput),
+        response: { 200: Usuario },
+      },
+      handler: async function (request, reply) {
+        const id = request.params.id_usuario;
+        try {
+          const modificado = await usuariosRepository.update(id, request.body);
+          if (!modificado) {
+            return reply.notFound("Usuario no encontrado");
+          }
+          return modificado;
+        } catch (error) {
           return reply.conflict("El username o el email ya existe");
         }
-        throw error;
-      }
-    },
-  });
+      },
+    }, //xd
+  );
 
   // Desactivar un usuario (borrado lógico)
   fastify.delete("/:id_usuario", {
     schema: { tags: ["usuarios"], params: UsuarioParams },
-    handler: async function (request: any, reply) {
-      const id = Number(request.params.id_usuario);
+    handler: async function (request, reply) {
+      const id = request.params.id_usuario;
       const borrado = await usuariosRepository.delete(id);
       if (!borrado) {
         return reply.notFound("Usuario no encontrado");
