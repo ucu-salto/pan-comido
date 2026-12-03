@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GetByIdPage } from './get-by-id.page';
+import { UsuariosCrearPage } from './usuarios-crear.page';
 
-describe('GetByIdPage', () => {
-  let component: GetByIdPage;
-  let fixture: ComponentFixture<GetByIdPage>;
+describe('UsuariosCrearPage', () => {
+  let component: UsuariosCrearPage;
+  let fixture: ComponentFixture<UsuariosCrearPage>;
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(GetByIdPage);
+    fixture = TestBed.createComponent(UsuariosCrearPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

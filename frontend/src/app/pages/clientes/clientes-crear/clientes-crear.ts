@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GetByNamePage } from './get-by-name.page';
+import { CreatePage } from './clientes-crear.page';
 
-describe('GetByNamePage', () => {
-  let component: GetByNamePage;
-  let fixture: ComponentFixture<GetByNamePage>;
+describe('CreatePage', () => {
+  let component: CreatePage;
+  let fixture: ComponentFixture<CreatePage>;
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(GetByNamePage);
+    fixture = TestBed.createComponent(CreatePage);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
