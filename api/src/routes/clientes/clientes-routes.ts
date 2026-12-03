@@ -1,66 +1,121 @@
-import {
-  ClienteInput,
-  ClienteUpdate,
-  paramsClienteSchema,
-} from "../../models/clientes-model.ts";
-import { clienteRepository } from "../../repositories/cliente-repo.ts";
-import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+import Type from "typebox";
+import { Cliente, ClienteInput } from "../../models/clientes-model.ts";
+import  { clientesRepository } from "../../repositories/cliente-repo.ts";
 
-const clientesRoutes: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
-  fastify.get("/", { schema: { tags: ["clientes"] } }, async function () {
-    return clienteRepository.getAll();
+
+const clientes: FastifyPluginAsyncTypebox = async (
+  fastify,
+  opts,
+): Promise<void> => {
+  fastify.get("/", {
+    schema: {
+      tags: ["clientes"],
+      summary: "Obtener todos los clientes",
+      response: {
+        200: Type.Array(Cliente),
+      },
+    },
+    handler: async function (request, reply) {
+      return await clientesRepository.getAll();
+    },
   });
-  fastify.get(
-    "/:id_cliente",
-    { schema: { params: paramsClienteSchema, tags: ["clientes"] } },
-    async function (request, reply) {
-      const cliente = await clienteRepository.getById(
+
+  fastify.get("/:id_cliente", {
+    schema: {
+      tags: ["clientes"],
+      summary: "Obtener un cliente por su id",
+      params: Type.Object({
+        id_cliente: Type.Integer(),
+      }),
+      response: {
+        200: Cliente,
+      },
+    },
+    handler: async function (request, reply) {
+      const cliente = await clientesRepository.getById(
         request.params.id_cliente,
       );
       if (!cliente) return reply.notFound("Cliente no encontrado");
       return cliente;
     },
-  );
+  });
 
-  fastify.post(
-    "/",
-    { schema: { body: ClienteInput, tags: ["clientes"] } },
-    async function (request, reply) {
-      const cliente = await clienteRepository.create(request.body);
-      return reply.code(201).send(cliente);
-    },
-  );
-
-  fastify.put(
-    "/:id_cliente",
-    {
-      schema: {
-        params: paramsClienteSchema,
-        body: ClienteUpdate,
-        tags: ["clientes"],
+  fastify.post("/", {
+    schema: {
+      tags: ["clientes"],
+      summary: "Crear un cliente",
+      body: ClienteInput,
+      response: {
+        201: Cliente,
       },
     },
-    async function (request, reply) {
-      const cliente = await clienteRepository.update(
+    handler: async function (request, reply) {
+      const cliente = await clientesRepository.create(request.body);
+      return reply.code(201).send(cliente);
+    },
+  });
+
+  fastify.put("/:id_cliente", {
+    schema: {
+      tags: ["clientes"],
+      summary: "Modificar un cliente completo",
+      params: Type.Object({
+        id_cliente: Type.Integer(),
+      }),
+      body: ClienteInput,
+      response: {
+        200: Cliente,
+      },
+    },
+    handler: async function (request, reply) {
+      const cliente = await clientesRepository.replace(
         request.params.id_cliente,
         request.body,
       );
       if (!cliente) return reply.notFound("Cliente no encontrado");
       return cliente;
     },
-  );
+  });
 
-  fastify.delete(
-    "/:id_cliente",
-    { schema: { params: paramsClienteSchema, tags: ["clientes"] } },
-    async function (request, reply) {
-      const eliminado = await clienteRepository.delete(
+  fastify.patch("/:id_cliente", {
+    schema: {
+      tags: ["clientes"],
+      summary: "Editar un cliente",
+      params: Type.Object({
+        id_cliente: Type.Integer(),
+      }),
+      body: Type.Partial(ClienteInput),
+      response: {
+        200: Cliente,
+      },
+    },
+    handler: async function (request, reply) {
+      const cliente = await clientesRepository.update(
+        request.params.id_cliente,
+        request.body,
+      );
+      if (!cliente) return reply.notFound("Cliente no encontrado");
+      return cliente;
+    },
+  });
+
+  fastify.delete("/:id_cliente", {
+    schema: {
+      tags: ["clientes"],
+      summary: "Desactivar un cliente",
+      params: Type.Object({
+        id_cliente: Type.Integer(),
+      }),
+    },
+    handler: async function (request, reply) {
+      const desactivado = await clientesRepository.delete(
         request.params.id_cliente,
       );
-      if (!eliminado) return reply.notFound("Cliente no encontrado");
+      if (!desactivado) return reply.notFound("Cliente no encontrado");
       return reply.code(204).send();
     },
-  );
+  });
 };
 
-export default clientesRoutes;
+export default clientes;

@@ -77,4 +77,4 @@ class ClientesRepository implements BaseRepository<Cliente> {
   }
 }
 
-export const clienteRepository = new ClientesRepository();
+export const clientesRepository = new ClientesRepository();
