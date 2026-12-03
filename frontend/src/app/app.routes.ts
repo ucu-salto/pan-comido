@@ -30,5 +30,14 @@ export const routes: Routes = [
     redirectTo: 'home',
     pathMatch: 'full',
   },
-
+  {
+    path: 'productos-crear',
+    loadComponent: () =>
+      import('./pages/productos/productos-crear/productos-crear.page').then((m) => m.ProductosCrearPage),
+  },
+  {
+    path: 'productos-editar',
+    loadComponent: () =>
+      import('./pages/productos/productos-editar/productos-editar.page').then((m) => m.ProductosEditarPage),
+  },
 ];

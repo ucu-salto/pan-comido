@@ -36,7 +36,7 @@ class ProductosRepository implements BaseRepository<Producto> {
     return resultado.rows[0];
   }
 
-  async update(
+  async replace(
     id_producto: number,
     producto: ProductoInput,
   ): Promise<Producto | null> {
@@ -57,6 +57,33 @@ class ProductosRepository implements BaseRepository<Producto> {
         producto.peso_unitario,
         producto.precio_unitario,
         producto.cantidad_por_lata,
+        id_producto,
+      ],
+    );
+    return resultado.rows[0] ?? null;
+  }
+
+  async update(
+    id_producto: number,
+    producto: Partial<ProductoInput>,
+  ): Promise<Producto | null> {
+    const resultado = await myPool.query<Producto>(
+      `UPDATE productos SET
+        nombre = COALESCE($1, nombre),
+        descripcion = COALESCE($2, descripcion),
+        peso_masa_pronta = COALESCE($3, peso_masa_pronta),
+        peso_unitario = COALESCE($4, peso_unitario),
+        precio_unitario = COALESCE($5, precio_unitario),
+        cantidad_por_lata = COALESCE($6, cantidad_por_lata)
+       WHERE id_producto = $7
+       RETURNING *`,
+      [
+        producto.nombre ?? null,
+        producto.descripcion ?? null,
+        producto.peso_masa_pronta ?? null,
+        producto.peso_unitario ?? null,
+        producto.precio_unitario ?? null,
+        producto.cantidad_por_lata ?? null,
         id_producto,
       ],
     );
