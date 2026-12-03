@@ -1,1 +1,15 @@
-<p>producciones works!</p>
+<ion-content>
+@for (produccion of this.produccionesResource.value()||[] ;track $index)
+{
+    <div>
+    {{produccion.id_produccion}}
+    {{produccion.fecha}}
+    {{produccion.numero}}
+    {{produccion.inicio}}
+    {{produccion.fecha_inicio}}
+    {{produccion.fecha_fin}}
+    {{produccion.abierta}}
+    </div>
+} 
+@empty {<p>Todavia no se registraron producciones</p>}
+</ion-content>
