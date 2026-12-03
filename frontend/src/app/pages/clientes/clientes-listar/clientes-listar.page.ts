@@ -4,12 +4,12 @@ import { IonToolbar } from '@ionic/angular/ion-toolbar';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 
 @Component({
-  selector: 'app-clientes',
-  templateUrl: './clientes.page.html',
-  styleUrls: ['./clientes.page.scss'],
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar],
+selector: 'app-clientes-listar',
+templateUrl: './clientes-listar.html',
+styleUrls: ['./clientes-listar.scss'],
+imports: [IonContent, IonHeader, IonTitle, IonToolbar],
 })
-export class ClientesPage {
+export class ClientesListarPage {
   private clientesService = inject(ClientesService);
 
   public clientesResource = resource({
