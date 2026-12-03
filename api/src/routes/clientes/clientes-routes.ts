@@ -1,6 +1,10 @@
 import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import Type from "typebox";
-import { Cliente, ClienteInput } from "../../models/clientes-model.ts";
+import {
+  Cliente,
+  ClienteInput,
+  ClienteUpdate,
+} from "../../models/clientes-model.ts";
 import  { clientesRepository } from "../../repositories/cliente-repo.ts";
 
 
@@ -69,7 +73,7 @@ const clientes: FastifyPluginAsyncTypebox = async (
       },
     },
     handler: async function (request, reply) {
-      const cliente = await clientesRepository.replace(
+      const cliente = await clientesRepository.update(
         request.params.id_cliente,
         request.body,
       );
@@ -85,7 +89,7 @@ const clientes: FastifyPluginAsyncTypebox = async (
       params: Type.Object({
         id_cliente: Type.Integer(),
       }),
-      body: Type.Partial(ClienteInput),
+      body: ClienteUpdate,
       response: {
         200: Cliente,
       },
