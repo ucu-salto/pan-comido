@@ -1,7 +1,7 @@
 import { Component, inject, resource } from '@angular/core';
 import { IonContent, IonHeader, IonTitle } from '@ionic/angular';
 import { IonToolbar } from '@ionic/angular/ion-toolbar';
-import { ClientesService } from '../../services/api/services/api/clientes.service';
+import { ClientesService } from '../../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-clientes',
