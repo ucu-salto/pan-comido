@@ -1,0 +1,14 @@
+<ion-content>
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Nombre</th>
+    </tr>
+    @for (usuario of this.usuariosResource.value()||[]; track $index){
+    <tr>
+      <td>{{ usuario.id_usuario }}</td>
+      <td>{{ usuario.nombre }}</td>
+    </tr>
+    }
+  </table>
+</ion-content>
