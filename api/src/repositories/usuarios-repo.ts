@@ -2,21 +2,23 @@ import { myPool } from "../db/database.ts";
 import type { Usuario, UsuarioInput } from "../models/usuarios-models.ts";
 import type { BaseRepository } from "./base-repo.ts";
 
-function arreglarFecha(fila: any): Usuario {
-  if (fila.fecha_desactivado) {
-    fila.fecha_desactivado = new Date(fila.fecha_desactivado).toISOString();
-  } else {
-    fila.fecha_desactivado = null;
-  }
-  return fila;
-}
+// function arreglarFecha(fila: any): Usuario {
+//   if (fila.fecha_desactivado) {
+//     fila.fecha_desactivado = new Date(fila.fecha_desactivado).toISOString();
+//   } else {
+//     fila.fecha_desactivado = null;
+//   }
+//   return fila;
+// }
+//esto borralo y hacerlo string como viene en la base de datos lo mandamos
+//a soculcionar
 
 class UsuariosRepository implements BaseRepository<Usuario> {
   async getAll(): Promise<Usuario[]> {
     const res = await myPool.query(
       "SELECT * FROM usuarios ORDER BY id_usuario",
     );
-    return res.rows.map(arreglarFecha);
+    return res.rows;
   }
 
   async getById(id_usuario: number): Promise<Usuario | null> {
@@ -27,7 +29,7 @@ class UsuariosRepository implements BaseRepository<Usuario> {
     if (res.rows.length === 0) {
       return null;
     }
-    return arreglarFecha(res.rows[0]);
+    return res.rows[0];
   }
 
   async create(entity: UsuarioInput): Promise<Usuario> {
@@ -35,7 +37,7 @@ class UsuariosRepository implements BaseRepository<Usuario> {
       "INSERT INTO usuarios (username, nombre, email, rol) VALUES ($1, $2, $3, $4) RETURNING *",
       [entity.username, entity.nombre, entity.email, entity.rol],
     );
-    return arreglarFecha(res.rows[0]);
+    return res.rows[0];
   }
 
   async update(
@@ -49,7 +51,7 @@ class UsuariosRepository implements BaseRepository<Usuario> {
     if (res.rows.length === 0) {
       return null;
     }
-    return arreglarFecha(res.rows[0]);
+    return res.rows[0];
   }
 
   async delete(id_usuario: number): Promise<boolean> {

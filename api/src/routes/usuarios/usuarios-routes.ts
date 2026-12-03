@@ -5,9 +5,10 @@ import {
   Usuario,
   UsuarioInput,
   UsuarioParams,
-} from "../../models/usuarios-models.ts";
-
-const usuarios: FastifyPluginAsync = async (fastify): Promise<void> => {
+} from "../../models/usuarios-models.ts"; //BORRAR TODOS LOS
+import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
+//aca tengo que agregar FastifyPluginAsyncTypebox...
+const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
   // Listar todos los usuarios
   fastify.get("/", {
     schema: { tags: ["usuarios"], response: { 200: Type.Array(Usuario) } },
@@ -24,7 +25,7 @@ const usuarios: FastifyPluginAsync = async (fastify): Promise<void> => {
       response: { 200: Usuario },
     },
     handler: async function (request: any, reply) {
-      const id = Number(request.params.id_usuario);
+      const id = request.params.id_usuario; //no lo hacemos mas
       const usuario = await usuariosRepository.getById(id);
       if (!usuario) {
         return reply.notFound("Usuario no encontrado");
