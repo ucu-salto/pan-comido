@@ -18,13 +18,6 @@ const PedidoParams = Type.Object({
 });
 
 const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
-  fastify.addHook("preHandler", async (request, reply) => {
-    const usuario = request.user;
-    if (!usuario) {
-      return reply.unauthorized("Autenticación requerida");
-    }
-  });
-
   fastify.get("/:id_pedido", {
     schema: {
       tags: ["pagos"],
@@ -55,10 +48,6 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
     },
     handler: async (request, reply) => {
       const usuario = request.user;
-      if (!usuario) {
-        return reply.unauthorized("Autenticación requerida");
-      }
-
       const pagosDelPedido = await pagosRepository.getAll();
       const numeroPago =
         pagosDelPedido
@@ -68,7 +57,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         id_pedido: request.params.id_pedido,
         numero_pago: numeroPago,
         fecha: new Date().toISOString(),
-        id_usuario: usuario.id_usuario,
+        id_usuario: usuario?.id_usuario ?? null,
       });
       return reply.code(201).send(pago);
     },

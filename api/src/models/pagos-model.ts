@@ -1,6 +1,5 @@
 import { Type } from "typebox";
 import type { Pedido } from "./pedido-model.ts";
-import type { Usuario } from "./usuarios-models.ts";
 
 export const MetodoPago = Type.Union([
   Type.Literal("EFECTIVO"),
@@ -14,7 +13,7 @@ export const Pago = Type.Object({
   importe: Type.Number(),
   fecha: Type.String({ format: "date-time" }),
   metodo_pago: MetodoPago,
-  id_usuario: Type.Integer(),
+  id_usuario: Type.Union([Type.Integer(), Type.Null()]),
 });
 
 export const PagoInput = Type.Object({
@@ -25,5 +24,4 @@ export const PagoInput = Type.Object({
 
 export type PagoInput = Type.Static<typeof PagoInput>;
 export type Pago = Type.Static<typeof Pago> &
-  Pick<Pedido, "id_pedido"> &
-  Pick<Usuario, "id_usuario">;
+  Pick<Pedido, "id_pedido">;

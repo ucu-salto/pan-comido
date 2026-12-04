@@ -34,17 +34,14 @@ const pagoEjemplo: Pago = {
   id_usuario: 7,
 };
 
-test("get/pagos/:id_pedido", async (t) => {
+test("get/pagos/:id_pedido no requiere autenticación", async (t) => {
   const originalGetById = pagosRepository.getById;
   pagosRepository.getById = async () => pagoEjemplo;
   t.after(() => {
     pagosRepository.getById = originalGetById;
   });
 
-  const app = await buildPagosApp(t, {
-    id_usuario: pagoEjemplo.id_usuario,
-    rol: "ADMIN",
-  });
+  const app = await buildPagosApp(t);
   const res = await app.inject({ url: `/pagos/${pagoEjemplo.id_pedido}` });
 
   assert.equal(res.statusCode, 200);
@@ -59,7 +56,7 @@ test("get/pagos/:id_pedido devuelve 404 si no hay pagos", async (t) => {
   });
 
   const app = await buildPagosApp(t, {
-    id_usuario: pagoEjemplo.id_usuario,
+    id_usuario: pagoEjemplo.id_usuario ?? 7,
     rol: "ADMIN",
   });
   const res = await app.inject({ url: `/pagos/${pagoEjemplo.id_pedido}` });
@@ -92,7 +89,7 @@ test("post/pagos/:id_pedido", async (t) => {
   });
 
   const app = await buildPagosApp(t, {
-    id_usuario: pagoEjemplo.id_usuario,
+    id_usuario: pagoEjemplo.id_usuario ?? 7,
     rol: "ADMIN",
   });
   const res = await app.inject({
@@ -111,7 +108,19 @@ test("post/pagos/:id_pedido", async (t) => {
   assert.deepStrictEqual(pagoCreado, { ...datosPago, ...contextoRecibido });
 });
 
-test("post/pagos/:id_pedido requiere autenticación", async (t) => {
+test("post/pagos/:id_pedido no requiere autenticación", async (t) => {
+  const originalGetAll = pagosRepository.getAll;
+  const originalCreate = pagosRepository.create;
+  pagosRepository.getAll = async () => [];
+  pagosRepository.create = async (datos, contexto) => ({
+    ...datos,
+    ...contexto,
+  });
+  t.after(() => {
+    pagosRepository.getAll = originalGetAll;
+    pagosRepository.create = originalCreate;
+  });
+
   const app = await buildPagosApp(t);
   const res = await app.inject({
     method: "POST",
@@ -119,5 +128,6 @@ test("post/pagos/:id_pedido requiere autenticación", async (t) => {
     payload: { importe: 25, metodo_pago: "EFECTIVO" },
   });
 
-  assert.equal(res.statusCode, 401);
+  assert.equal(res.statusCode, 201);
+  assert.equal(JSON.parse(res.payload).id_usuario, null);
 });

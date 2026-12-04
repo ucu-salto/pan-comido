@@ -12,7 +12,7 @@ type PagoRow = {
   importe: number | string;
   fecha: Date | string;
   metodo_pago: Static<typeof MetodoPago>;
-  id_usuario: number | string;
+  id_usuario: number | string | null;
 };
 
 function mapearPago(fila: PagoRow): Pago {
@@ -22,7 +22,7 @@ function mapearPago(fila: PagoRow): Pago {
     importe: Number(fila.importe),
     fecha: new Date(fila.fecha).toISOString(),
     metodo_pago: fila.metodo_pago,
-    id_usuario: Number(fila.id_usuario),
+    id_usuario: fila.id_usuario === null ? null : Number(fila.id_usuario),
   };
 }
 
