@@ -1,0 +1,34 @@
+<ion-content>
+  @if (clientesResource.isLoading()) {
+    <p>Cargando clientes...</p>
+  } @else if (clientesResource.error()) {
+    <p role="alert">No se pudieron cargar los clientes.</p>
+  } @else if (clientesResource.value()?.length === 0) {
+    <p>No hay clientes para mostrar.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Usuario</th>
+          <th>Email</th>
+          <th>Teléfono</th>
+          <th>Saldo</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cliente of clientesResource.value() ?? []; track cliente.id_cliente) {
+          <tr>
+            <td>{{ cliente.id_cliente }}</td>
+            <td>{{ cliente.nombre }}</td>
+            <td>{{ cliente.username }}</td>
+            <td>{{ cliente.email }}</td>
+            <td>{{ cliente.telefono }}</td>
+            <td>{{ cliente.saldo }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</ion-content>

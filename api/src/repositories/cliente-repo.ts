@@ -1,91 +1,86 @@
 import { myPool } from "../db/database.ts";
-import type { Cliente } from "../models/clientes-model.ts";
+import type {
+  Cliente,
+  ClienteInput,
+  ClienteUpdate,
+} from "../models/clientes-model.ts";
 import type { BaseRepository } from "./base-repo.ts";
 
-class ClienteRepository implements BaseRepository<Cliente> {
+class ClientesRepository implements BaseRepository<Cliente> {
+  delete(id: number): Promise<boolean> {
+    throw new Error("Method not implemented.");
+  }
   async getAll(): Promise<Cliente[]> {
-    const res = await myPool.query("SELECT * FROM clientes");
-    return res.rows.map((row) => ({
-      id: Number(row.id_cliente),
-      telefono: row.telefono,
-      saldo: Number(row.saldo),
-      ultimoPedido: row.ultimo_pedido,
-      ultimoPago: row.ultimo_pago,
-    })) as Cliente[];
-  }
-
-  async getById(id: number): Promise<Cliente | null> {
-    const res = await myPool.query(
-      "SELECT * FROM clientes WHERE id_cliente = $1",
-      [id],
+    const resultado = await myPool.query<Cliente>(
+      "SELECT * FROM clientes C Join usuarios U ON C.id_cliente = U.id_usuario",
     );
-    const row = res.rows[0];
-    if (!row) return null;
-    return {
-      id: Number(row.id_cliente),
-      telefono: row.telefono,
-      saldo: Number(row.saldo),
-      ultimoPedido: row.ultimo_pedido,
-      ultimoPago: row.ultimo_pago,
-    } as Cliente;
+    return resultado.rows;
+  }
+  async getById(id_cliente: number): Promise<Cliente | null> {
+    const resultado = await myPool.query<Cliente>(
+      "SELECT * FROM clientes WHERE id_cliente = $1",
+      [id_cliente],
+    );
+    return resultado.rows[0] ?? null;
+  }
+  async create(cliente: ClienteInput): Promise<Cliente> {
+    const resultado = await myPool.query<Cliente>(
+      `
+       WITH nuevos_usuarios AS (
+        INSERT INTO usuarios (username, nombre, email, rol)
+        VALUES ($1, $2, $3, 'CLIENTE')
+        RETURNING id_usuario
+      )
+      INSERT INTO clientes (id_cliente, telefono)
+      SELECT id_usuario, $4 
+      FROM nuevos_usuarios
+      RETURNING id_cliente
+      ;
+       
+       
+       
+       `,
+      [cliente.username, cliente.nombre, cliente.email, cliente.telefono],
+    );
+    const id_creado = resultado.rows[0].id_cliente;
+    const clienteCreado = await this.getById(id_creado);
+    if (!clienteCreado) throw new Error("Error al crear el cliente");
+    return clienteCreado;
   }
 
-  async create(entity: Cliente): Promise<Cliente> {
-    const res = await myPool.query(
-      "INSERT INTO clientes (id_cliente, telefono, saldo, ultimo_pedido, ultimo_pago) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+  async update(
+    id_cliente: number,
+    cliente: ClienteUpdate,
+  ): Promise<Cliente | null> {
+    const resultado = await myPool.query<Cliente>(
+      `WITH usuario_actualizado AS (
+         UPDATE usuarios SET
+           username = COALESCE($1, username),
+           nombre = COALESCE($2, nombre),
+           email = COALESCE($3, email)
+         WHERE id_usuario = $4
+           AND EXISTS (
+             SELECT 1 FROM clientes WHERE id_cliente = $4
+           )
+         RETURNING id_usuario, username, nombre, email, rol,
+           fecha_desactivado, activo
+       )
+       UPDATE clientes C SET
+         telefono = COALESCE($5, C.telefono)
+       FROM usuario_actualizado U
+       WHERE C.id_cliente = U.id_usuario
+       RETURNING U.id_usuario, U.username, U.nombre, U.email, U.rol,
+         U.fecha_desactivado, U.activo,
+         C.id_cliente, C.telefono, C.saldo, C.ultimo_pedido, C.ultimo_pago`,
       [
-        entity.id,
-        entity.telefono,
-        entity.saldo,
-        entity.ultimoPedido,
-        entity.ultimoPago,
+        cliente.username,
+        cliente.nombre,
+        cliente.email,
+        id_cliente,
+        cliente.telefono,
       ],
     );
-    const row = res.rows[0];
-    return {
-      id: Number(row.id_cliente),
-      telefono: row.telefono,
-      saldo: Number(row.saldo),
-      ultimoPedido: row.ultimo_pedido,
-      ultimoPago: row.ultimo_pago,
-    } as Cliente;
-  }
-
-  async update(id: number, entity: Partial<Cliente>): Promise<Cliente | null> {
-    const columns: Array<[keyof Cliente, string]> = [
-      ["id", "id_cliente"],
-      ["telefono", "telefono"],
-      ["saldo", "saldo"],
-      ["ultimoPedido", "ultimo_pedido"],
-      ["ultimoPago", "ultimo_pago"],
-    ];
-    const updates = columns.filter(([key]) => entity[key] !== undefined);
-    if (updates.length === 0) return this.getById(id);
-
-    const values = updates.map(([key]) => entity[key]);
-    const assignments = updates.map(
-      ([, column], index) => `${column} = $${index + 1}`,
-    );
-    values.push(id);
-    const res = await myPool.query(
-      `UPDATE clientes SET ${assignments.join(", ")} WHERE id_cliente = $${values.length} RETURNING *`,
-      values,
-    );
-    const row = res.rows[0];
-    if (!row) return null;
-    return {
-      id: Number(row.id_cliente),
-      telefono: row.telefono,
-      saldo: Number(row.saldo),
-      ultimoPedido: row.ultimo_pedido,
-      ultimoPago: row.ultimo_pago,
-    } as Cliente;
-  }
-
-  async delete(id: number): Promise<boolean> {
-    const res = await myPool.query("DELETE FROM clientes WHERE id_cliente = $1", [id]);
-    return (res.rowCount ?? 0) > 0;
+    return resultado.rows[0] ?? null;
   }
 }
-
-export const clienteRepository = new ClienteRepository();
+export const clientesRepository = new ClientesRepository();
