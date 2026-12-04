@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import sensible from "@fastify/sensible";
 import Fastify from "fastify";
 import { test } from "node:test";
 import type { TestContext } from "../helper.js";
@@ -12,6 +13,7 @@ async function buildPagosApp(
   usuario?: Pick<Usuario, "id_usuario" | "rol">,
 ) {
   const app = Fastify();
+  app.register(sensible);
   if (usuario) {
     app.addHook("onRequest", async (request) => {
       request.user = usuario;

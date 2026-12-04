@@ -5,6 +5,10 @@ import type {Cliente, ClienteInput} from "../../src/models/clientes-model.ts";
 import { randomBytes } from "node:crypto";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
 
+function telefonoAleatorio(): string {
+  return randomBytes(4).readUInt32BE(0).toString();
+}
+
 before(async () => {
   console.log("BEFORE clientes tests");
 });
@@ -17,11 +21,12 @@ test("get/clientes", async (t) => {
   //ARRANGE
   const fastify = await build(t);  
   const aleatorio: string = randomBytes(10).toString("hex");
+  const telefono = telefonoAleatorio();
   const datosCliente: ClienteInput = {
       nombre: aleatorio,
       email: aleatorio + "@test.com",
       username: aleatorio,
-      telefono: "123456789",
+      telefono,
       saldo: 0,
       rol: "ADMIN",
       id_cliente: 0
@@ -45,11 +50,12 @@ test("post/clientes", async (t) => {
   //ARRANGE
   const fastify = await build(t);
   const aleatorio: string = randomBytes(10).toString("hex");
+  const telefono = telefonoAleatorio();
   const datosCliente: ClienteInput = {
       nombre: aleatorio,
       email: aleatorio + "@test.com",
       username: aleatorio,
-      telefono: "123456789",
+      telefono,
       saldo: 0,
       rol: "ADMIN",
       id_cliente: 0
@@ -68,18 +74,20 @@ test("post/clientes", async (t) => {
   assert.equal(clienteCreadoDesdeApi.username, datosCliente.username);
   assert.equal(clienteCreadoDesdeApi.nombre, datosCliente.nombre);
   assert.equal(clienteCreadoDesdeApi.email, datosCliente.email);
-  assert.equal(clienteCreadoDesdeApi.telefono, datosCliente.telefono);
+  assert.equal(clienteCreadoDesdeApi.telefono, telefono);
   assert.equal(clienteCreadoDesdeApi.rol, "CLIENTE");
 });
 
 test("put/clientes/:id_cliente", async (t) => {
   const fastify = await build(t);
   const aleatorio = randomBytes(10).toString("hex");
+  const telefono = telefonoAleatorio();
+  const telefonoActualizado = telefonoAleatorio();
   const clienteCreado = await clientesRepository.create({
     nombre: aleatorio,
     email: `${aleatorio}@test.com`,
     username: aleatorio,
-    telefono: "123456789",
+    telefono,
     saldo: 0,
     rol: "ADMIN",
     id_cliente: 0,
@@ -88,7 +96,7 @@ test("put/clientes/:id_cliente", async (t) => {
     nombre: `${aleatorio} actualizado`,
     email: `${aleatorio}.actualizado@test.com`,
     username: randomBytes(9).toString("hex"),
-    telefono: "987654321",
+    telefono: telefonoActualizado,
     saldo: 0,
     rol: "CLIENTE",
     id_cliente: clienteCreado.id_cliente,
@@ -106,17 +114,18 @@ test("put/clientes/:id_cliente", async (t) => {
   assert.equal(clienteActualizado.username, datosActualizados.username);
   assert.equal(clienteActualizado.nombre, datosActualizados.nombre);
   assert.equal(clienteActualizado.email, datosActualizados.email);
-  assert.equal(clienteActualizado.telefono, datosActualizados.telefono);
+  assert.equal(clienteActualizado.telefono, telefonoActualizado);
 });
 
 test("patch/clientes/:id_cliente", async (t) => {
   const fastify = await build(t);
   const aleatorio = randomBytes(10).toString("hex");
+  const telefono = telefonoAleatorio();
   const clienteCreado = await clientesRepository.create({
     nombre: aleatorio,
     email: `${aleatorio}@test.com`,
     username: aleatorio,
-    telefono: "123456789",
+    telefono,
     saldo: 0,
     rol: "ADMIN",
     id_cliente: 0,
@@ -135,17 +144,18 @@ test("patch/clientes/:id_cliente", async (t) => {
   assert.equal(clienteActualizado.nombre, nombreActualizado);
   assert.equal(clienteActualizado.username, aleatorio);
   assert.equal(clienteActualizado.email, `${aleatorio}@test.com`);
-  assert.equal(clienteActualizado.telefono, "123456789");
+  assert.equal(clienteActualizado.telefono, telefono);
 });
 
 test("delete/clientes/:id_cliente", async (t) => {
   const fastify = await build(t);
   const aleatorio = randomBytes(10).toString("hex");
+  const telefono = telefonoAleatorio();
   const clienteCreado = await clientesRepository.create({
     nombre: aleatorio,
     email: `${aleatorio}@test.com`,
     username: aleatorio,
-    telefono: "123456789",
+    telefono,
     saldo: 0,
     rol: "ADMIN",
     id_cliente: 0,

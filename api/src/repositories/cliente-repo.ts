@@ -28,10 +28,14 @@ class ClientesRepository implements BaseRepository<Cliente> {
   }
   async getById(id_cliente: number): Promise<Cliente | null> {
     const resultado = await myPool.query<Cliente>(
-      "SELECT * FROM clientes WHERE id_cliente = $1",
+      `SELECT *
+       FROM clientes C
+       JOIN usuarios U ON C.id_cliente = U.id_usuario
+       WHERE C.id_cliente = $1`,
       [id_cliente],
     );
-    return resultado.rows[0] ?? null;
+    const cliente = resultado.rows[0];
+    return cliente ? { ...cliente, saldo: Number(cliente.saldo) } : null;
   }
   async create(cliente: ClienteInput): Promise<Cliente> {
     const resultado = await myPool.query<Cliente>(
