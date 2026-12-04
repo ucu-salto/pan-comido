@@ -17,3 +17,15 @@ export interface PedidoProducto {
   precio_unitario: number;
   importe: number;
 }
+
+export interface PedidoInput {
+  id_cliente: number;
+  id_produccion: number;
+  fecha_entrega: string;
+  productos: {
+    id_producto: number;
+    cantidad: number;
+    peso_unitario: number;
+    precio_unitario: number;
+  }[];
+}

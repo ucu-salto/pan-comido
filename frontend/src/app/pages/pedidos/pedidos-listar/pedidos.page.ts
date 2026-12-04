@@ -1,16 +1,27 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { Component, inject, OnInit, resource } from '@angular/core';
+import {
+  IonContent,
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardSubtitle,
+  IonCardContent,
+  IonButton,
+} from '@ionic/angular';
+import { PedidosService } from '../../../services/api/pedidos.service';
 
 @Component({
   selector: 'app-pedidos',
   templateUrl: './pedidos.page.html',
   styleUrls: ['./pedidos.page.scss'],
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule],
+  imports: [IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonButton],
 })
-export class PedidosPage implements OnInit {
-  constructor() {}
-
-  ngOnInit() {}
+export class PedidosPage {
+  private pedidosService = inject(PedidosService);
+  public pedidosResource = resource({
+    loader: async () => {
+      const pedidos = await this.pedidosService.getAll();
+      return pedidos;
+    },
+  });
 }
