@@ -1,0 +1,133 @@
+
+:host {
+  --dark: #29251f;
+  --dark-secondary: #383127;
+  --mustard: #b99a50;
+  --old-yellow: #d8c58d;
+  --cream: #f5f0e3;
+  --white: #ffffff;
+}
+
+.main-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.main-container > ion-header {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 10;
+}
+
+.main-container > ion-router-outlet {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.top-toolbar {
+  --background: var(--dark);
+  --color: var(--cream);
+  --min-height: 65px;
+
+  ion-menu-button {
+    --color: var(--cream);
+  }
+
+  ion-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+.header-logo {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+  margin-right: 12px;
+  border-radius: 50%;
+}
+
+ion-menu.app-sidebar {
+  --width: 180px;
+  width: 180px;
+  min-width: 180px;
+}
+
+ion-split-pane {
+  --side-width: 180px;
+  --side-max-width: 180px;
+}
+
+ion-menu::part(container) {
+  background: var(--dark);
+}
+
+ion-menu ion-content {
+  --background: var(--dark);
+}
+
+.sidebar-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--dark);
+}
+
+.menu-list {
+  background: transparent;
+  padding: 12px 0;
+  flex: 1;
+
+  ion-item {
+    --background: transparent;
+    --color: var(--cream);
+    --padding-start: 16px;
+    --inner-padding-end: 12px;
+    --min-height: 48px;
+
+    font-size: 15px;
+    font-weight: 500;
+
+    &::part(native) {
+      border-radius: 0;
+    }
+  }
+
+  ion-item:hover {
+    --background: var(--dark-secondary);
+  }
+
+  ion-item.selected {
+    --background: var(--mustard);
+    --color: var(--dark);
+    font-weight: 700;
+  }
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-bottom: 8px;
+
+  ion-item {
+    --background: transparent;
+    --color: var(--cream);
+    --padding-start: 16px;
+    font-weight: 600;
+  }
+
+  ion-item:hover {
+    --background: var(--dark-secondary);
+  }
+
+  ion-icon {
+    font-size: 23px;
+  }
+}
