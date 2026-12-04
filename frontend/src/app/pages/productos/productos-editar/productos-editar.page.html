@@ -1,13 +1,25 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>productos-editar</ion-title>
+    <ion-title>Editar producto</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">productos-editar</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Datos del producto</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <form>
+        <ion-input name="nombre" label="Nombre" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
+        <ion-textarea name="descripcion" label="Descripción" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
+        <ion-input name="peso_masa_pronta" type="number" label="Masa pronta por kg de harina (g)" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
+        <ion-input name="peso_unitario" type="number" label="Peso por unidad (g)" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
+        <ion-input name="precio_unitario" type="number" label="Precio por unidad ($)" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
+        <ion-input name="cantidad_por_lata" type="number" label="Unidades por lata" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
+        <ion-button type="button" expand="block">Guardar</ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
 </ion-content>

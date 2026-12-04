@@ -1,0 +1,47 @@
+<ion-content>
+  <ion-title>Editar Pedido</ion-title>
+  <h1>ID: {{ pedido()?.id_pedido }}</h1>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-text>ID Cliente</ion-text>
+      <p>{{ pedido()?.id_cliente }}</p>
+      <ion-select
+        label="Cliente"
+        label-placement="floating"
+        fill="outline"
+        placeholder="Seleccionar cliente"
+      ></ion-select>
+
+      <br />
+
+      <ion-text>Producción</ion-text>
+      <p>{{ pedido()?.id_produccion }}</p>
+      <ion-select
+        label="Producción"
+        label-placement="floating"
+        fill="outline"
+        placeholder="Seleccionar producción"
+      ></ion-select>
+
+      <br />
+
+      <ion-text>Fecha de entrega</ion-text>
+      <p>{{ pedido()?.fecha_entrega }}</p>
+      <ion-input type="date" label="Fecha de entrega" label-placement="floating" fill="outline"></ion-input>
+
+      <br />
+
+      <ion-text>Productos</ion-text>
+      <ion-select
+        label="Productos"
+        label-placement="floating"
+        fill="outline"
+        placeholder="Seleccionar producto"
+      ></ion-select>
+      <br />
+
+      <ion-button fill="clear">Guardar Cambios</ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
