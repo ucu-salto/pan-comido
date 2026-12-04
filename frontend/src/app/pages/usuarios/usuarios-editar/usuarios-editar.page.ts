@@ -11,7 +11,7 @@ import {
   IonText,
   IonTitle,
 } from '@ionic/angular';
-import { UsuariosService } from '../../../services/usuarios.service';
+import { UsuariosService } from '../../../services/api/usuarios.service';
 import { Usuario } from '../../../models/usuarios-models';
 
 @Component({

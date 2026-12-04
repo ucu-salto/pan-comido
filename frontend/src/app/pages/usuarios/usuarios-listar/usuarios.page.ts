@@ -1,5 +1,5 @@
 import { Component, inject, resource } from '@angular/core';
-import { UsuariosService } from '../../../services/usuarios.service';
+import { UsuariosService } from '../../../services/api/usuarios.service';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonCard, IonCardTitle, IonCardHeader, IonCardSubtitle, IonCardContent, IonButton } from '@ionic/angular';
 

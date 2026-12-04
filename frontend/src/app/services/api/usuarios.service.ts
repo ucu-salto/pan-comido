@@ -1,8 +1,8 @@
 import { inject, Service } from '@angular/core';
-import { BaseApi } from './api/base-api';
+import { BaseApi } from './base-api';
 import { HttpClient } from '@angular/common/http';
-import { Usuario } from '../models/usuarios-models';
-import { environment } from '../../environments/environment';
+import { Usuario } from '../../models/usuarios-models';
+import { environment } from '../../../environments/environment';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 
 @Service()
