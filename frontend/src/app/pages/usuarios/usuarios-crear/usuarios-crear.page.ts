@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { IonContent } from '@ionic/angular/ion-content';
-import { UsuariosService } from '../../../services/usuarios.service';
+import { UsuariosService } from '../../../services/api/usuarios.service';
 import { Usuario } from '../../../models/usuarios-models';
 import {
   IonTitle,
