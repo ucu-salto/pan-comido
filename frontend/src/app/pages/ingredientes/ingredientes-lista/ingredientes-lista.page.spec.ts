@@ -35,6 +35,15 @@ describe('IngredientesListaPage', () => {
     expect(component).toBeTruthy();
   });
 
+  it('links to the create ingredient form from the header', () => {
+    const createButton = fixture.nativeElement.querySelector(
+      'ion-button[href="/admin/ingredientes/crear"]',
+    );
+
+    expect(createButton).toBeTruthy();
+    expect(createButton.textContent).toContain('Nuevo');
+  });
+
   it('renders every ingredient returned by the service', async () => {
     await fixture.whenStable();
     fixture.detectChanges();

@@ -2,13 +2,17 @@ import { Component, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
+  IonButtons,
   IonCard,
   IonCardContent,
   IonCardHeader,
   IonCardSubtitle,
   IonCardTitle,
   IonContent,
+  IonHeader,
   IonIcon,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
 
@@ -18,13 +22,17 @@ import { IngredientesService } from '../../../services/api/ingredientes.service'
   imports: [
     RouterLink,
     IonButton,
+    IonButtons,
     IonCard,
     IonCardHeader,
     IonCardSubtitle,
     IonCardTitle,
     IonContent,
+    IonHeader,
     IonCardContent,
     IonIcon,
+    IonTitle,
+    IonToolbar,
   ],
 })
 export class IngredientesListaPage {
