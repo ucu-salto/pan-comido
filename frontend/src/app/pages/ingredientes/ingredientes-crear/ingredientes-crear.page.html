@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Crear ingrediente</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form (ngSubmit)="guardar()" #ingredienteForm="ngForm">
+    <ion-item>
+      <ion-input
+        label="Nombre"
+        labelPlacement="stacked"
+        name="nombre"
+        [(ngModel)]="nombre"
+        required
+        maxlength="100"
+      ></ion-input>
+    </ion-item>
+
+    @if (errorMessage) {
+      <ion-text color="danger">
+        <p>{{ errorMessage }}</p>
+      </ion-text>
+    }
+
+    <ion-button type="submit" [disabled]="ingredienteForm.invalid || guardando">
+      {{ guardando ? 'Guardando...' : 'Crear ingrediente' }}
+    </ion-button>
+    <ion-button
+      type="button"
+      fill="clear"
+      routerLink="/admin/ingredientes"
+      [disabled]="guardando"
+    >
+      Cancelar
+    </ion-button>
+  </form>
+</ion-content>

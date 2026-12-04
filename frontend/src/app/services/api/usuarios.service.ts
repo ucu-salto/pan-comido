@@ -1,8 +1,8 @@
 import { inject, Service } from '@angular/core';
-import { BaseApi } from './api/base-api';
+import { BaseApi } from './base-api';
 import { HttpClient } from '@angular/common/http';
-import { Usuario } from '../models/usuarios-models';
-import { environment } from '../../environments/environment';
+import { Usuario } from '../../models/usuarios-models';
+import { environment } from '../../../environments/environment';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 
 @Service()
@@ -33,6 +33,12 @@ export class UsuariosService implements BaseApi<Usuario> {
   async delete(id: number): Promise<boolean> {
     const url = `${this.baseUrl}/${id}`;
     await firstValueFrom(this.httpClient.delete(url));
+    return true;
+  }
+
+  async updateStatus(id: number, activo: boolean): Promise<boolean> {
+    const url = `${this.baseUrl}/${id}/activar`;
+    await firstValueFrom(this.httpClient.patch(url, { activo }));
     return true;
   }
 }

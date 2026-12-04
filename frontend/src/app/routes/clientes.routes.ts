@@ -12,8 +12,8 @@ export const clientesRoutes: Routes = [
       () =>import('../pages/clientes/clientes-crear/clientes-crear.page').then((m) => m.ClientesCrearPage),
 },
 {
-    path:"editar",
-    loadComponent: 
-      () =>import('../pages/clientes/clientes-editar/clientes-editar.page').then((m) => m.ClientesEditarPage),
+  path: ':id_cliente/editar',
+  loadComponent: () =>
+    import('../pages/clientes/clientes-editar/clientes-editar.page').then((m) => m.ClientesEditarPage),
 }
 ];
