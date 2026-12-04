@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { BaseApi } from './base-api';
 import { HttpClient } from '@angular/common/http';
-import { Usuario } from '../../models/usuarios-models';
+import { Usuario, UsuarioInput } from '../../models/usuarios-models';
 import { environment } from '../../../environments/environment';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 
@@ -20,7 +20,7 @@ export class UsuariosService implements BaseApi<Usuario> {
     return firstValueFrom(this.httpClient.get<Usuario>(url));
   }
 
-  async create(entity: Usuario): Promise<Usuario> {
+  async create(entity: UsuarioInput): Promise<Usuario> {
     const url = `${this.baseUrl}`;
     return firstValueFrom(this.httpClient.post<Usuario>(url, entity));
   }
