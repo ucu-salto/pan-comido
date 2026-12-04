@@ -1,29 +1,51 @@
 <ion-content>
-    <ion-card>
+  <ion-card>
     <ion-card-header>
-        <ion-card-title>Editar cliente #{{ id_cliente() }}</ion-card-title>
+      <ion-card-title>Editar cliente #{{ id_cliente() }}</ion-card-title>
     </ion-card-header>
 
     <ion-card-content>
-        <ion-item>
-        <ion-input
-            label="Teléfono"
-            labelPlacement="floating"
-            type="tel"
-            [value]="cliente()?.telefono"
-        ></ion-input>
-        </ion-item>
+      <ion-input
+        label="Nombre"
+        labelPlacement="floating"
+        fill="outline"
+        type="text"
+        [value]="cliente()?.nombre"
+      ></ion-input>
 
-    <ion-item>
-        <ion-input
-            label="Saldo"
-            labelPlacement="floating"
-            type="number"
-            [value]="cliente()?.saldo"
-        ></ion-input>
-    </ion-item>
+      <ion-input
+        label="Username"
+        labelPlacement="floating"
+        fill="outline"
+        type="text"
+        [value]="cliente()?.username"
+      ></ion-input>
 
-        <ion-button expand="block">Guardar</ion-button>
+      <ion-input
+        label="Email"
+        labelPlacement="floating"
+        fill="outline"
+        type="email"
+        [value]="cliente()?.email"
+      ></ion-input>
+
+      <ion-input
+        label="Teléfono"
+        labelPlacement="floating"
+        fill="outline"
+        type="tel"
+        [value]="cliente()?.telefono"
+      ></ion-input>
+
+      <ion-input
+        label="Saldo"
+        labelPlacement="floating"
+        fill="outline"
+        type="number"
+        [value]="cliente()?.saldo"
+      ></ion-input>
+
+      <ion-button expand="block">Guardar</ion-button>
     </ion-card-content>
-    </ion-card>
+  </ion-card>
 </ion-content>
