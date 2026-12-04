@@ -3,13 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
   IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
   IonContent,
-  IonHeader,
   IonInput,
   IonItem,
   IonText,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
 
@@ -21,13 +22,14 @@ import { IngredientesService } from '../../../services/api/ingredientes.service'
     FormsModule,
     RouterLink,
     IonButton,
+    IonCard,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle,
     IonContent,
-    IonHeader,
     IonInput,
     IonItem,
     IonText,
-    IonTitle,
-    IonToolbar,
   ],
 })
 export class IngredientesCrearPage {
