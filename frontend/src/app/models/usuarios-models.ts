@@ -7,3 +7,10 @@ export interface Usuario {
   fecha_desactivado: string | null;
   activo: boolean;
 }
+
+export interface UsuarioInput {
+  nombre: string;
+  username: string;
+  email: string;
+  rol: 'ADMIN' | 'PANADERO' | 'RECEPCION' | 'CLIENTE';
+}

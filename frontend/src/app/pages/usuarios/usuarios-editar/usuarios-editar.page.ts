@@ -13,23 +13,13 @@ import {
 } from '@ionic/angular';
 import { UsuariosService } from '../../../services/api/usuarios.service';
 import { Usuario } from '../../../models/usuarios-models';
+import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.form';
 
 @Component({
   selector: 'app-usuarios-editar',
   templateUrl: './usuarios-editar.page.html',
   styleUrls: ['./usuarios-editar.page.scss'],
-  imports: [
-    FormsModule,
-    IonButton,
-    IonCard,
-    IonContent,
-    IonInput,
-    IonTitle,
-    IonCardContent,
-    IonText,
-    IonSelect,
-    IonSelectOption,
-  ],
+  imports: [FormsModule, IonContent, IonTitle, UsuarioFormForm],
 })
 export class UsuariosEditarPage {
   public id_usuario = input.required<number>();
