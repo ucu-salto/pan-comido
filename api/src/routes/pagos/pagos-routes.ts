@@ -64,12 +64,10 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         pagosDelPedido
           .filter((pago) => pago.id_pedido === request.params.id_pedido)
           .reduce((max, pago) => Math.max(max, pago.numero_pago), 0) + 1;
-      const pago = await pagosRepository.create({
+      const pago = await pagosRepository.create(request.body, {
         id_pedido: request.params.id_pedido,
         numero_pago: numeroPago,
-        importe: request.body.importe,
         fecha: new Date().toISOString(),
-        metodo_pago: request.body.metodo_pago,
         id_usuario: usuario.id_usuario,
       });
       return reply.code(201).send(pago);

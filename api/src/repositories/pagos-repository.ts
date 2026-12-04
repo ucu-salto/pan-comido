@@ -1,22 +1,39 @@
+import type { Static } from "typebox";
 import { myPool } from "../db/database.ts";
-import type { Pago } from "../models/pagos-model.ts";
-import type { BaseRepository } from "./base-repo.ts";
+import {
+  MetodoPago,
+  type Pago,
+  type PagoInput,
+} from "../models/pagos-model.ts";
 
-class PagosRepository implements BaseRepository<Pago> {
+type PagoRow = {
+  id_pedido: number | string;
+  numero_pago: number | string;
+  importe: number | string;
+  fecha: Date | string;
+  metodo_pago: Static<typeof MetodoPago>;
+  id_usuario: number | string;
+};
+
+function mapearPago(fila: PagoRow): Pago {
+  return {
+    id_pedido: Number(fila.id_pedido),
+    numero_pago: Number(fila.numero_pago),
+    importe: Number(fila.importe),
+    fecha: new Date(fila.fecha).toISOString(),
+    metodo_pago: fila.metodo_pago,
+    id_usuario: Number(fila.id_usuario),
+  };
+}
+
+class PagosRepository {
   async getAll(): Promise<Pago[]> {
     const resultado = await myPool.query(
       `SELECT id_pedido, numero_pago, importe, fecha, metodo_pago, id_usuario
        FROM pagos
        ORDER BY id_pedido, numero_pago`,
     );
-    return resultado.rows.map((fila: any) => ({
-      id_pedido: Number(fila.id_pedido),
-      numero_pago: Number(fila.numero_pago),
-      importe: Number(fila.importe),
-      fecha: new Date(fila.fecha).toISOString(),
-      metodo_pago: fila.metodo_pago,
-      id_usuario: Number(fila.id_usuario),
-    }));
+    return resultado.rows.map(mapearPago);
   }
 
   async getById(id_pedido: number): Promise<Pago | null> {
@@ -31,41 +48,31 @@ class PagosRepository implements BaseRepository<Pago> {
     if (resultado.rows.length === 0) {
       return null;
     }
-    const fila = resultado.rows[0];
-    return {
-      id_pedido: Number(fila.id_pedido),
-      numero_pago: Number(fila.numero_pago),
-      importe: Number(fila.importe),
-      fecha: new Date(fila.fecha).toISOString(),
-      metodo_pago: fila.metodo_pago,
-      id_usuario: Number(fila.id_usuario),
-    };
+    return mapearPago(resultado.rows[0]);
   }
 
-  async create(entity: Pago): Promise<Pago> {
+  async create(
+    datos: PagoInput,
+    contexto: Pick<
+      Pago,
+      "id_pedido" | "numero_pago" | "fecha" | "id_usuario"
+    >,
+  ): Promise<Pago> {
     const resultado = await myPool.query(
       `INSERT INTO pagos
        (id_pedido, numero_pago, importe, fecha, metodo_pago, id_usuario)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id_pedido, numero_pago, importe, fecha, metodo_pago, id_usuario`,
       [
-        entity.id_pedido,
-        entity.numero_pago,
-        entity.importe,
-        entity.fecha,
-        entity.metodo_pago,
-        entity.id_usuario,
+        contexto.id_pedido,
+        contexto.numero_pago,
+        datos.importe,
+        contexto.fecha,
+        datos.metodo_pago,
+        contexto.id_usuario,
       ],
     );
-    const fila = resultado.rows[0];
-    return {
-      id_pedido: Number(fila.id_pedido),
-      numero_pago: Number(fila.numero_pago),
-      importe: Number(fila.importe),
-      fecha: new Date(fila.fecha).toISOString(),
-      metodo_pago: fila.metodo_pago,
-      id_usuario: Number(fila.id_usuario),
-    };
+    return mapearPago(resultado.rows[0]);
   }
 
   async update(
@@ -93,15 +100,7 @@ class PagosRepository implements BaseRepository<Pago> {
     if (resultado.rows.length === 0) {
       return null;
     }
-    const fila = resultado.rows[0];
-    return {
-      id_pedido: Number(fila.id_pedido),
-      numero_pago: Number(fila.numero_pago),
-      importe: Number(fila.importe),
-      fecha: new Date(fila.fecha).toISOString(),
-      metodo_pago: fila.metodo_pago,
-      id_usuario: Number(fila.id_usuario),
-    };
+    return mapearPago(resultado.rows[0]);
   }
 
   async delete(id_pedido: number): Promise<boolean> {
