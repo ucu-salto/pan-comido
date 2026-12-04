@@ -5,15 +5,21 @@
 </ion-header>
 
 <ion-content>
-  <ion-list>
+  @if (productosResource.isLoading()) {
+    <p class="ion-padding">Cargando productos...</p>
+  } @else if (productosResource.error()) {
+    <p class="ion-padding">No se pudieron cargar los productos.</p>
+  } @else {
     @for (producto of productosResource.value() ?? []; track producto.id_producto) {
-      <ion-item>
-        <ion-label>
-          <h2>{{ producto.nombre }}</h2>
-          <p>{{ producto.descripcion }}</p>
-          <p>Precio: $ {{ producto.precio_unitario }}</p>
-        </ion-label>
-      </ion-item>
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ producto.nombre }}</ion-card-title>
+          <ion-card-subtitle>Precio: $ {{ producto.precio_unitario }}</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>{{ producto.descripcion }}</ion-card-content>
+      </ion-card>
+    } @empty {
+      <p class="ion-padding">Todavía no se registraron productos.</p>
     }
-  </ion-list>
+  }
 </ion-content>

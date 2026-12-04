@@ -1,16 +1,16 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { Component } from '@angular/core';
+import {
+  IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle,
+  IonContent, IonHeader, IonInput, IonTextarea, IonTitle, IonToolbar,
+} from '@ionic/angular';
 
 @Component({
   selector: 'app-productos-editar',
   templateUrl: './productos-editar.page.html',
-  styleUrls: ['./productos-editar.page.scss'],
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule],
+  styleUrl: './productos-editar.page.scss',
+  imports: [
+    IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle,
+    IonContent, IonHeader, IonInput, IonTextarea, IonTitle, IonToolbar,
+  ],
 })
-export class ProductosEditarPage implements OnInit {
-  constructor() {}
-
-  ngOnInit() {}
-}
+export class ProductosEditarPage {}
