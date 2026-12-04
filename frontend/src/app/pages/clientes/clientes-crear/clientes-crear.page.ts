@@ -1,14 +1,23 @@
-import { Component } from '@angular/core';
-import { IonContent } from '@ionic/angular/ion-content';
+import { Component, OnInit } from '@angular/core';
+import {
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
+  IonContent,
+  IonInput,
+  IonItem,
+} from '@ionic/angular';
 
 @Component({
   selector: 'app-clientes-crear',
-  templateUrl: './clientes-crear.html',
-  styleUrls: ['./clientes-crear.scss'],
-  imports: [IonContent],
+  templateUrl: './clientes-crear.page.html',
+  styleUrls: ['./clientes-crear.page.scss'],
+  imports: [IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonInput, IonButton],
 })
-export class ClientesCrearPage  {
+export class ClientesCrearPage implements OnInit {
   constructor() {}
 
-  
+  ngOnInit() {}
 }

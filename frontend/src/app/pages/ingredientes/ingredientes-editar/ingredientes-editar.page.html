@@ -1,0 +1,9 @@
+Editar ingrediente @if (cargando()) {
+Cargando ingrediente...
+
+} @else { @if (errorMessage()) {
+{{ errorMessage() }}
+
+} @if (ingredienteCargado()) {
+{{ guardando() ? 'Guardando...' : 'Guardar cambios' }} Cancelar
+} @else { Volver a ingredientes } }
