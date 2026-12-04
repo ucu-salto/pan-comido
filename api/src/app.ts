@@ -3,6 +3,7 @@ import AutoLoad, { type AutoloadPluginOptions } from "@fastify/autoload";
 import { type FastifyPluginAsync } from "fastify";
 import { fileURLToPath } from "node:url";
 import { loadEnvFile } from "node:process";
+import ingredientesRoutes from "./routes/ingredientes/ingredientes-routes.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,6 +43,8 @@ const app: FastifyPluginAsync<AppOptions> = async (
     options: opts,
     forceESM: true,
   });
+
+  void fastify.register(ingredientesRoutes, { prefix: "/Ingredientes" });
 };
 //esto es de la doc de fastify
 
