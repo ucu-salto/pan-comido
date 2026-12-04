@@ -1,30 +1,47 @@
 <ion-header>
-  <ion-toolbar>
-    <ion-title>Ingredientes</ion-title>
-  </ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button routerLink="/admin/ingredientes/crear">
+        Nuevo Ingrediente
+      </ion-button>
+    </ion-buttons>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-button routerLink="/admin/ingredientes/crear">Nuevo ingrediente</ion-button>
-
-  <ion-list>
+  @if (ingredientesResource.error()) {
+    <ion-card>
+      <ion-card-content>No se pudieron cargar los ingredientes.</ion-card-content>
+    </ion-card>
+  } @else if (ingredientesResource.isLoading()) {
+    <ion-card>
+      <ion-card-content>Cargando ingredientes...</ion-card-content>
+    </ion-card>
+  } @else {
     @for (ingrediente of ingredientesResource.value() ?? []; track ingrediente.id_ingrediente) {
-      <ion-item>
-        <ion-label>
-          <h2>{{ ingrediente.nombre }}</h2>
-          <p>ID: {{ ingrediente.id_ingrediente }}</p>
-        </ion-label>
-        <ion-button
-          fill="clear"
-          [routerLink]="['/admin/ingredientes', ingrediente.id_ingrediente, 'editar']"
-        >
-          Editar
-        </ion-button>
-      </ion-item>
+      <ion-card>
+        <ion-card-header>
+          <ion-card-subtitle>
+            ID: {{ ingrediente.id_ingrediente }}
+          </ion-card-subtitle>
+
+          <ion-card-title>
+            {{ ingrediente.nombre }}
+          </ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+          <ion-button
+            expand="block"
+            [routerLink]="['/admin/ingredientes', ingrediente.id_ingrediente, 'editar']"
+          >
+            <ion-icon slot="start" name="create-outline"></ion-icon>
+            Editar
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
     } @empty {
-      <ion-item>
-        <ion-label>Todavía no hay ingredientes registrados.</ion-label>
-      </ion-item>
+      <ion-card>
+        <ion-card-content>Todavía no hay ingredientes registrados.</ion-card-content>
+      </ion-card>
     }
-  </ion-list>
+  }
 </ion-content>
