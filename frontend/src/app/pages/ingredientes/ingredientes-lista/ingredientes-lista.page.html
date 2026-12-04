@@ -1,0 +1,30 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Ingredientes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-button routerLink="/admin/ingredientes/crear">Nuevo ingrediente</ion-button>
+
+  <ion-list>
+    @for (ingrediente of ingredientesResource.value() ?? []; track ingrediente.id_ingrediente) {
+      <ion-item>
+        <ion-label>
+          <h2>{{ ingrediente.nombre }}</h2>
+          <p>ID: {{ ingrediente.id_ingrediente }}</p>
+        </ion-label>
+        <ion-button
+          fill="clear"
+          [routerLink]="['/admin/ingredientes', ingrediente.id_ingrediente, 'editar']"
+        >
+          Editar
+        </ion-button>
+      </ion-item>
+    } @empty {
+      <ion-item>
+        <ion-label>Todavía no hay ingredientes registrados.</ion-label>
+      </ion-item>
+    }
+  </ion-list>
+</ion-content>
