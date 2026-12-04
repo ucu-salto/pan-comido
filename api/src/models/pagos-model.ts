@@ -19,6 +19,7 @@ export const Pago = Type.Object({
 export const PagoInput = Type.Object({
   importe: Type.Number(),
   metodo_pago: MetodoPago,
+  id_usuario: Type.Integer({ minimum: 1 }),
 });
 
 

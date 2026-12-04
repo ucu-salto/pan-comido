@@ -4,14 +4,7 @@ import {
   Pago,
   PagoInput,
 } from "../../models/pagos-model.ts";
-import type { Usuario } from "../../models/usuarios-models.ts";
 import { pagosRepository } from "../../repositories/pagos-repository.ts";
-
-declare module "fastify" {
-  interface FastifyRequest {
-    user?: Pick<Usuario, "id_usuario" | "rol">;
-  }
-}
 
 const PedidoParams = Type.Object({
   id_pedido: Type.Integer({ minimum: 1 }),
@@ -47,7 +40,6 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
       },
     },
     handler: async (request, reply) => {
-      const usuario = request.user;
       const pagosDelPedido = await pagosRepository.getAll();
       const numeroPago =
         pagosDelPedido
@@ -57,7 +49,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         id_pedido: request.params.id_pedido,
         numero_pago: numeroPago,
         fecha: new Date().toISOString(),
-        id_usuario: usuario?.id_usuario ?? null,
+        id_usuario: request.body.id_usuario,
       });
       return reply.code(201).send(pago);
     },

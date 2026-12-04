@@ -4,21 +4,12 @@ import Fastify from "fastify";
 import { test } from "node:test";
 import type { TestContext } from "../helper.js";
 import type { Pago, PagoInput } from "../../src/models/pagos-model.ts";
-import type { Usuario } from "../../src/models/usuarios-models.ts";
 import pagosRoutes from "../../src/routes/pagos/pagos-routes.ts";
 import { pagosRepository } from "../../src/repositories/pagos-repository.ts";
 
-async function buildPagosApp(
-  t: TestContext,
-  usuario?: Pick<Usuario, "id_usuario" | "rol">,
-) {
+async function buildPagosApp(t: TestContext) {
   const app = Fastify();
   app.register(sensible);
-  if (usuario) {
-    app.addHook("onRequest", async (request) => {
-      request.user = usuario;
-    });
-  }
   app.register(pagosRoutes, { prefix: "/pagos" });
   await app.ready();
   t.after(() => app.close());
@@ -55,10 +46,7 @@ test("get/pagos/:id_pedido devuelve 404 si no hay pagos", async (t) => {
     pagosRepository.getById = originalGetById;
   });
 
-  const app = await buildPagosApp(t, {
-    id_usuario: pagoEjemplo.id_usuario ?? 7,
-    rol: "ADMIN",
-  });
+  const app = await buildPagosApp(t);
   const res = await app.inject({ url: `/pagos/${pagoEjemplo.id_pedido}` });
 
   assert.equal(res.statusCode, 404);
@@ -69,6 +57,7 @@ test("post/pagos/:id_pedido", async (t) => {
   const datosPago: PagoInput = {
     importe: 25,
     metodo_pago: "CREDITO",
+    id_usuario: 7,
   };
   const originalGetAll = pagosRepository.getAll;
   const originalCreate = pagosRepository.create;
@@ -88,10 +77,7 @@ test("post/pagos/:id_pedido", async (t) => {
     pagosRepository.create = originalCreate;
   });
 
-  const app = await buildPagosApp(t, {
-    id_usuario: pagoEjemplo.id_usuario ?? 7,
-    rol: "ADMIN",
-  });
+  const app = await buildPagosApp(t);
   const res = await app.inject({
     method: "POST",
     url: `/pagos/${pagoEjemplo.id_pedido}`,
@@ -108,16 +94,14 @@ test("post/pagos/:id_pedido", async (t) => {
   assert.deepStrictEqual(pagoCreado, { ...datosPago, ...contextoRecibido });
 });
 
-test("post/pagos/:id_pedido no requiere autenticación", async (t) => {
-  const originalGetAll = pagosRepository.getAll;
+test("post/pagos/:id_pedido requiere id_usuario", async (t) => {
   const originalCreate = pagosRepository.create;
-  pagosRepository.getAll = async () => [];
-  pagosRepository.create = async (datos, contexto) => ({
-    ...datos,
-    ...contexto,
-  });
+  let seCreoPago = false;
+  pagosRepository.create = async (datos, contexto) => {
+    seCreoPago = true;
+    return { ...datos, ...contexto };
+  };
   t.after(() => {
-    pagosRepository.getAll = originalGetAll;
     pagosRepository.create = originalCreate;
   });
 
@@ -128,6 +112,6 @@ test("post/pagos/:id_pedido no requiere autenticación", async (t) => {
     payload: { importe: 25, metodo_pago: "EFECTIVO" },
   });
 
-  assert.equal(res.statusCode, 201);
-  assert.equal(JSON.parse(res.payload).id_usuario, null);
+  assert.equal(res.statusCode, 400);
+  assert.equal(seCreoPago, false);
 });
