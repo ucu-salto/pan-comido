@@ -18,4 +18,7 @@ export class ClientesService {
   getAll(): Promise<Cliente[]> {
     return firstValueFrom(this.http.get<Cliente[]>(this.url));
   }
+  getById(id: string): Promise<Cliente> {
+  return firstValueFrom(this.http.get<Cliente>(`${this.url}/${id}`));
+}
 }
