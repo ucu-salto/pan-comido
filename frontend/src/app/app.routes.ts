@@ -40,4 +40,8 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/productos/productos-editar/productos-editar.page').then((m) => m.ProductosEditarPage),
   },
+  {
+    path: 'admin/pedidos',
+    loadChildren: () => import('./routes/pedidos.routes').then((m) => m.pedidosRoutes),
+  },
 ];
