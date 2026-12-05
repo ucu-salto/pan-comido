@@ -1,51 +1,8 @@
 <ion-content>
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>Nuevo cliente</ion-card-title>
-    </ion-card-header>
-
-    <ion-card-content>
-      <ion-input
-        label="Nombre"
-        labelPlacement="floating"
-        fill="outline"
-        type="text"
-        placeholder="Ana Pérez"
-      ></ion-input>
-
-      <ion-input
-        label="Username"
-        labelPlacement="floating"
-        fill="outline"
-        type="text"
-        placeholder="anap"
-      ></ion-input>
-
-      <ion-input
-        label="Email"
-        labelPlacement="floating"
-        fill="outline"
-        type="email"
-        placeholder="ana@example.com"
-      ></ion-input>
-
-      <ion-input
-        label="Teléfono"
-        labelPlacement="floating"
-        fill="outline"
-        type="tel"
-        placeholder="099 123 456"
-      ></ion-input>
-
-      <ion-input
-        label="Saldo"
-        labelPlacement="floating"
-        fill="outline"
-        type="number"
-        placeholder="0"
-      ></ion-input>
-
-      <ion-button expand="block">Crear cliente</ion-button>
-    </ion-card-content>
-  </ion-card>
+  <app-cliente-form
+    titulo="Nuevo cliente"
+    [clienteInicial]="clienteVacio"
+    (guardado)="handleGuardar($event)"
+    (cancelado)="handleCancelar()"
+  />
 </ion-content>
