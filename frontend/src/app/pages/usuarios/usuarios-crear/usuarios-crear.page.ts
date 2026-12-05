@@ -1,17 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/ion-content';
 import { UsuariosService } from '../../../services/api/usuarios.service';
-import { Usuario, UsuarioInput } from '../../../models/usuarios-models';
-import {
-  IonTitle,
-  IonCard,
-  IonText,
-  IonCardContent,
-  IonInput,
-  IonSelect,
-  IonSelectOption,
-  IonButton,
-} from '@ionic/angular';
+import { UsuarioInput } from '../../../models/usuarios-models';
+import { IonTitle } from '@ionic/angular';
 import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.form';
 
 @Component({
@@ -22,8 +15,36 @@ import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.fo
 })
 export class UsuariosCrearPage {
   private usuariosService = inject(UsuariosService);
+  private router = inject(Router);
+
+  public usuarioVacio = signal<UsuarioInput>({
+    nombre: '',
+    username: '',
+    email: '',
+    rol: 'CLIENTE',
+  });
+
+  public errorGuardado = signal<string | null>(null);
 
   public async crearUsuario(usuario: UsuarioInput) {
-    await this.usuariosService.create(usuario);
+    this.errorGuardado.set(null);
+
+    try {
+      await this.usuariosService.create(usuario);
+      this.usuarioVacio.set({
+        nombre: '',
+        username: '',
+        email: '',
+        rol: 'CLIENTE',
+      });
+      await this.router.navigate(['/admin/usuarios']);
+    } catch (error) {
+      if (!(error instanceof HttpErrorResponse)) {
+        throw error;
+      }
+
+      const mensaje = error.error?.message;
+      this.errorGuardado.set(typeof mensaje === 'string' ? mensaje : 'No se pudo crear el usuario');
+    }
   }
 }

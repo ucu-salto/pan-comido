@@ -1,4 +1,11 @@
 <ion-content>
+  @let usuario = this.usuario();
   <ion-title>Editar Usuario</ion-title>
-  <app-usuario-form> </app-usuario-form>
+  @if (usuario) {
+  <app-usuario-form
+    [usuarioInicial]="usuario"
+    [mensajeError]="this.errorGuardado()"
+    (guardado)="this.handleGuardar($event)"
+  ></app-usuario-form>
+  }
 </ion-content>

@@ -9,9 +9,7 @@
     </ion-card-header>
     <ion-card-content>
       <ion-button fill="clear" [routerLink]="`/admin/usuarios/${usuario.id_usuario}/editar`">Editar</ion-button>
-      <ion-button fill="clear" color="danger" [routerLink]="`/admin/usuarios/${usuario.id_usuario}/eliminar`"
-        >Eliminar</ion-button
-      >
+      <ion-button fill="clear" color="danger" (click)="confirmarEliminacion(usuario)">Eliminar</ion-button>
     </ion-card-content>
   </ion-card>
   }
