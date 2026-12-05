@@ -49,4 +49,9 @@ export const routes: Routes = [
     loadChildren: () => 
       import('./routes/pagos.routes').then((m) => m.pagosRoutes),
   },
+    {
+    path: 'admin/deudores',
+    loadComponent: () =>
+      import('./pages/deudores/deudores-listar/deudores-listar.page').then((m) => m.DeudoresListarPage),
+  },
 ];

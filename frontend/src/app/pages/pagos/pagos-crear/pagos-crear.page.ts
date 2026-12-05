@@ -26,6 +26,6 @@ export class PagosCrearPage {
   }
 
   public handleCancelar() {
-    this.router.navigate(['/admin/pagos', this.id_pedido()]);
+    this.router.navigate(['/admin/deudores']);
   }
 }
