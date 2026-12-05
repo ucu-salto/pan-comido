@@ -1,12 +1,13 @@
 import { Component, inject, resource } from '@angular/core';
-import { UsuariosService } from '../../../services/usuarios.service';
+import { UsuariosService } from '../../../services/api/usuarios.service';
 import { IonContent } from '@ionic/angular/ion-content';
+import { IonCard, IonCardTitle, IonCardHeader, IonCardSubtitle, IonCardContent, IonButton } from '@ionic/angular';
 
 @Component({
   selector: 'app-usuarios',
   templateUrl: './usuarios.page.html',
   styleUrls: ['./usuarios.page.scss'],
-  imports: [IonContent],
+  imports: [IonContent, IonCard, IonCardTitle, IonCardHeader, IonCardSubtitle, IonCardContent, IonButton],
 })
 export class UsuariosPage {
   private usuariosService = inject(UsuariosService);
