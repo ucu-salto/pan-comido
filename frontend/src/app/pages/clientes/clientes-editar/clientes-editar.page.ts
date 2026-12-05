@@ -32,7 +32,15 @@ export class ClientesEditarPage {
       return { id };
     },
     loader: async ({ params }) => {
-      return this.clienteService.getById(params.id);
+      // DATOS DE PRUEBA: luego borrar y escribir `return this.clienteService.getById(params.id);`
+      return {
+        id_cliente: Number(params.id),
+        nombre: 'Ana Pérez',
+        username: 'anap',
+        email: 'ana@example.com',
+        telefono: '099111222',
+        saldo: 1500,
+      } as Cliente;
     },
   });
 
