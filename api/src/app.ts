@@ -22,6 +22,16 @@ const app: FastifyPluginAsync<AppOptions> = async (
 ): Promise<void> => {
   // Place here your custom code!
 
+  // Manejo global de violaciones de integridad de PostgreSQL:
+
+  fastify.setErrorHandler(function (error, request, reply) {
+    const code = (error as { code?: string }).code;
+    if (code?.startsWith("23")) {
+      return reply.notFound("Elemento no encontrado");
+    }
+    return reply.send(error);
+  });
+
   // Do not touch the following lines
 
   // This loads all plugins defined in plugins
