@@ -32,6 +32,7 @@ export class ClientesListarPage {
   public clientesResource = resource({
     loader: async (): Promise<Cliente[]> => {
       // datos de ejemplo.
+
       return [
         { id_cliente: 1, nombre: 'Ana Pérez', username: 'anap', email: 'ana@example.com', telefono: '099111222', saldo: 0 },
         { id_cliente: 2, nombre: 'Luis Gómez', username: 'luisg', email: 'luis@example.com', telefono: '098333444', saldo: 1500 },
