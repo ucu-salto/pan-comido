@@ -1,0 +1,60 @@
+<ion-content>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Pedidos futuros</ion-card-title>
+    </ion-card-header>
+  </ion-card>
+
+  @if (pedidosResource.isLoading()) {
+  <ion-card>
+    <ion-card-content>
+      <p>Cargando pedidos...</p>
+    </ion-card-content>
+  </ion-card>
+  } @else if (pedidosResource.error()) {
+  <ion-card>
+    <ion-card-content>
+      <p>No se pudieron cargar los pedidos</p>
+    </ion-card-content>
+  </ion-card>
+  } @else if (pedidosFuturos().length === 0) {
+  <ion-card>
+    <ion-card-content>
+      <p>No hay pedidos con fecha de entrega futura</p>
+    </ion-card-content>
+  </ion-card>
+  } @else {
+  <ion-card>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6" size-md="2"><strong>Fecha de entrega</strong></ion-col>
+          <ion-col size="6" size-md="2"><strong>Cliente</strong></ion-col>
+          <ion-col size="6" size-md="2"><strong>Detalle</strong></ion-col>
+          <ion-col size="6" size-md="2"><strong>Estado</strong></ion-col>
+          <ion-col size="6" size-md="2"><strong>Pago</strong></ion-col>
+          <ion-col size="6" size-md="2"><strong>Acciones</strong></ion-col>
+        </ion-row>
+      </ion-grid>
+      <ion-list>
+        @for (pedido of pedidosFuturos(); track pedido.id_pedido) {
+        <ion-item lines="full">
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6" size-md="2"> {{ fechaEntrega(pedido.fecha_entrega) }} </ion-col>
+              <ion-col size="6" size-md="2"> #{{ pedido.id_cliente }} </ion-col>
+              <ion-col size="6" size-md="2"> {{ detallePedido(pedido) }} </ion-col>
+              <ion-col size="6" size-md="2"> {{ estadoPedido(pedido) }} </ion-col>
+              <ion-col size="6" size-md="2"> {{ estadoPago(pedido) }} </ion-col>
+              <ion-col size="6" size-md="2">
+                <ion-select>IMPLEMENTAR LOS ESTADOS DEL PEDIDO</ion-select>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-item>
+        }
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+  }
+</ion-content>
