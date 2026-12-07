@@ -56,7 +56,7 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
     schema: {
       tags: ["usuarios"],
       params: UsuarioParams,
-      body: Type.Partial(UsuarioInput),
+      body: UsuarioInput,
       response: { 200: Usuario },
     },
     handler: async function (request, reply) {

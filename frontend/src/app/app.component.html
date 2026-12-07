@@ -50,6 +50,15 @@
 
               <ion-item
                 button
+                routerLink="/admin/deudores"
+                routerLinkActive="selected"
+                detail="false"
+              >
+                <ion-label>Deudores</ion-label>
+              </ion-item>
+
+              <ion-item
+                button
                 routerLink="/admin/producciones"
                 routerLinkActive="selected"
                 detail="false"
@@ -99,6 +108,7 @@
       </ion-header>
 
       <ion-router-outlet></ion-router-outlet>
+      <app-notification-toast />
 
     </div>
 

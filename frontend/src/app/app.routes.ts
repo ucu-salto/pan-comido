@@ -26,25 +26,26 @@ export const routes: Routes = [
     loadChildren: () => import('./routes/producciones.routes').then((m) => m.produccionesRoutes),
   },
   {
+    path: 'admin/pedidos',
+    loadChildren: () => import('./routes/pedidos.routes').then((m) => m.pedidosRoutes),
+  },
+  {
+    path: 'admin/pagos',
+    loadChildren: () => import('./routes/pagos.routes').then((m) => m.pagosRoutes),
+  },
+  {
+    path: 'admin/deudores',
+    loadComponent: () =>
+      import('./pages/deudores/deudores-listar/deudores-listar.page').then((m) => m.DeudoresListarPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
   },
-<<<<<<< Updated upstream
   {
-    path: 'productos-crear',
+    path: '**',
     loadComponent: () =>
-      import('./pages/productos/productos-crear/productos-crear.page').then((m) => m.ProductosCrearPage),
+      import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
   },
-  {
-    path: 'productos-editar',
-    loadComponent: () =>
-      import('./pages/productos/productos-editar/productos-editar.page').then((m) => m.ProductosEditarPage),
-  },
-  {
-    path: 'admin/pedidos',
-    loadChildren: () => import('./routes/pedidos.routes').then((m) => m.pedidosRoutes),
-  },
-=======
->>>>>>> Stashed changes
 ];

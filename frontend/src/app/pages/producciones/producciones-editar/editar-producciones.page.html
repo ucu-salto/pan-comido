@@ -1,0 +1,15 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Editar Producción #{{ id }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-produccion-form
+    [datosGenericos]="datosGenericos()"
+    (guardar)="Guardar($event)"
+    (cancelar)="Cancelar()">
+  </app-produccion-form>
+</ion-content>
+
+

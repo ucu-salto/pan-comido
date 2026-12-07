@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Detalle de Producción</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (produccion(); as prod) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Producción #{{ prod.numero }}</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p><strong>ID:</strong> {{ prod.id_produccion }}</p>
+        <p><strong>Fecha:</strong> {{ prod.fecha | date:'dd/MM/yyyy' }}</p>
+        <p><strong>Número:</strong> {{ prod.numero }}</p>
+        <p><strong>Inicio:</strong> {{ prod.inicio }}</p>
+        <p><strong>Fecha Inicio:</strong> {{ prod.fecha_inicio ? (prod.fecha_inicio | date:'dd/MM/yyyy HH:mm') : 'Sin iniciar' }}</p>
+        <p><strong>Fecha Fin:</strong> {{ prod.fecha_fin ? (prod.fecha_fin | date:'dd/MM/yyyy HH:mm') : 'En curso' }}</p>
+        <p><strong>Estado:</strong> {{ prod.abierta ? 'Abierta' : 'Cerrada' }}</p>
+
+        <ion-button expand="block" color="light" class="ion-margin-top" routerLink="/admin/producciones">
+          Volver
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

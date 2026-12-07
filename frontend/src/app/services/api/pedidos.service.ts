@@ -1,22 +1,34 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { BaseApi } from './base-api';
 import { Pedido } from '../../models/pedidos-models';
+import { environment } from '../../../environments/environment';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Service()
 export class PedidosService implements BaseApi<Pedido> {
-  getAll(): Promise<Pedido[]> {
-    throw new Error('Method not implemented.');
+  private httpClient = inject(HttpClient);
+  private baseUrl = environment.apiUrl + '/pedidos';
+
+  async getAll(): Promise<Pedido[]> {
+    const url = `${this.baseUrl}`;
+    return firstValueFrom(this.httpClient.get<Pedido[]>(url));
   }
-  getById(id: number): Promise<Pedido | null> {
-    throw new Error('Method not implemented.');
+  async getById(id: number): Promise<Pedido | null> {
+    const url = `${this.baseUrl}/${id}`;
+    return firstValueFrom(this.httpClient.get<Pedido>(url));
   }
-  create(entity: Pedido): Promise<Pedido> {
-    throw new Error('Method not implemented.');
+  async create(entity: Pedido): Promise<Pedido> {
+    const url = `${this.baseUrl}`;
+    return firstValueFrom(this.httpClient.post<Pedido>(url, entity));
   }
-  update(id: number, entity: Partial<Pedido>): Promise<Pedido | null> {
-    throw new Error('Method not implemented.');
+  async update(id: number, entity: Partial<Pedido>): Promise<Pedido | null> {
+    const url = `${this.baseUrl}/${id}`;
+    return firstValueFrom(this.httpClient.put<Pedido>(url, entity));
   }
-  delete(id: number): Promise<boolean> {
-    throw new Error('Method not implemented.');
+  async delete(id: number): Promise<boolean> {
+    const url = `${this.baseUrl}/${id}`;
+    await firstValueFrom(this.httpClient.delete(url));
+    return true;
   }
 }

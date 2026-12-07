@@ -13,9 +13,6 @@ import {
 import { productoIngredientesRepository } from "../../repositories/producto-ingredientes-repository.ts";
 import { productosRepository } from "../../repositories/productos-repository.ts";
 
-// Código de PostgreSQL cuando se viola una clave foránea
-const FK_VIOLATION = "23503";
-
 const productoIngredientes: FastifyPluginAsyncTypebox = async (
   fastify,
   opts,
@@ -64,18 +61,11 @@ const productoIngredientes: FastifyPluginAsyncTypebox = async (
         );
       }
 
-      try {
-        const relacion = await productoIngredientesRepository.create(
-          id_producto,
-          request.body,
-        );
-        return reply.code(201).send(relacion);
-      } catch (error) {
-        if ((error as { code?: string }).code === FK_VIOLATION) {
-          return reply.notFound("Ingrediente no encontrado");
-        }
-        throw error;
-      }
+      const relacion = await productoIngredientesRepository.create(
+        id_producto,
+        request.body,
+      );
+      return reply.code(201).send(relacion);
     },
   });
 

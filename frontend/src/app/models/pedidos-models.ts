@@ -25,7 +25,5 @@ export interface PedidoInput {
   productos: {
     id_producto: number;
     cantidad: number;
-    peso_unitario: number;
-    precio_unitario: number;
   }[];
 }
