@@ -13,4 +13,8 @@ export const produccionesRoutes: Routes = [
         path: 'editar/:id_produccion',
         loadComponent : () =>import('../pages/producciones/producciones-editar/editar-producciones.page').then((m) => m.Modificar),
     },
+    {
+        path: 'id_produccion',
+        loadComponent : () =>import ('../pages/producciones/producciones-ver/producciones-ver.component').then((m) => m.VerProducciones),
+    }
 ];
