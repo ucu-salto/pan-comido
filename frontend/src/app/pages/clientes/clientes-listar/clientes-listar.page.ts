@@ -9,7 +9,9 @@ import {
   IonCardTitle,
   IonContent,
 } from '@ionic/angular';
-import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
+
+import type { Cliente} from '../../../services/api/services/api/clientes.service';
+import { ClientesService } from '../../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-clientes-listar',
@@ -31,13 +33,16 @@ export class ClientesListarPage {
 
   public clientesResource = resource({
     loader: async (): Promise<Cliente[]> => {
-      // datos de ejemplo.
-
-      return [
-        { id_cliente: 1, nombre: 'Ana Pérez', username: 'anap', email: 'ana@example.com', telefono: '099111222', saldo: 0 },
-        { id_cliente: 2, nombre: 'Luis Gómez', username: 'luisg', email: 'luis@example.com', telefono: '098333444', saldo: 1500 },
-        { id_cliente: 3, nombre: 'María Silva', username: 'marias', email: 'maria@example.com', telefono: '091555666', saldo: 320 },
-      ];
+      return this.clientesService.getAll();
     },
   });
+
+  ionViewWillEnter() {
+    this.clientesResource.reload();
+  }
+
+public async handleEliminar(id_cliente: number): Promise<void> {
+    await this.clientesService.delete(id_cliente);
+    this.clientesResource.reload();
+  }
 }

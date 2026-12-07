@@ -1,5 +1,5 @@
-<ion-content>
-  <ion-button [routerLink]="['/admin/clientes', 'crear']">
+<ion-content class="ion-padding">
+  <ion-button color="primary" [routerLink]="['/admin/clientes', 'crear']">
     Nuevo cliente
   </ion-button>
 
@@ -16,8 +16,20 @@
         <p>Saldo: {{ cliente.saldo }}</p>
       </ion-card-content>
 
-      <ion-button [routerLink]="['/admin/clientes', cliente.id_cliente, 'editar']">
+      <ion-button fill="outline" [routerLink]="['/admin/clientes', cliente.id_cliente]">
+        Ver
+      </ion-button>
+
+      <ion-button color="primary" [routerLink]="['/admin/clientes', cliente.id_cliente, 'editar']">
         Editar
+      </ion-button>
+
+      <ion-button
+        color="danger"
+        [title]="cliente.nombre"
+        (click)="handleEliminar(cliente.id_cliente)"
+      >
+        Eliminar
       </ion-button>
     </ion-card>
   } @empty {

@@ -17,8 +17,15 @@ import { Pago, PagosService } from '../../../services/api/services/api/pagos.ser
   templateUrl: './pagos-listar.page.html',
   styleUrls: ['./pagos-listar.page.scss'],
   imports: [
-    IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle,
-    IonCardContent, IonButton, RouterLink, DatePipe,
+    IonContent,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardSubtitle,
+    IonCardContent,
+    IonButton,
+    RouterLink,
+    DatePipe,
   ],
 })
 export class PagosListarPage {
@@ -32,10 +39,17 @@ export class PagosListarPage {
       if (!id) return undefined;
       return { id };
     },
-loader: async () => [
-  /// datos de prueba: volver a escribir return this.pagosService.getByPedido(params.id);
-  { id_pedido: 1, numero_pago: 1, importe: 500, fecha: '2026-12-01T10:00:00.000Z', metodo_pago: 'EFECTIVO', id_usuario: 1 },
-  { id_pedido: 1, numero_pago: 2, importe: 300, fecha: '2026-12-03T15:30:00.000Z', metodo_pago: 'DEBITO', id_usuario: 1 },
-  ] as Pago[],
+    loader: async ({ params }): Promise<Pago[]> => {
+      return this.pagosService.getByPedido(params.id);
+    },
   });
+
+  ionViewWillEnter(): void {
+    this.pagosResource.reload();
+  }
+
+  public async handleEliminar(numero_pago: number): Promise<void> {
+    await this.pagosService.delete(this.id_pedido(), numero_pago);
+    this.pagosResource.reload();
+  }
 }

@@ -20,43 +20,44 @@ class ClientesRepository implements BaseRepository<Cliente> {
     );
     return resultado.rowCount === 1;
   }
+
   async getAll(): Promise<Cliente[]> {
     const resultado = await myPool.query<Cliente>(
-      "SELECT * FROM clientes C Join usuarios U ON C.id_cliente = U.id_usuario",
+      `SELECT *
+       FROM clientes C
+       JOIN usuarios U ON C.id_cliente = U.id_usuario
+       WHERE U.fecha_desactivado IS NULL`,
     );
     return resultado.rows.map((cliente) => ({
       ...cliente,
       saldo: Number(cliente.saldo),
     }));
   }
+
   async getById(id_cliente: number): Promise<Cliente | null> {
     const resultado = await myPool.query<Cliente>(
       `SELECT *
        FROM clientes C
        JOIN usuarios U ON C.id_cliente = U.id_usuario
-       WHERE C.id_cliente = $1`,
+       WHERE C.id_cliente = $1
+         AND U.fecha_desactivado IS NULL`,
       [id_cliente],
     );
     const cliente = resultado.rows[0];
     return cliente ? { ...cliente, saldo: Number(cliente.saldo) } : null;
   }
+
   async create(cliente: ClienteInput): Promise<Cliente> {
     const resultado = await myPool.query<Cliente>(
-      `
-       WITH nuevos_usuarios AS (
-        INSERT INTO usuarios (username, nombre, email, rol)
-        VALUES ($1, $2, $3, 'CLIENTE')
-        RETURNING id_usuario
-      )
-      INSERT INTO clientes (id_cliente, telefono)
-      SELECT id_usuario, $4 
-      FROM nuevos_usuarios
-      RETURNING id_cliente
-      ;
-       
-       
-       
-       `,
+      `WITH nuevos_usuarios AS (
+         INSERT INTO usuarios (username, nombre, email, rol)
+         VALUES ($1, $2, $3, 'CLIENTE')
+         RETURNING id_usuario
+       )
+       INSERT INTO clientes (id_cliente, telefono)
+       SELECT id_usuario, $4
+       FROM nuevos_usuarios
+       RETURNING id_cliente`,
       [cliente.username, cliente.nombre, cliente.email, cliente.telefono],
     );
     const id_creado = resultado.rows[0].id_cliente;
@@ -100,4 +101,5 @@ class ClientesRepository implements BaseRepository<Cliente> {
     return resultado.rows[0] ?? null;
   }
 }
+
 export const clientesRepository = new ClientesRepository();

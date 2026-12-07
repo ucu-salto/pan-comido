@@ -9,25 +9,37 @@ import {
   IonCol,
   IonGrid,
   IonInput,
+  IonNote,
   IonRow,
   IonSelect,
   IonSelectOption,
 } from '@ionic/angular';
 import { NOTIFICATION_TYPES } from '../../models/notifications';
 import { ErrorService } from '../../services/notification/error.service';
-import { MetodoPago, PagoInput } from '../../services/api/services/api/pagos.service';
+import { PagoInput } from '../../services/api/services/api/pagos.service';
 
 @Component({
   selector: 'app-pago-form',
   templateUrl: './pago-form.form.html',
   styleUrls: ['./pago-form.form.scss'],
   imports: [
-    IonCard, IonCardHeader, IonCardTitle, IonCardContent,
-    IonGrid, IonRow, IonCol, IonInput, IonSelect, IonSelectOption, IonButton,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardContent,
+    IonGrid,
+    IonRow,
+    IonCol,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonButton,
+    IonNote,
   ],
 })
-export class PagoFormForm {
+export class PagoFormComponent {
   private readonly errorService = inject(ErrorService);
+  protected readonly Number = Number;
 
   public titulo = input('Pago');
   public pagoInicial = input.required<PagoInput>();
@@ -35,7 +47,7 @@ export class PagoFormForm {
   public guardado = output<PagoInput>();
   public cancelado = output<void>();
 
-  public pago = linkedSignal<PagoInput>(() => this.pagoInicial());
+  public pago = linkedSignal<PagoInput>(() => ({ ...this.pagoInicial() }));
   public pagoForm = form(this.pago, (schemaPath) => {
     required(schemaPath.importe, { message: 'El importe es obligatorio' });
     min(schemaPath.importe, 0.01, { message: 'El importe debe ser mayor a 0' });
@@ -44,19 +56,8 @@ export class PagoFormForm {
     min(schemaPath.id_usuario, 1, { message: 'El ID de usuario debe ser mayor a 0' });
   });
 
-  public cambiar(campo: 'importe' | 'id_usuario', evento: Event) {
-    const valor = Number((evento as CustomEvent).detail.value) || 0;
-    this.pago.update((p) => ({ ...p, [campo]: valor }));
-    this.pagoForm[campo]().markAsTouched();
-  }
-
-  public cambiarMetodo(evento: Event) {
-    const valor = (evento as CustomEvent).detail.value as MetodoPago;
-    this.pago.update((p) => ({ ...p, metodo_pago: valor }));
-    this.pagoForm.metodo_pago().markAsTouched();
-  }
-
-  public handleGuardar() {
+  public handleGuardar(event?: Event): void {
+    event?.preventDefault();
     const formState = this.pagoForm();
     formState.markAsTouched();
     if (formState.invalid()) {
@@ -72,7 +73,9 @@ export class PagoFormForm {
     this.guardado.emit(this.pago());
   }
 
-  public handleCancelar() {
+  public handleCancelar(): void {
     this.cancelado.emit();
   }
 }
+
+export { PagoFormComponent as PagoFormForm };

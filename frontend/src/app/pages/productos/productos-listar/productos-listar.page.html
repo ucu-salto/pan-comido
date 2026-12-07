@@ -1,25 +1,50 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Productos</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content>
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Productos</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-button class="ion-margin" routerLink="/admin/productos/crear">Nuevo producto</ion-button>
+
   @if (productosResource.isLoading()) {
-    <p class="ion-padding">Cargando productos...</p>
+  <p class="ion-padding">Cargando productos...</p>
   } @else if (productosResource.error()) {
-    <p class="ion-padding">No se pudieron cargar los productos.</p>
-  } @else {
-    @for (producto of productosResource.value() ?? []; track producto.id_producto) {
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>{{ producto.nombre }}</ion-card-title>
-          <ion-card-subtitle>Precio: $ {{ producto.precio_unitario }}</ion-card-subtitle>
-        </ion-card-header>
-        <ion-card-content>{{ producto.descripcion }}</ion-card-content>
-      </ion-card>
-    } @empty {
-      <p class="ion-padding">Todavía no se registraron productos.</p>
-    }
-  }
+  <p class="ion-padding">No se pudieron cargar los productos.</p>
+  } @else { @for (producto of productosResource.value() ?? []; track producto.id_producto) {
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>{{ producto.nombre }}</ion-card-title>
+      <ion-card-subtitle>Precio: $ {{ producto.precio_unitario }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>{{ producto.descripcion }}</ion-card-content>
+
+    <ion-button
+      fill="clear"
+      [routerLink]="['/admin/productos', producto.id_producto]"
+      [attr.aria-label]="'Ver ' + producto.nombre"
+    >
+      Ver
+    </ion-button>
+    <ion-button
+      fill="clear"
+      color="primary"
+      [routerLink]="['/admin/productos', producto.id_producto, 'editar']"
+      [attr.aria-label]="'Editar ' + producto.nombre"
+    >
+      Editar
+    </ion-button>
+    <ion-button
+      fill="clear"
+      color="danger"
+      [title]="producto.nombre"
+      (click)="confirmarEliminacion(producto)"
+      [attr.aria-label]="'Eliminar ' + producto.nombre"
+    >
+      Eliminar
+    </ion-button>
+  </ion-card>
+  } @empty {
+  <p class="ion-padding">Todavía no se registraron productos.</p>
+  } }
 </ion-content>

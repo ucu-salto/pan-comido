@@ -1,16 +1,16 @@
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
-import { PagoFormForm } from '../../../component/pago-form/pago-form.form';
+import { PagoFormComponent } from '../../../component/pago-form/pago-form.form';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { ErrorService } from '../../../services/notification/error.service';
-import { PagosService, PagoInput } from '../../../services/api/services/api/pagos.service';
+import { PagoInput, PagosService } from '../../../services/api/services/api/pagos.service';
 
 @Component({
   selector: 'app-pagos-crear',
   templateUrl: './pagos-crear.page.html',
   styleUrls: ['./pagos-crear.page.scss'],
-  imports: [IonContent, PagoFormForm],
+  imports: [IonContent, PagoFormComponent],
 })
 export class PagosCrearPage {
   public id_pedido = input.required<string>();
@@ -44,10 +44,10 @@ export class PagosCrearPage {
       NOTIFICATION_TYPES.INFO,
       'Pago registrado correctamente',
     );
-    await this.router.navigate(['/admin/deudores']);
+    await this.router.navigate(['/admin/pagos', this.id_pedido()]);
   }
 
-  public handleCancelar() {
-    this.router.navigate(['/admin/deudores']);
+  public handleCancelar(): void {
+    this.router.navigate(['/admin/pagos', this.id_pedido()]);
   }
 }

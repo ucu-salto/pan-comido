@@ -1,0 +1,67 @@
+<ion-content>
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Producto</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  @if (productoResource.isLoading()) {
+  <p class="ion-padding">Cargando producto...</p>
+  } @else if (productoResource.error()) {
+  <p class="ion-padding" role="alert">No se pudo cargar el producto.</p>
+  } @else if (productoResource.hasValue()) {
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>{{ productoResource.value().nombre }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="none">
+        <ion-item>
+          <ion-label>
+            <h3>Descripción</h3>
+            <p>{{ productoResource.value().descripcion || 'Sin descripción' }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Masa pronta por kg de harina (g)</h3>
+            <p>{{ productoResource.value().peso_masa_pronta }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Peso por unidad (g)</h3>
+            <p>{{ productoResource.value().peso_unitario }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Precio por unidad ($)</h3>
+            <p>{{ productoResource.value().precio_unitario }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Unidades por lata</h3>
+            <p>{{ productoResource.value().cantidad_por_lata }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Cantidad de salida</h3>
+            <p>{{ productoResource.value().cantidad_salida }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Estado</h3>
+            <p>{{ productoResource.value().activo ? 'Activo' : 'Desactivado' }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+  }
+
+  <ion-button class="ion-margin" routerLink="/admin/productos">Volver</ion-button>
+</ion-content>
