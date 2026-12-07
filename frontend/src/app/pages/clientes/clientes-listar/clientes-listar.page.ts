@@ -41,8 +41,8 @@ export class ClientesListarPage {
     this.clientesResource.reload();
   }
 
-  public async handleEliminar(id: number) {
-    await this.clientesService.delete(id);
+public async handleEliminar(id_cliente: number): Promise<void> {
+    await this.clientesService.delete(id_cliente);
     this.clientesResource.reload();
   }
 }

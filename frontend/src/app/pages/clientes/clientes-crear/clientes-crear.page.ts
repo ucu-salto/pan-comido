@@ -1,20 +1,18 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
-
-import { ClienteFormForm } from '../../../component/cliente-form/cliente-form.form';
-import type { Cliente} from '../../../services/api/services/api/clientes.service';
-import { ClientesService } from '../../../services/api/services/api/clientes.service';
+import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
+import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-clientes-crear',
   templateUrl: './clientes-crear.page.html',
   styleUrls: ['./clientes-crear.page.scss'],
-  imports: [IonContent, ClienteFormForm],
+  imports: [IonContent, ClienteFormComponent],
 })
 export class ClientesCrearPage {
+  private clienteService = inject(ClientesService);
   private router = inject(Router);
-  private clientesService = inject(ClientesService);
 
   public clienteVacio: Cliente = {
     id_cliente: 0,
@@ -25,12 +23,12 @@ export class ClientesCrearPage {
     saldo: 0,
   };
 
-  public async handleGuardar(cliente: Cliente) {
-    await this.clientesService.create(cliente);
+  public async handleGuardar(nuevoCliente: Cliente): Promise<void> {
+    await this.clienteService.create(nuevoCliente);
     this.router.navigate(['/admin/clientes']);
   }
 
-  public handleCancelar() {
+  public handleCancelar(): void {
     this.router.navigate(['/admin/clientes']);
   }
 }

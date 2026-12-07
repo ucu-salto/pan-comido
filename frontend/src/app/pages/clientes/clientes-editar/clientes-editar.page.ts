@@ -1,14 +1,14 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
-import { ClienteFormForm } from '../../../component/cliente-form/cliente-form.form';
+import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-clientes-editar',
   templateUrl: './clientes-editar.page.html',
   styleUrls: ['./clientes-editar.page.scss'],
-  imports: [IonContent, ClienteFormForm],
+  imports: [IonContent, ClienteFormComponent],
 })
 export class ClientesEditarPage {
   public id_cliente = input.required<string>();

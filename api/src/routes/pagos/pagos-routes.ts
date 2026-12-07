@@ -17,17 +17,6 @@ const PagoParams = Type.Object({
 });
 
 const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
-  fastify.get("/", {
-    schema: {
-      tags: ["pagos"],
-      summary: "Obtener todos los pagos",
-      response: {
-        200: Type.Array(Pago),
-      },
-    },
-    handler: async () => pagosRepository.getAll(),
-  });
-
   fastify.get("/:id_pedido", {
     schema: {
       tags: ["pagos"],
@@ -37,25 +26,26 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         200: Type.Array(Pago),
       },
     },
-    handler: async (request) =>
-      pagosRepository.getByOrder(request.params.id_pedido),
+    handler: async (request) => {
+      return pagosRepository.getByOrder(request.params.id_pedido);
+    },
   });
 
   fastify.get("/:id_pedido/:numero_pago", {
     schema: {
       tags: ["pagos"],
-      summary: "Obtener un pago",
+      summary: "Obtener un pago puntual de un pedido",
       params: PagoParams,
       response: {
         200: Pago,
       },
     },
     handler: async (request, reply) => {
-      const pago = await pagosRepository.getById(
-        request.params.id_pedido,
-        request.params.numero_pago,
-      );
-      if (!pago) return reply.notFound("Pago no encontrado");
+      const { id_pedido, numero_pago } = request.params;
+      const pago = await pagosRepository.getById(id_pedido, numero_pago);
+      if (!pago) {
+        return reply.notFound("Pago no encontrado");
+      }
       return pago;
     },
   });
@@ -71,11 +61,15 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
       },
     },
     handler: async (request, reply) => {
-      const pagosDelPedido = await pagosRepository.getAll();
+      const pagosDelPedido = await pagosRepository.getByOrder(
+        request.params.id_pedido,
+      );
       const numeroPago =
-        pagosDelPedido
-          .filter((pago) => pago.id_pedido === request.params.id_pedido)
-          .reduce((max, pago) => Math.max(max, pago.numero_pago), 0) + 1;
+        pagosDelPedido.reduce(
+          (max, pago) => Math.max(max, pago.numero_pago),
+          0,
+        ) + 1;
+
       const pago = await pagosRepository.create(request.body, {
         id_pedido: request.params.id_pedido,
         numero_pago: numeroPago,
@@ -89,28 +83,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
   fastify.put("/:id_pedido/:numero_pago", {
     schema: {
       tags: ["pagos"],
-      summary: "Modificar un pago",
-      params: PagoParams,
-      body: PagoInput,
-      response: {
-        200: Pago,
-      },
-    },
-    handler: async (request, reply) => {
-      const pago = await pagosRepository.update(
-        request.params.id_pedido,
-        request.params.numero_pago,
-        request.body,
-      );
-      if (!pago) return reply.notFound("Pago no encontrado");
-      return pago;
-    },
-  });
-
-  fastify.patch("/:id_pedido/:numero_pago", {
-    schema: {
-      tags: ["pagos"],
-      summary: "Editar un pago",
+      summary: "Actualizar un pago de un pedido",
       params: PagoParams,
       body: PagoUpdate,
       response: {
@@ -118,29 +91,35 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
       },
     },
     handler: async (request, reply) => {
-      const pago = await pagosRepository.update(
-        request.params.id_pedido,
-        request.params.numero_pago,
+      const { id_pedido, numero_pago } = request.params;
+      const actualizado = await pagosRepository.update(
+        id_pedido,
+        numero_pago,
         request.body,
       );
-      if (!pago) return reply.notFound("Pago no encontrado");
-      return pago;
+      if (!actualizado) {
+        return reply.notFound("Pago no encontrado");
+      }
+      return actualizado;
     },
   });
 
   fastify.delete("/:id_pedido/:numero_pago", {
     schema: {
       tags: ["pagos"],
-      summary: "Eliminar un pago",
+      summary: "Eliminar un pago de un pedido",
       params: PagoParams,
+      response: {
+        204: Type.Null(),
+      },
     },
     handler: async (request, reply) => {
-      const eliminado = await pagosRepository.delete(
-        request.params.id_pedido,
-        request.params.numero_pago,
-      );
-      if (!eliminado) return reply.notFound("Pago no encontrado");
-      return reply.code(204).send();
+      const { id_pedido, numero_pago } = request.params;
+      const eliminado = await pagosRepository.delete(id_pedido, numero_pago);
+      if (!eliminado) {
+        return reply.notFound("Pago no encontrado");
+      }
+      return reply.code(204).send(null);
     },
   });
 };
