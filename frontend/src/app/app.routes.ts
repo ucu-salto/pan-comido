@@ -54,4 +54,9 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/deudores/deudores-listar/deudores-listar.page').then((m) => m.DeudoresListarPage),
   },
+  {
+  path: '**',
+  loadComponent: () =>
+    import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
+},
 ];
