@@ -10,6 +10,7 @@ import {
   IonCardTitle,
   IonContent,
   IonHeader,
+  IonImg,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -29,6 +30,7 @@ import { ProductosService, type Producto } from '../../../services/api/productos
     IonCardTitle,
     IonContent,
     IonHeader,
+    IonImg,
     IonTitle,
     IonToolbar,
   ],
@@ -39,10 +41,17 @@ export class ProductosPage {
     loader: () => this.productosService.getAll(),
   });
   private alertController = inject(AlertController);
+  // ids de los productos que no tienen imagen en assets/images/productos
+  public sinImagen = new Set<number>();
 
   // Ionic guarda la página en memoria: se recarga la lista cada vez que se vuelve a entrar
   public ionViewWillEnter() {
     this.productosResource.reload();
+  }
+
+  // Si no existe la imagen del producto, se muestra sin-imagen.jpg
+  public imagenPorDefecto(producto: Producto) {
+    this.sinImagen.add(producto.id_producto);
   }
 
   public async confirmarEliminacion(producto: Producto) {

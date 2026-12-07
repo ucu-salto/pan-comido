@@ -4,3 +4,9 @@
   color: var(--ion-color-primary);
   margin-top: 24px;
 }
+
+ion-card ion-img::part(image) {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
