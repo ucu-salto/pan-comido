@@ -1,4 +1,4 @@
-import { Component, inject, resource } from '@angular/core';
+import { Component, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   AlertController,
@@ -42,7 +42,7 @@ export class ProductosPage {
   });
   private alertController = inject(AlertController);
   // ids de los productos que no tienen imagen en assets/images/productos
-  public sinImagen = new Set<number>();
+  public sinImagen = signal<number[]>([]);
 
   // Ionic guarda la página en memoria: se recarga la lista cada vez que se vuelve a entrar
   public ionViewWillEnter() {
@@ -51,7 +51,9 @@ export class ProductosPage {
 
   // Si no existe la imagen del producto, se muestra sin-imagen.jpg
   public imagenPorDefecto(producto: Producto) {
-    this.sinImagen.add(producto.id_producto);
+    if (!this.sinImagen().includes(producto.id_producto)) {
+      this.sinImagen.update((ids) => [...ids, producto.id_producto]);
+    }
   }
 
   public async confirmarEliminacion(producto: Producto) {

@@ -15,7 +15,7 @@
   <ion-card>
     <ion-img
       [src]="
-        sinImagen.has(producto.id_producto)
+        sinImagen().includes(producto.id_producto)
           ? 'assets/images/productos/sin-imagen.jpg'
           : 'assets/images/productos/' + producto.id_producto + '.jpg'
       "
