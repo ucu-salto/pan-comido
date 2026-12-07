@@ -8,7 +8,7 @@ import {
   IonToggle,
   IonButton,
 } from '@ionic/angular';
-import { ProduccionInput } from '../../../models/produccion.model';
+import { ProduccionInput } from '../../models/produccion.model';
 
 interface ProduccionFormModel {
   fecha: string;
