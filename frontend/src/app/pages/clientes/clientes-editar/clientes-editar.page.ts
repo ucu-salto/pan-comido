@@ -32,26 +32,18 @@ export class ClientesEditarPage {
       return { id };
     },
     loader: async ({ params }) => {
-      // DATOS DE PRUEBA: luego borrar y escribir `return this.clienteService.getById(params.id);`
-      return {
-        id_cliente: Number(params.id),
-        nombre: 'Ana Pérez',
-        username: 'anap',
-        email: 'ana@example.com',
-        telefono: '099111222',
-        saldo: 1500,
-      } as Cliente;
+      return this.clienteService.getById(params.id);
     },
   });
 
   public clienteInicial = computed<Cliente>(() => this.clienteResource.value() ?? this.clienteVacio);
 
-  public handleGuardar(clienteEditado: Cliente) {
-    const datos = { ...clienteEditado, id_cliente: Number(this.id_cliente()) };
-    console.log('Editar cliente (todavía no hay API):', datos);
+  public async handleGuardar(clienteEditado: Cliente): Promise<void> {
+    await this.clienteService.update(this.id_cliente(), clienteEditado);
+    this.router.navigate(['/admin/clientes']);
   }
 
-  public handleCancelar() {
+  public handleCancelar(): void {
     this.router.navigate(['/admin/clientes']);
   }
 }

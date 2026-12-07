@@ -1,8 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
+
 import { ClienteFormForm } from '../../../component/cliente-form/cliente-form.form';
-import { Cliente } from '../../../services/api/services/api/clientes.service';
+import type { Cliente} from '../../../services/api/services/api/clientes.service';
+import { ClientesService } from '../../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-clientes-crear',
@@ -12,6 +14,7 @@ import { Cliente } from '../../../services/api/services/api/clientes.service';
 })
 export class ClientesCrearPage {
   private router = inject(Router);
+  private clientesService = inject(ClientesService);
 
   public clienteVacio: Cliente = {
     id_cliente: 0,
@@ -22,8 +25,9 @@ export class ClientesCrearPage {
     saldo: 0,
   };
 
-  public handleGuardar(cliente: Cliente) {
-    console.log('Crear cliente (todavía no hay API):', cliente);
+  public async handleGuardar(cliente: Cliente) {
+    await this.clientesService.create(cliente);
+    this.router.navigate(['/admin/clientes']);
   }
 
   public handleCancelar() {
