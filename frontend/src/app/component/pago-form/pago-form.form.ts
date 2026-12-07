@@ -1,4 +1,5 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, min, required, submit } from '@angular/forms/signals';
 import {
   IonButton,
   IonCard,
@@ -8,45 +9,57 @@ import {
   IonCol,
   IonGrid,
   IonInput,
+  IonNote,
   IonRow,
   IonSelect,
   IonSelectOption,
 } from '@ionic/angular';
-import { MetodoPago, PagoInput } from '../../services/api/services/api/pagos.service';
+import { PagoInput } from '../../services/api/services/api/pagos.service';
 
 @Component({
   selector: 'app-pago-form',
   templateUrl: './pago-form.form.html',
   styleUrls: ['./pago-form.form.scss'],
   imports: [
-    IonCard, IonCardHeader, IonCardTitle, IonCardContent,
-    IonGrid, IonRow, IonCol, IonInput, IonSelect, IonSelectOption, IonButton,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardContent,
+    IonGrid,
+    IonRow,
+    IonCol,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonButton,
+    IonNote,
   ],
 })
-export class PagoFormForm {
+export class PagoFormComponent {
+  protected readonly Number = Number;
+
   public titulo = input('Pago');
   public pagoInicial = input.required<PagoInput>();
 
   public guardado = output<PagoInput>();
   public cancelado = output<void>();
 
-  public pago = linkedSignal<PagoInput>(() => this.pagoInicial());
+  public pago = linkedSignal<PagoInput>(() => ({ ...this.pagoInicial() }));
 
-  public cambiar(campo: 'importe' | 'id_usuario', evento: Event) {
-    const valor = Number((evento as CustomEvent).detail.value) || 0;
-    this.pago.update((p) => ({ ...p, [campo]: valor }));
+  public pagoForm = form(this.pago, (schema) => {
+    min(schema.importe, 1, { message: 'El importe debe ser mayor a 0' });
+    required(schema.metodo_pago, { message: 'Seleccioná un método de pago' });
+    min(schema.id_usuario, 1, { message: 'El ID de usuario es obligatorio' });
+  });
+
+  public async handleGuardar(event?: Event): Promise<void> {
+    event?.preventDefault();
+    await submit(this.pagoForm, async () => {
+      this.guardado.emit(this.pago());
+    });
   }
 
-  public cambiarMetodo(evento: Event) {
-    const valor = (evento as CustomEvent).detail.value as MetodoPago;
-    this.pago.update((p) => ({ ...p, metodo_pago: valor }));
-  }
-
-  public handleGuardar() {
-    this.guardado.emit(this.pago());
-  }
-
-  public handleCancelar() {
+  public handleCancelar(): void {
     this.cancelado.emit();
   }
 }
