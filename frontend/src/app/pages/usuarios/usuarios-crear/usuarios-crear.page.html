@@ -2,7 +2,6 @@
   <ion-title>Crear Usuario</ion-title>
   <app-usuario-form
     [usuarioInicial]="usuarioVacio()"
-    [mensajeError]="errorGuardado()"
     (guardar)="crearUsuario($event)"
     (cancelar)="cancelarUsuario()"
   ></app-usuario-form>
