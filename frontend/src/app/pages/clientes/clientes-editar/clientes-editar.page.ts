@@ -2,7 +2,9 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
+import { ErrorService } from '../../../services/notification/error.service';
 
 @Component({
   selector: 'app-clientes-editar',
@@ -14,6 +16,7 @@ export class ClientesEditarPage {
   public id_cliente = input.required<string>();
 
   private clienteService = inject(ClientesService);
+  private errorService = inject(ErrorService);
   private router = inject(Router);
 
   private clienteVacio: Cliente = {
@@ -39,8 +42,16 @@ export class ClientesEditarPage {
   public clienteInicial = computed<Cliente>(() => this.clienteResource.value() ?? this.clienteVacio);
 
   public async handleGuardar(clienteEditado: Cliente): Promise<void> {
-    await this.clienteService.update(this.id_cliente(), clienteEditado);
-    this.router.navigate(['/admin/clientes']);
+    try {
+      await this.clienteService.update(this.id_cliente(), clienteEditado);
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.INFO,
+        'Cliente actualizado correctamente',
+      );
+      this.router.navigate(['/admin/clientes']);
+    } catch (error) {
+      this.errorService.addErrorFromError(error as Error);
+    }
   }
 
   public handleCancelar(): void {

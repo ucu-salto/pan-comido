@@ -9,9 +9,9 @@ import {
   IonCardTitle,
   IonContent,
 } from '@ionic/angular';
-
-import type { Cliente} from '../../../services/api/services/api/clientes.service';
-import { ClientesService } from '../../../services/api/services/api/clientes.service';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
+import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
+import { ErrorService } from '../../../services/notification/error.service';
 
 @Component({
   selector: 'app-clientes-listar',
@@ -30,6 +30,7 @@ import { ClientesService } from '../../../services/api/services/api/clientes.ser
 })
 export class ClientesListarPage {
   private clientesService = inject(ClientesService);
+  private errorService = inject(ErrorService);
 
   public clientesResource = resource({
     loader: async (): Promise<Cliente[]> => {
@@ -37,12 +38,20 @@ export class ClientesListarPage {
     },
   });
 
-  ionViewWillEnter() {
+  ionViewWillEnter(): void {
     this.clientesResource.reload();
   }
 
-public async handleEliminar(id_cliente: number): Promise<void> {
-    await this.clientesService.delete(id_cliente);
-    this.clientesResource.reload();
+  public async handleEliminar(id_cliente: number): Promise<void> {
+    try {
+      await this.clientesService.delete(id_cliente);
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.INFO,
+        'Cliente eliminado correctamente',
+      );
+      this.clientesResource.reload();
+    } catch (error) {
+      this.errorService.addErrorFromError(error as Error);
+    }
   }
 }

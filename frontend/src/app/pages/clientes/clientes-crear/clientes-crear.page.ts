@@ -2,7 +2,9 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
+import { ErrorService } from '../../../services/notification/error.service';
 
 @Component({
   selector: 'app-clientes-crear',
@@ -12,6 +14,7 @@ import { Cliente, ClientesService } from '../../../services/api/services/api/cli
 })
 export class ClientesCrearPage {
   private clienteService = inject(ClientesService);
+  private errorService = inject(ErrorService);
   private router = inject(Router);
 
   public clienteVacio: Cliente = {
@@ -24,8 +27,13 @@ export class ClientesCrearPage {
   };
 
   public async handleGuardar(nuevoCliente: Cliente): Promise<void> {
-    await this.clienteService.create(nuevoCliente);
-    this.router.navigate(['/admin/clientes']);
+    try {
+      await this.clienteService.create(nuevoCliente);
+      this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Cliente creado correctamente');
+      this.router.navigate(['/admin/clientes']);
+    } catch (error) {
+      this.errorService.addErrorFromError(error as Error);
+    }
   }
 
   public handleCancelar(): void {
