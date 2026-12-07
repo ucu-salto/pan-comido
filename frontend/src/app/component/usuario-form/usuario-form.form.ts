@@ -13,6 +13,7 @@ import {
   IonText,
 } from '@ionic/angular';
 import { UsuarioInput } from '../../models/usuarios-models';
+import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-usuario-form',
@@ -30,6 +31,7 @@ import { UsuarioInput } from '../../models/usuarios-models';
     IonCol,
     IonText,
     FormField,
+    JsonPipe,
   ],
 })
 export class UsuarioFormForm {
@@ -37,25 +39,20 @@ export class UsuarioFormForm {
 
   public usuarioModel = linkedSignal<UsuarioInput>(() => ({ ...this.usuarioInicial() }));
   public usuarioForm = form(this.usuarioModel, (usuario) => {
-    required(usuario.nombre);
-    required(usuario.username);
-    required(usuario.email);
-    email(usuario.email);
-    required(usuario.rol);
+    required(usuario.nombre, { message: 'Nombre is required' });
+    required(usuario.username, { message: 'Nombre de usuario is required' });
+    required(usuario.email, { message: 'Email is required' });
+    email(usuario.email, { message: 'Email is required' });
+    required(usuario.rol, { message: 'Rol is required' });
   });
-
-  public mensajeError = input<string | null>(null);
-  public errorValidacion = signal<string | null>(null);
 
   public guardar = output<UsuarioInput>();
   public cancelar = output<void>();
 
   public emitGuardar(event: SubmitEvent): void {
     event.preventDefault();
-    this.errorValidacion.set(null);
 
     if (!this.usuarioForm().valid()) {
-      this.errorValidacion.set('Datos del formulario inválidos');
       this.usuarioForm().markAsTouched();
       return;
     }

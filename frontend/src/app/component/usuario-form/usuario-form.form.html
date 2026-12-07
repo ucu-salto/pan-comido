@@ -1,16 +1,13 @@
 <ion-card>
   <ion-card-content>
-    @if (mensajeError()) {
-    <ion-text color="danger"><p>{{ mensajeError() }}</p></ion-text>
-    } @if (errorValidacion()) {
-    <ion-text color="danger"><p>{{ errorValidacion() }}</p></ion-text>
-    }
-    <form (submit)="emitGuardar($event)">
+    <form novalidate (submit)="emitGuardar($event)">
       <ion-grid>
         <ion-row>
           <ion-col size="12" size-md="6">
             <strong>Nombre</strong>
             <ion-input label-placement="floating" fill="outline" [formField]="usuarioForm.nombre"></ion-input>
+            @if (this.usuarioForm.nombre().errors().length > 0 && this.usuarioForm.nombre().dirty()) {
+            {{this.usuarioForm.nombre().errors()[0].message}} }
           </ion-col>
         </ion-row>
         <ion-row>

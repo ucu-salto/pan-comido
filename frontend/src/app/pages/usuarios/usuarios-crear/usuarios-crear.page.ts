@@ -6,6 +6,8 @@ import { UsuariosService } from '../../../services/api/usuarios.service';
 import { UsuarioInput } from '../../../models/usuarios-models';
 import { IonTitle } from '@ionic/angular';
 import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.form';
+import { ErrorService } from '../../../services/notification/error.service';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 
 @Component({
   selector: 'app-usuarios-crear',
@@ -16,6 +18,7 @@ import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.fo
 export class UsuariosCrearPage {
   private usuariosService = inject(UsuariosService);
   private router = inject(Router);
+  private errorService = inject(ErrorService);
 
   public usuarioVacio = signal<UsuarioInput>({
     nombre: '',
@@ -37,14 +40,10 @@ export class UsuariosCrearPage {
         email: '',
         rol: 'CLIENTE',
       });
+      this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Usuario creado correctamente');
       await this.router.navigate(['/admin/usuarios']);
-    } catch (error) {
-      if (!(error instanceof HttpErrorResponse)) {
-        throw error;
-      }
-
-      const mensaje = error.error?.message;
-      this.errorGuardado.set(typeof mensaje === 'string' ? mensaje : 'No se pudo crear el usuario');
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
     }
   }
 
