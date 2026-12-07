@@ -30,6 +30,7 @@ export const routes: Routes = [
     redirectTo: 'home',
     pathMatch: 'full',
   },
+<<<<<<< Updated upstream
   {
     path: 'productos-crear',
     loadComponent: () =>
@@ -44,4 +45,6 @@ export const routes: Routes = [
     path: 'admin/pedidos',
     loadChildren: () => import('./routes/pedidos.routes').then((m) => m.pedidosRoutes),
   },
+=======
+>>>>>>> Stashed changes
 ];

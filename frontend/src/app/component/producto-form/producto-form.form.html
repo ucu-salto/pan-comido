@@ -1,0 +1,110 @@
+<ion-card>
+  <ion-card-header>
+    <ion-card-title>{{ titulo() }}</ion-card-title>
+  </ion-card-header>
+
+  <ion-card-content>
+    <div role="alert">
+      @if (mensajeError()) {
+      <ion-text color="danger">
+        <p>{{ mensajeError() }}</p>
+      </ion-text>
+      }
+    </div>
+
+    <form [formRoot]="productoForm">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-sm="12" size-md="12" size-lg="12" size-xl="12">
+            <ion-input label="Nombre" labelPlacement="floating" fill="outline" [formField]="productoForm.nombre" />
+            @if (productoForm.nombre().touched()) { @for (error of productoForm.nombre().errors(); track error.kind) {
+            <ion-text color="danger"
+              ><small role="alert">{{ error.message }}</small></ion-text
+            >
+            } }
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-sm="12" size-md="12" size-lg="12" size-xl="12">
+            <ion-textarea
+              label="Descripción"
+              labelPlacement="floating"
+              fill="outline"
+              [formField]="productoForm.descripcion"
+            />
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="3" size-xl="3">
+            <ion-input
+              type="number"
+              label="Masa pronta por kg de harina (g)"
+              labelPlacement="floating"
+              fill="outline"
+              [formField]="productoForm.peso_masa_pronta"
+            />
+            @if (productoForm.peso_masa_pronta().touched()) { @for (error of productoForm.peso_masa_pronta().errors();
+            track error.kind) {
+            <ion-text color="danger"
+              ><small role="alert">{{ error.message }}</small></ion-text
+            >
+            } }
+          </ion-col>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="3" size-xl="3">
+            <ion-input
+              type="number"
+              label="Peso por unidad (g)"
+              labelPlacement="floating"
+              fill="outline"
+              [formField]="productoForm.peso_unitario"
+            />
+            @if (productoForm.peso_unitario().touched()) { @for (error of productoForm.peso_unitario().errors(); track
+            error.kind) {
+            <ion-text color="danger"
+              ><small role="alert">{{ error.message }}</small></ion-text
+            >
+            } }
+          </ion-col>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="3" size-xl="3">
+            <ion-input
+              type="number"
+              label="Precio por unidad ($)"
+              labelPlacement="floating"
+              fill="outline"
+              [formField]="productoForm.precio_unitario"
+            />
+            @if (productoForm.precio_unitario().touched()) { @for (error of productoForm.precio_unitario().errors();
+            track error.kind) {
+            <ion-text color="danger"
+              ><small role="alert">{{ error.message }}</small></ion-text
+            >
+            } }
+          </ion-col>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="3" size-xl="3">
+            <ion-input
+              type="number"
+              label="Unidades por lata"
+              labelPlacement="floating"
+              fill="outline"
+              [formField]="productoForm.cantidad_por_lata"
+            />
+            @if (productoForm.cantidad_por_lata().touched()) { @for (error of productoForm.cantidad_por_lata().errors();
+            track error.kind) {
+            <ion-text color="danger"
+              ><small role="alert">{{ error.message }}</small></ion-text
+            >
+            } }
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
+            <ion-button expand="block" type="button" color="light" (click)="cancelar.emit()">Cancelar</ion-button>
+          </ion-col>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
+            <ion-button expand="block" type="submit" color="primary">Guardar</ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </form>
+  </ion-card-content>
+</ion-card>
