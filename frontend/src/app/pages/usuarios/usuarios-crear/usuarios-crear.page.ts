@@ -47,4 +47,8 @@ export class UsuariosCrearPage {
       this.errorGuardado.set(typeof mensaje === 'string' ? mensaje : 'No se pudo crear el usuario');
     }
   }
+
+  public async cancelarUsuario(): Promise<void> {
+    await this.router.navigate(['/admin/usuarios']);
+  }
 }

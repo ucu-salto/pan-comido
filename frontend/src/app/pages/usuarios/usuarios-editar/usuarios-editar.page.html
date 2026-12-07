@@ -5,7 +5,8 @@
   <app-usuario-form
     [usuarioInicial]="usuario"
     [mensajeError]="this.errorGuardado()"
-    (guardado)="this.handleGuardar($event)"
+    (guardar)="this.handleGuardar($event)"
+    (cancelar)="cancelarUsuario()"
   ></app-usuario-form>
   }
 </ion-content>
