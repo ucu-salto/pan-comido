@@ -6,9 +6,15 @@
 
 <ion-content class="ion-padding">
   <app-produccion-form
+
     [datos]="datosGenericos"
     (guardar)="Guardar($event)"
     (cancelar)="Cancelar()">
+
+    [datosIniciales]="datosVacios"
+    (guardar)="guardar($event)"
+    (cancelar)="cancelar()">
+
   </app-produccion-form>
 </ion-content>
 

@@ -6,6 +6,10 @@ import { ProduccionInput } from '../../../models/produccion.model';
 import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 import { ProduccionFormComponent } from '../producciones-form/produccion-form.component';
 
+
+import { form } from '@angular/forms/signals';
+
+
 @Component({
   selector: 'app-create',
   templateUrl: 'crear-producciones.page.html',
