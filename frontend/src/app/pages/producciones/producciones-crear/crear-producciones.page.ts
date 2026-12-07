@@ -22,7 +22,7 @@ export class Crear {
   private router = inject(Router);
 
   datosGenericos: ProduccionInput = {
-    fecha: '',
+    fecha: new Date().toISOString().split('T')[0],
     numero: 1,
     inicio: 0,
     abierta: true,
