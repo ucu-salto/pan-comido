@@ -1,0 +1,8 @@
+<ion-content>
+    <app-pago-form
+    titulo="Registrar pago del pedido #{{ id_pedido() }}"
+    [pagoInicial]="pagoVacio"
+    (guardado)="handleGuardar($event)"
+    (cancelado)="handleCancelar()"
+    />
+</ion-content>

@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ProduccionesPage } from './producciones.page';
+import { PagoFormForm } from './pago-form.form';
 
-describe('ProduccionesPage', () => {
-  let component: ProduccionesPage;
-  let fixture: ComponentFixture<ProduccionesPage>;
+describe('PagoFormForm', () => {
+  let component: PagoFormForm;
+  let fixture: ComponentFixture<PagoFormForm>;
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProduccionesPage);
+    fixture = TestBed.createComponent(PagoFormForm);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

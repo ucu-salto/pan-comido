@@ -7,11 +7,13 @@
     <ion-card>
       <ion-card-header>
         <ion-card-title>{{ cliente.nombre }}</ion-card-title>
-        <ion-card-subtitle>{{ cliente.telefono }}</ion-card-subtitle>
+        <ion-card-subtitle>{{ '@' + cliente.username }}</ion-card-subtitle>
       </ion-card-header>
 
       <ion-card-content>
-        Saldo: {{ cliente.saldo }}
+        <p>Email: {{ cliente.email }}</p>
+        <p>Teléfono: {{ cliente.telefono }}</p>
+        <p>Saldo: {{ cliente.saldo }}</p>
       </ion-card-content>
 
       <ion-button [routerLink]="['/admin/clientes', cliente.id_cliente, 'editar']">

@@ -1,0 +1,51 @@
+<ion-content>
+    <ion-card>
+    <ion-card-header>
+        <ion-card-title>Deudores</ion-card-title>
+        <ion-card-subtitle>Pedidos con saldo pendiente</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+        <ion-grid>
+        <ion-row>
+            <ion-col size="12" size-md="4">
+            <ion-input label="ID de cliente" labelPlacement="floating" fill="outline" type="number"
+                (ionInput)="cambiarCliente($event)"></ion-input>
+            </ion-col>
+            <ion-col size="12" size-md="4">
+            <ion-select label="Estado" labelPlacement="floating" fill="outline"
+                [value]="filtroEstado()" (ionChange)="cambiarEstado($event)">
+                <ion-select-option value="todos">Todos</ion-select-option>
+                <ion-select-option value="impago">Impago</ion-select-option>
+                <ion-select-option value="parcial">Pago parcial</ion-select-option>
+            </ion-select>
+            </ion-col>
+            <ion-col size="12" size-md="4">
+            <ion-input label="Entrega hasta" labelPlacement="stacked" fill="outline" type="date"
+                (ionInput)="cambiarFecha($event)"></ion-input>
+            </ion-col>
+        </ion-row>
+        </ion-grid>
+    </ion-card-content>
+    </ion-card>
+
+    @for (pedido of deudores(); track pedido.id_pedido) {
+    <ion-card>
+        <ion-card-header>
+        <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
+        <ion-card-subtitle>Cliente #{{ pedido.id_cliente }} · {{ estado(pedido) }}</ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+        <p>Importe: {{ pedido.importe }}</p>
+        <p>Saldo pendiente: {{ pedido.saldo }}</p>
+        <p>Entrega: {{ pedido.fecha_entrega | date: 'short' }}</p>
+        </ion-card-content>
+
+        <ion-button [routerLink]="['/admin/pagos', pedido.id_pedido]">Ver pagos</ion-button>
+        <ion-button [routerLink]="['/admin/pagos', pedido.id_pedido, 'crear']">Registrar pago</ion-button>
+    </ion-card>
+    } @empty {
+    <p>No hay pedidos con saldo pendiente.</p>
+    }
+</ion-content>

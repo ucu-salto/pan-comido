@@ -7,8 +7,18 @@ import type {
 import type { BaseRepository } from "./base-repo.ts";
 
 class ClientesRepository implements BaseRepository<Cliente> {
-  delete(id: number): Promise<boolean> {
-    throw new Error("Method not implemented.");
+  async delete(id_cliente: number): Promise<boolean> {
+    const resultado = await myPool.query(
+      `UPDATE usuarios
+       SET fecha_desactivado = CURRENT_TIMESTAMP
+       WHERE id_usuario = $1
+         AND fecha_desactivado IS NULL
+         AND EXISTS (
+           SELECT 1 FROM clientes WHERE id_cliente = $1
+         )`,
+      [id_cliente],
+    );
+    return resultado.rowCount === 1;
   }
   async getAll(): Promise<Cliente[]> {
     const resultado = await myPool.query<Cliente>(
@@ -18,10 +28,14 @@ class ClientesRepository implements BaseRepository<Cliente> {
   }
   async getById(id_cliente: number): Promise<Cliente | null> {
     const resultado = await myPool.query<Cliente>(
-      "SELECT * FROM clientes WHERE id_cliente = $1",
+      `SELECT *
+       FROM clientes C
+       JOIN usuarios U ON C.id_cliente = U.id_usuario
+       WHERE C.id_cliente = $1`,
       [id_cliente],
     );
-    return resultado.rows[0] ?? null;
+    const cliente = resultado.rows[0];
+    return cliente ? { ...cliente, saldo: Number(cliente.saldo) } : null;
   }
   async create(cliente: ClienteInput): Promise<Cliente> {
     const resultado = await myPool.query<Cliente>(
