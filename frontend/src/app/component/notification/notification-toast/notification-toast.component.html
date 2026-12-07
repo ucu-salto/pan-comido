@@ -1,0 +1,11 @@
+@for (n of service.notifications().slice(0, 1); track n) {
+  <ion-toast
+    [isOpen]="true"
+    [message]="n.message"
+    [color]="n.noti_type === 'error' ? 'danger' : n.noti_type === 'warning' ? 'warning' : 'primary'"
+    [duration]="5000"
+    [buttons]="buttons"
+    position="bottom"
+    (didDismiss)="service.delNotification(0)"
+  />
+}

@@ -1,7 +1,6 @@
 
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-
 import {
   IonApp,
   IonSplitPane,
@@ -19,6 +18,8 @@ import {
   IonTitle,
   IonRouterOutlet
 } from '@ionic/angular';
+
+import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
 
 @Component({
   selector: 'app-root',
@@ -42,7 +43,8 @@ import {
     IonButtons,
     IonMenuButton,
     IonTitle,
-    IonRouterOutlet
+    IonRouterOutlet,
+    NotificationToast
   ]
 })
 export class AppComponent {
