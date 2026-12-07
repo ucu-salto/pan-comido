@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonTitle } from '@ionic/angular';
 import { UsuariosService } from '../../../services/api/usuarios.service';
@@ -11,7 +10,7 @@ import { Router } from '@angular/router';
   selector: 'app-usuarios-editar',
   templateUrl: './usuarios-editar.page.html',
   styleUrls: ['./usuarios-editar.page.scss'],
-  imports: [FormsModule, IonContent, IonTitle, UsuarioFormForm],
+  imports: [IonContent, IonTitle, UsuarioFormForm],
 })
 export class UsuariosEditarPage {
   public id_usuario = input.required<number>();
@@ -62,6 +61,10 @@ export class UsuariosEditarPage {
       return;
     }
 
+    await this.router.navigate(['/admin/usuarios']);
+  }
+
+  public async cancelarUsuario(): Promise<void> {
     await this.router.navigate(['/admin/usuarios']);
   }
 }
