@@ -7,10 +7,10 @@ export interface Pedido {
   fecha_creacion: string;
   fecha_entrega: string;
   fecha_entregado: string | null;
+  productos: PedidoProducto[];
 }
 
 export interface PedidoProducto {
-  id_pedido: number;
   id_producto: number;
   cantidad: number;
   peso_unitario: number;

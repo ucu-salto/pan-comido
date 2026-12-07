@@ -26,37 +26,26 @@ export const routes: Routes = [
     loadChildren: () => import('./routes/producciones.routes').then((m) => m.produccionesRoutes),
   },
   {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full',
-  },
-  {
-    path: 'productos-crear',
-    loadComponent: () =>
-      import('./pages/productos/productos-crear/productos-crear.page').then((m) => m.ProductosCrearPage),
-  },
-  {
-    path: 'productos-editar',
-    loadComponent: () =>
-      import('./pages/productos/productos-editar/productos-editar.page').then((m) => m.ProductosEditarPage),
-  },
-  {
     path: 'admin/pedidos',
     loadChildren: () => import('./routes/pedidos.routes').then((m) => m.pedidosRoutes),
   },
-    {
+  {
     path: 'admin/pagos',
-    loadChildren: () => 
-      import('./routes/pagos.routes').then((m) => m.pagosRoutes),
+    loadChildren: () => import('./routes/pagos.routes').then((m) => m.pagosRoutes),
   },
-    {
+  {
     path: 'admin/deudores',
     loadComponent: () =>
       import('./pages/deudores/deudores-listar/deudores-listar.page').then((m) => m.DeudoresListarPage),
   },
   {
-  path: '**',
-  loadComponent: () =>
-    import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
-},
+    path: '',
+    redirectTo: 'home',
+    pathMatch: 'full',
+  },
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
+  },
 ];

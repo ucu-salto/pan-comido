@@ -1,0 +1,8 @@
+<ion-content class="ion-padding">
+  <app-pago-form
+    titulo="Editar pago #{{ numero_pago() }} (Pedido #{{ id_pedido() }})"
+    [pagoInicial]="pagoInicial()"
+    (guardado)="handleGuardar($event)"
+    (cancelado)="handleCancelar()"
+  />
+</ion-content>
