@@ -1,6 +1,5 @@
 import { Component, computed, inject, resource } from '@angular/core';
 import {
-  IonButton,
   IonCard,
   IonCardContent,
   IonCardHeader,
@@ -13,7 +12,6 @@ import {
   IonRow,
   IonSelect,
 } from '@ionic/angular';
-import { RouterLink } from '@angular/router';
 import type { Pedido } from '../../../models/pedidos-models';
 import { PedidosService } from '../../../services/api/pedidos.service';
 
@@ -33,8 +31,6 @@ import { PedidosService } from '../../../services/api/pedidos.service';
     IonList,
     IonItem,
     IonSelect,
-    IonButton,
-    RouterLink,
   ],
 })
 export class PedidosFuturosPage {

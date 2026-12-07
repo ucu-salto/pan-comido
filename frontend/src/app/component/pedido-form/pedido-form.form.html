@@ -1,6 +1,6 @@
 <ion-card>
   <ion-card-content>
-    <form #pedidoNgForm="ngForm">
+    <form (submit)="enviar($event)">
       @if (mensajeError()) {
       <ion-card>
         <ion-card-content>{{ mensajeError() }}</ion-card-content>
@@ -21,9 +21,7 @@
                   label-placement="floating"
                   fill="outline"
                   placeholder="Seleccionar cliente"
-                  [(ngModel)]="pedidoModel().id_cliente"
-                  name="cliente"
-                  required
+                  [formField]="pedidoForm.id_cliente"
                 >
                   @for (cliente of clientesResource.value() ?? []; track cliente.id_cliente) {
                   <ion-select-option [value]="cliente.id_cliente"> {{ cliente.nombre }} </ion-select-option>
@@ -49,9 +47,7 @@
                   type="datetime-local"
                   label-placement="floating"
                   fill="outline"
-                  [(ngModel)]="pedidoModel().fecha_entrega"
-                  name="fecha_entrega"
-                  required
+                  [formField]="pedidoForm.fecha_entrega"
                 ></ion-input>
               </ion-col>
             </ion-row>
@@ -74,8 +70,8 @@
                   label-placement="floating"
                   fill="outline"
                   placeholder="Seleccionar producto"
-                  [(ngModel)]="productoSeleccionado"
-                  [ngModelOptions]="{ standalone: true }"
+                  [value]="productoSeleccionado()"
+                  (ionChange)="actualizarProductoSeleccionado($event.detail.value)"
                 >
                   @for (producto of productosResource.value() ?? []; track producto.id_producto) { @if (producto.activo)
                   {
@@ -94,8 +90,8 @@
                   fill="outline"
                   min="1"
                   placeholder="Ingresar cantidad"
-                  [(ngModel)]="cantidadSeleccionada"
-                  [ngModelOptions]="{ standalone: true }"
+                  [value]="cantidadSeleccionada()"
+                  (ionInput)="actualizarCantidadSeleccionada($event.detail.value)"
                 ></ion-input>
               </ion-col>
 
@@ -133,22 +129,28 @@
 
       <ion-card>
         <ion-card-content>
-          <ion-col size="2"><strong>Observaciones</strong></ion-col>
-          <ion-textarea
-            label-placement="floating"
-            fill="outline"
-            rows="4"
-            placeholder="Ej: sin semillas / entrega por mostrador / etc."
-          ></ion-textarea>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-sm="12" size-md="12" size-lg="12" size-xl="12">
+                <strong>Observaciones</strong>
+                <ion-textarea
+                  label-placement="floating"
+                  fill="outline"
+                  rows="4"
+                  placeholder="Ej: sin semillas / entrega por mostrador / etc."
+                ></ion-textarea>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
         </ion-card-content>
       </ion-card>
       <ion-grid>
         <ion-row>
-          <ion-col>
-            <ion-button expand="block" fill="danger" routerLink="/admin/pedidos">Volver</ion-button>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
+            <ion-button expand="block" color="light" (click)="cancelarFormulario()">Cancelar</ion-button>
           </ion-col>
           <ion-col>
-            <ion-button expand="block" fill="clear">Guardar</ion-button>
+            <ion-button type="submit" expand="block" fill="primary">Guardar</ion-button>
           </ion-col>
         </ion-row>
       </ion-grid>

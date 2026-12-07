@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
-import { FormsModule, type NgForm } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FormField, form, required } from '@angular/forms/signals';
 import {
   IonButton,
   IonCard,
@@ -23,8 +22,7 @@ import { ProductosService } from '../../services/api/productos.service';
   selector: 'app-pedido-form',
   templateUrl: './pedido-form.form.html',
   imports: [
-    FormsModule,
-    RouterLink,
+    FormField,
     IonButton,
     IonCard,
     IonCardContent,
@@ -43,13 +41,13 @@ export class PedidoFormForm {
   private produccionesService = inject(ProduccionesService);
   private productosService = inject(ProductosService);
 
-  public mensajeError = input<string | null>(null);
   public pedidoInicial = input<PedidoInput>({
     id_cliente: 0,
     id_produccion: 0,
     fecha_entrega: '',
     productos: [],
   });
+
   public pedidoModel = linkedSignal<PedidoInput>(() => {
     const pedido = this.pedidoInicial();
     return {
@@ -58,10 +56,16 @@ export class PedidoFormForm {
     };
   });
 
+  public pedidoForm = form(this.pedidoModel, (pedido) => {
+    required(pedido.id_cliente);
+    required(pedido.fecha_entrega);
+  });
+
   public errorValidacion = signal<string | null>(null);
-  public productoSeleccionado: number | null = null;
-  public cantidadSeleccionada: number | string = 1;
-  public guardado = output<PedidoInput>();
+  public productoSeleccionado = signal<number | null>(null);
+  public cantidadSeleccionada = signal<number | string>(1);
+  public guardar = output<PedidoInput>();
+  public cancelar = output<void>();
 
   public clientesResource = resource({
     loader: async () => this.clientesService.getAll(),
@@ -85,14 +89,14 @@ export class PedidoFormForm {
 
   public agregarProducto(): void {
     this.errorValidacion.set(null);
-    const idProducto = Number(this.productoSeleccionado);
-    const cantidad = Number(this.cantidadSeleccionada);
+    const idProducto = Number(this.productoSeleccionado());
+    const cantidad = Number(this.cantidadSeleccionada());
     const productoDisponible = (this.productosResource.value() ?? []).find(
       (item) => item.id_producto === idProducto && item.activo,
     );
 
     if (!Number.isInteger(idProducto) || idProducto < 1 || !productoDisponible) {
-      this.errorValidacion.set('Selecciona un producto activo');
+      this.errorValidacion.set('Seleccioná un producto activo');
       return;
     }
 
@@ -113,8 +117,16 @@ export class PedidoFormForm {
       };
     });
 
-    this.productoSeleccionado = null;
-    this.cantidadSeleccionada = 1;
+    this.productoSeleccionado.set(null);
+    this.cantidadSeleccionada.set(1);
+  }
+
+  public actualizarProductoSeleccionado(valor: unknown): void {
+    this.productoSeleccionado.set(valor === null || valor === undefined ? null : Number(valor));
+  }
+
+  public actualizarCantidadSeleccionada(valor: string | null | undefined): void {
+    this.cantidadSeleccionada.set(valor ?? '');
   }
 
   public quitarProducto(idProducto: number): void {
@@ -138,12 +150,13 @@ export class PedidoFormForm {
     );
   }
 
-  public enviar(form: NgForm): void {
+  public enviar(event: SubmitEvent): void {
+    event.preventDefault();
     this.errorValidacion.set(null);
-    form.control.markAllAsTouched();
+    this.pedidoForm().markAsTouched();
 
     const pedido = this.pedidoModel();
-    if (form.invalid || pedido.id_cliente < 1 || pedido.id_produccion < 1) {
+    if (!this.pedidoForm().valid() || pedido.id_cliente < 1 || pedido.id_produccion < 1) {
       this.errorValidacion.set('Completa el cliente, la producción y la fecha de entrega');
       return;
     }
@@ -159,7 +172,7 @@ export class PedidoFormForm {
       return;
     }
 
-    this.guardado.emit({
+    this.guardar.emit({
       id_cliente: Number(pedido.id_cliente),
       id_produccion: Number(pedido.id_produccion),
       fecha_entrega: fechaEntrega.toISOString(),
@@ -168,5 +181,9 @@ export class PedidoFormForm {
         cantidad: Number(producto.cantidad),
       })),
     });
+  }
+
+  public cancelarFormulario(): void {
+    this.cancelar.emit();
   }
 }

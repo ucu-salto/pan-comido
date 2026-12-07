@@ -17,21 +17,19 @@ export class PedidosCrearPage {
   private pedidosService = inject(PedidosService);
   private router = inject(Router);
 
-  public errorGuardado = signal<string | null>(null);
+  public pedidoVacio: PedidoInput = {
+    id_cliente: 0,
+    id_produccion: 0,
+    fecha_entrega: '',
+    productos: [],
+  };
 
   public async crearPedido(pedido: PedidoInput): Promise<void> {
-    this.errorGuardado.set(null);
+    await this.pedidosService.create(pedido);
+    await this.router.navigate(['/admin/pedidos']);
+  }
 
-    try {
-      await this.pedidosService.create(pedido);
-      await this.router.navigate(['/admin/pedidos']);
-    } catch (error) {
-      if (!(error instanceof HttpErrorResponse)) {
-        throw error;
-      }
-
-      const mensaje = error.error?.message;
-      this.errorGuardado.set(typeof mensaje === 'string' ? mensaje : 'No se pudo crear el pedido.');
-    }
+  public async cancelarPedido(): Promise<void> {
+    await this.router.navigate(['/admin/pedidos']);
   }
 }

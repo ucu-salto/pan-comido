@@ -48,19 +48,7 @@
     </ion-row>
   </ion-grid>
 
-  @if (pedidosResource.isLoading()) {
-  <ion-card>
-    <ion-card-content>
-      <p>Cargando pedidos...</p>
-    </ion-card-content>
-  </ion-card>
-  } @else if (pedidosResource.error()) {
-  <ion-card>
-    <ion-card-content>
-      <p>No se pudieron cargar los pedidos</p>
-    </ion-card-content>
-  </ion-card>
-  } @else if (pedidosDelDia().length === 0) {
+  @if (pedidosDelDia().length === 0) {
   <ion-card>
     <ion-card-content>
       <p>No hay pedidos con entrega para hoy</p>
