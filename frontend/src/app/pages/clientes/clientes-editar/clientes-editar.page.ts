@@ -1,26 +1,29 @@
-import { Component, OnInit, computed, inject, input, resource } from '@angular/core';
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonInput,
-  IonItem,
-} from '@ionic/angular';
+import { Component, computed, inject, input, resource } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonContent } from '@ionic/angular';
+import { ClienteFormForm } from '../../../component/cliente-form/cliente-form.form';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-clientes-editar',
   templateUrl: './clientes-editar.page.html',
   styleUrls: ['./clientes-editar.page.scss'],
-  imports: [IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonInput, IonButton],
+  imports: [IonContent, ClienteFormForm],
 })
-export class ClientesEditarPage implements OnInit {
+export class ClientesEditarPage {
   public id_cliente = input.required<string>();
 
   private clienteService = inject(ClientesService);
+  private router = inject(Router);
+
+  private clienteVacio: Cliente = {
+    id_cliente: 0,
+    nombre: '',
+    username: '',
+    email: '',
+    telefono: '',
+    saldo: 0,
+  };
 
   private clienteResource = resource({
     params: () => {
@@ -29,17 +32,26 @@ export class ClientesEditarPage implements OnInit {
       return { id };
     },
     loader: async ({ params }) => {
-      return this.clienteService.getById(params.id);
+      // DATOS DE PRUEBA: luego borrar y escribir `return this.clienteService.getById(params.id);`
+      return {
+        id_cliente: Number(params.id),
+        nombre: 'Ana Pérez',
+        username: 'anap',
+        email: 'ana@example.com',
+        telefono: '099111222',
+        saldo: 1500,
+      } as Cliente;
     },
   });
 
-  public cliente = computed<Cliente | null>(() => {
-    const c = this.clienteResource.value();
-    if (!c) return null;
-    return c;
-  });
+  public clienteInicial = computed<Cliente>(() => this.clienteResource.value() ?? this.clienteVacio);
 
-  constructor() {}
+  public handleGuardar(clienteEditado: Cliente) {
+    const datos = { ...clienteEditado, id_cliente: Number(this.id_cliente()) };
+    console.log('Editar cliente (todavía no hay API):', datos);
+  }
 
-  ngOnInit() {}
+  public handleCancelar() {
+    this.router.navigate(['/admin/clientes']);
+  }
 }

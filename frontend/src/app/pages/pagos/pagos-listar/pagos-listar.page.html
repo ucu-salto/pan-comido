@@ -1,0 +1,27 @@
+<ion-content>
+        <ion-button fill="outline" color="medium" [routerLink]="['/admin/deudores']">
+    Volver
+    </ion-button>
+
+    <ion-button [routerLink]="['/admin/pagos', id_pedido(), 'crear']">
+    Registrar pago
+    </ion-button>
+
+    @for (pago of pagosResource.value(); track pago.numero_pago) {
+    <ion-card>
+        <ion-card-header>
+        <ion-card-title>Pago #{{ pago.numero_pago }}</ion-card-title>
+        <ion-card-subtitle>{{ pago.fecha | date: 'short' }}</ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+        <p>Pedido: {{ pago.id_pedido }}</p>
+        <p>Importe: {{ pago.importe }}</p>
+        <p>Método: {{ pago.metodo_pago }}</p>
+        <p>Registrado por usuario: {{ pago.id_usuario }}</p>
+        </ion-card-content>
+    </ion-card>
+    } @empty {
+    <p>No hay pagos para este pedido.</p>
+    }
+</ion-content>
