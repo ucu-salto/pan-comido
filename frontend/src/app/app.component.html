@@ -1,5 +1,115 @@
 <ion-app>
+  <ion-split-pane contentId="main-content" when="md">
 
-  <ion-router-outlet></ion-router-outlet>
+    <ion-menu
+      contentId="main-content"
+      type="overlay"
+      class="app-sidebar"
+    >
+      <ion-content>
+        <div class="sidebar-container">
 
+          <ion-list lines="none" class="menu-list">
+
+            <ion-menu-toggle autoHide="false">
+              <ion-item
+                button
+                routerLink="/admin/productos"
+                routerLinkActive="selected"
+                detail="false"
+              >
+                <ion-label>Productos</ion-label>
+              </ion-item>
+
+              <ion-item
+                button
+                routerLink="/admin/usuarios"
+                routerLinkActive="selected"
+                detail="false"
+              >
+                <ion-label>Usuarios</ion-label>
+              </ion-item>
+
+               <ion-item
+                button
+                routerLink="/admin/ingredientes"
+                routerLinkActive="selected"
+                detail="false"
+              >
+                <ion-label>Ingredientes</ion-label>
+              </ion-item>
+
+              <ion-item
+                button
+                routerLink="/admin/clientes"
+                routerLinkActive="selected"
+                detail="false"
+              >
+                <ion-label>Clientes</ion-label>
+              </ion-item>
+
+              <ion-item
+                button
+                routerLink="/admin/deudores"
+                routerLinkActive="selected"
+                detail="false"
+              >
+                <ion-label>Deudores</ion-label>
+              </ion-item>
+
+              <ion-item
+                button
+                routerLink="/admin/producciones"
+                routerLinkActive="selected"
+                detail="false"
+              >
+                <ion-label>Producciones</ion-label>
+              </ion-item>
+
+            </ion-menu-toggle>
+
+          </ion-list>
+
+          <div class="sidebar-bottom">
+            <ion-item
+              button
+              detail="false"
+              (click)="logout()"
+            >
+              <ion-label>Cerrar Sesión</ion-label>
+              <ion-icon name="log-out-outline" slot="end"></ion-icon>
+            </ion-item>
+          </div>
+
+        </div>
+      </ion-content>
+    </ion-menu>
+
+    <div class="main-container" id="main-content">
+
+      <ion-header>
+        <ion-toolbar class="top-toolbar">
+
+          <ion-buttons slot="start">
+            <ion-menu-button></ion-menu-button>
+          </ion-buttons>
+
+          <ion-title>Pan Comido</ion-title>
+
+          <ion-buttons slot="end">
+            <img
+              src="assets/images/logo-pan-comido.png"
+              alt="Pan Comido"
+              class="header-logo"
+            />
+          </ion-buttons>
+
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-router-outlet></ion-router-outlet>
+
+    </div>
+
+  </ion-split-pane>
 </ion-app>

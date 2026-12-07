@@ -1,0 +1,32 @@
+<ion-header>
+<ion-toolbar>
+    <ion-title>Producciones</ion-title>
+    <ion-buttons slot="end">
+    <ion-button routerLink="/admin/producciones/crear">+ Crear</ion-button>
+    </ion-buttons>
+</ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+@for (prod of produccionesResource.value() || []; track prod.id_produccion) 
+{
+    <ion-card>
+    <ion-card-header>
+        <ion-card-title>Producción #{{ prod.numero }}</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+        <p>Fecha: {{ prod.fecha | date:'dd/MM/yyyy' }}</p>
+        <p>Inicio: {{ prod.inicio }}</p>
+        <p>Estado: {{ prod.abierta ? 'Abierta' : 'Cerrada' }}</p>
+
+        <ion-button fill="clear" [routerLink]="['/admin/producciones/editar', prod.id_produccion]">
+        Editar
+        </ion-button>
+    </ion-card-content>
+    </ion-card>
+    } @empty {
+    <p>Todavia no se registraron producciones</p>
+}
+</ion-content>
+

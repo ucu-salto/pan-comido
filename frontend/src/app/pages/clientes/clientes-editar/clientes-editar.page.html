@@ -1,1 +1,9 @@
-<p>clientes-editar works!</p>
+<ion-content>
+  <app-cliente-form
+    titulo="Editar cliente #{{ id_cliente() }}"
+    [mostrarSaldo]="true"
+    [clienteInicial]="clienteInicial()"
+    (guardado)="handleGuardar($event)"
+    (cancelado)="handleCancelar()"
+  />
+</ion-content>

@@ -4,7 +4,7 @@ export const ingredientesRoutes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('../app/pages/ingredientes/ingredientes-lista.page').then(
+      import('../app/pages/ingredientes/ingredientes-lista/ingredientes-lista.page').then(
         (m) => m.IngredientesListaPage,
       ),
   },

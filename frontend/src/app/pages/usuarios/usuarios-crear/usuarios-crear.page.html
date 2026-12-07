@@ -1,1 +1,8 @@
-<p>usuarios-crear works!</p>
+<ion-content>
+  <ion-title>Crear Usuario</ion-title>
+  <app-usuario-form
+    [usuarioInicial]="usuarioVacio()"
+    [mensajeError]="errorGuardado()"
+    (guardado)="crearUsuario($event)"
+  ></app-usuario-form>
+</ion-content>

@@ -1,0 +1,47 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Editar ingrediente</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Editar ingrediente</ion-card-title>
+      @if (id !== null) {
+      <ion-card-subtitle>ID: {{ id }}</ion-card-subtitle>
+      }
+    </ion-card-header>
+
+    <ion-card-content>
+      @if (cargando()) {
+      <ion-text>Cargando ingrediente...</ion-text>
+      } @else if (!ingredienteCargado()) {
+      <ion-text color="danger">{{ errorMessage() }}</ion-text>
+      <ion-button expand="block" routerLink="/admin/ingredientes"> Volver a ingredientes </ion-button>
+      } @else {
+      <ion-item>
+        <ion-input
+          label="Nombre"
+          labelPlacement="floating"
+          type="text"
+          [ngModel]="nombre()"
+          (ngModelChange)="nombre.set($event)"
+          [disabled]="guardando()"
+        ></ion-input>
+      </ion-item>
+
+      @if (errorMessage()) {
+      <ion-text color="danger">{{ errorMessage() }}</ion-text>
+      }
+
+      <ion-button expand="block" [disabled]="guardando()" (click)="guardar()">
+        {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" routerLink="/admin/ingredientes" [disabled]="guardando()">
+        Cancelar
+      </ion-button>
+      }
+    </ion-card-content>
+  </ion-card>
+</ion-content>
