@@ -1,16 +1,41 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { ProductoFormForm, type ProductoFormModel } from '../../../component/producto-form/producto-form.form';
+import { ProductosService, type ProductoInput } from '../../../services/api/productos.service';
 
 @Component({
   selector: 'app-productos-crear',
   templateUrl: './productos-crear.page.html',
-  styleUrls: ['./productos-crear.page.scss'],
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule],
+  styleUrl: './productos-crear.page.scss',
+  imports: [IonContent, IonHeader, IonTitle, IonToolbar, ProductoFormForm],
 })
-export class ProductosCrearPage implements OnInit {
-  constructor() {}
+export class ProductosCrearPage {
+  private productosService = inject(ProductosService);
+  private router = inject(Router);
 
-  ngOnInit() {}
+  public errorGuardado = signal<string | null>(null);
+
+  public productoVacio: ProductoFormModel = {
+    nombre: '',
+    descripcion: '',
+    peso_masa_pronta: null,
+    peso_unitario: null,
+    precio_unitario: null,
+    cantidad_por_lata: null,
+  };
+
+  public async handleCancelar() {
+    await this.router.navigate(['/admin/productos']);
+  }
+
+  public async handleGuardar(producto: ProductoInput) {
+    this.errorGuardado.set(null);
+    try {
+      await this.productosService.create(producto);
+      await this.router.navigate(['/admin/productos']);
+    } catch {
+      this.errorGuardado.set('No se pudo crear el producto. Intentá de nuevo.');
+    }
+  }
 }

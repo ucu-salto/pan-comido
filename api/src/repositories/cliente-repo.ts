@@ -24,7 +24,10 @@ class ClientesRepository implements BaseRepository<Cliente> {
     const resultado = await myPool.query<Cliente>(
       "SELECT * FROM clientes C Join usuarios U ON C.id_cliente = U.id_usuario",
     );
-    return resultado.rows;
+    return resultado.rows.map((cliente) => ({
+      ...cliente,
+      saldo: Number(cliente.saldo),
+    }));
   }
   async getById(id_cliente: number): Promise<Cliente | null> {
     const resultado = await myPool.query<Cliente>(
