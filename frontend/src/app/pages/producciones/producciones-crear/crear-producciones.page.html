@@ -1,0 +1,14 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Nueva Producción</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-produccion-form
+    [datosIniciales]="datosVacios"
+    (guardar)="guardar($event)"
+    (cancelar)="cancelar()">
+  </app-produccion-form>
+</ion-content>
+
