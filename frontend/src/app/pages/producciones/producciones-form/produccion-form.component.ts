@@ -1,16 +1,37 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, input, output, signal } from '@angular/core';
+import { Component, effect, input, output, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
+import {
+  IonGrid,
+  IonRow,
+  IonCol,
+  IonInput,
+  IonToggle,
+  IonButton,
+} from '@ionic/angular';
 import { ProduccionInput } from '../../../models/produccion.model';
+
+interface ProduccionFormModel {
+  fecha: string;
+  numero: number;
+  inicio: number;
+  abierta: boolean;
+}
 
 @Component({
   selector: 'app-produccion-form',
   templateUrl: './produccion-form.component.html',
   standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [FormField],
+  imports: [
+    FormField,
+    IonGrid,
+    IonRow,
+    IonCol,
+    IonInput,
+    IonToggle,
+    IonButton,
+  ],
 })
 export class ProduccionFormComponent {
-  // Datos iniciales que recibe desde Crear o Editar
   datosIniciales = input<ProduccionInput>({
     fecha: '',
     numero: 1,
@@ -18,13 +39,11 @@ export class ProduccionFormComponent {
     abierta: true,
   });
 
-  // Eventos que emite hacia la página padre
   guardar = output<ProduccionInput>();
   cancelar = output<void>();
 
-  // Modelo reactivo con Signal Forms
-  modelo = signal<ProduccionInput>({
-    fecha: '',
+  modelo = signal<ProduccionFormModel>({
+    fecha: new Date().toISOString().split('T')[0],
     numero: 1,
     inicio: 0,
     abierta: true,
@@ -33,15 +52,12 @@ export class ProduccionFormComponent {
   produccionForm = form(this.modelo);
 
   constructor() {
-    // Sincroniza el formulario cuando llegan datos iniciales (ej. en Editar)
     effect(() => {
       const datos = this.datosIniciales();
       this.modelo.set({
-        fecha: datos.fecha ? datos.fecha.split('T')[0] : '',
+        fecha: datos.fecha ? datos.fecha.split('T')[0] : new Date().toISOString().split('T')[0],
         numero: datos.numero ?? 1,
         inicio: datos.inicio ?? 0,
-        fecha_inicio: datos.fecha_inicio ?? null,
-        fecha_fin: datos.fecha_fin ?? null,
         abierta: datos.abierta ?? true,
       });
     });
@@ -49,9 +65,10 @@ export class ProduccionFormComponent {
 
   Guardar() {
     this.guardar.emit({
-      ...this.modelo(),
+      fecha: this.modelo().fecha,
       numero: Number(this.modelo().numero),
       inicio: Number(this.modelo().inicio),
+      abierta: Boolean(this.modelo().abierta),
     });
   }
 
@@ -59,4 +76,5 @@ export class ProduccionFormComponent {
     this.cancelar.emit();
   }
 }
+
 
