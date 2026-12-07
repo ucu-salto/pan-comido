@@ -1,25 +1,22 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Editar producto</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content>
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>Datos del producto</ion-card-title>
-    </ion-card-header>
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Editar producto</ion-title>
+    </ion-toolbar>
+  </ion-header>
 
-    <ion-card-content>
-      <form>
-        <ion-input name="nombre" label="Nombre" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
-        <ion-textarea name="descripcion" label="Descripción" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
-        <ion-input name="peso_masa_pronta" type="number" label="Masa pronta por kg de harina (g)" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
-        <ion-input name="peso_unitario" type="number" label="Peso por unidad (g)" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
-        <ion-input name="precio_unitario" type="number" label="Precio por unidad ($)" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
-        <ion-input name="cantidad_por_lata" type="number" label="Unidades por lata" labelPlacement="stacked" fill="outline" class="ion-margin-bottom" />
-        <ion-button type="button" expand="block">Guardar</ion-button>
-      </form>
-    </ion-card-content>
-  </ion-card>
+  @if (productoResource.isLoading()) {
+  <p class="ion-padding">Cargando producto...</p>
+  } @else if (productoResource.error()) {
+  <p class="ion-padding" role="alert">No se pudo cargar el producto.</p>
+  <ion-button routerLink="/admin/productos">Volver a productos</ion-button>
+  } @else if (productoResource.hasValue()) {
+  <app-producto-form
+    titulo="Datos del producto"
+    [productoInicial]="productoResource.value()"
+    [mensajeError]="errorGuardado()"
+    (guardar)="handleGuardar($event)"
+    (cancelar)="handleCancelar()"
+  />
+  }
 </ion-content>

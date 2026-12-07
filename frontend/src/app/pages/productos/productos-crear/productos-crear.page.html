@@ -1,13 +1,15 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>productos-crear</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
+<ion-content>
+  <ion-header>
     <ion-toolbar>
-      <ion-title size="large">productos-crear</ion-title>
+      <ion-title>Nuevo producto</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <app-producto-form
+    titulo="Datos del producto"
+    [productoInicial]="productoVacio"
+    [mensajeError]="errorGuardado()"
+    (guardar)="handleGuardar($event)"
+    (cancelar)="handleCancelar()"
+  />
 </ion-content>
