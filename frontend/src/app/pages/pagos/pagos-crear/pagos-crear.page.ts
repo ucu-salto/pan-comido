@@ -2,7 +2,9 @@ import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { PagoFormForm } from '../../../component/pago-form/pago-form.form';
-import { PagoInput } from '../../../services/api/services/api/pagos.service';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
+import { ErrorService } from '../../../services/notification/error.service';
+import { PagosService, PagoInput } from '../../../services/api/services/api/pagos.service';
 
 @Component({
   selector: 'app-pagos-crear',
@@ -13,7 +15,9 @@ import { PagoInput } from '../../../services/api/services/api/pagos.service';
 export class PagosCrearPage {
   public id_pedido = input.required<string>();
 
-  private router = inject(Router);
+  private readonly router = inject(Router);
+  private readonly pagosService = inject(PagosService);
+  private readonly errorService = inject(ErrorService);
 
   public pagoVacio: PagoInput = {
     importe: 0,
@@ -21,8 +25,26 @@ export class PagosCrearPage {
     id_usuario: 1,
   };
 
-  public handleGuardar(pago: PagoInput) {
-    console.log('Registrar pago (todavía sin conectar):', this.id_pedido(), pago);
+  public async handleGuardar(pago: PagoInput): Promise<void> {
+    try {
+      await this.pagosService.create(this.id_pedido(), pago);
+    } catch (error) {
+      if (error instanceof Error) {
+        this.errorService.addErrorFromError(error);
+      } else {
+        this.errorService.addNotification(
+          NOTIFICATION_TYPES.ERROR,
+          'No se pudo registrar el pago por un error inesperado.',
+        );
+      }
+      return;
+    }
+
+    this.errorService.addNotification(
+      NOTIFICATION_TYPES.INFO,
+      'Pago registrado correctamente',
+    );
+    await this.router.navigate(['/admin/deudores']);
   }
 
   public handleCancelar() {
