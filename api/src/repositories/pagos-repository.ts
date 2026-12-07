@@ -4,6 +4,7 @@ import {
   MetodoPago,
   type Pago,
   type PagoInput,
+  type PagoUpdate,
 } from "../models/pagos-model.ts";
 
 type PagoRow = {
@@ -36,19 +37,28 @@ class PagosRepository {
     return resultado.rows.map(mapearPago);
   }
 
-  async getById(id_pedido: number): Promise<Pago | null> {
+  async getByOrder(id_pedido: number): Promise<Pago[]> {
     const resultado = await myPool.query(
       `SELECT id_pedido, numero_pago, importe, fecha, metodo_pago, id_usuario
        FROM pagos
        WHERE id_pedido = $1
-       ORDER BY numero_pago
-       LIMIT 1`,
+       ORDER BY numero_pago`,
       [id_pedido],
     );
-    if (resultado.rows.length === 0) {
-      return null;
-    }
-    return mapearPago(resultado.rows[0]);
+    return resultado.rows.map(mapearPago);
+  }
+
+  async getById(
+    id_pedido: number,
+    numero_pago: number,
+  ): Promise<Pago | null> {
+    const resultado = await myPool.query(
+      `SELECT id_pedido, numero_pago, importe, fecha, metodo_pago, id_usuario
+       FROM pagos
+       WHERE id_pedido = $1 AND numero_pago = $2`,
+      [id_pedido, numero_pago],
+    );
+    return resultado.rows[0] ? mapearPago(resultado.rows[0]) : null;
   }
 
   async create(
@@ -77,36 +87,31 @@ class PagosRepository {
 
   async update(
     id_pedido: number,
-    entity: Partial<Pago>,
+    numero_pago: number,
+    entity: PagoUpdate,
   ): Promise<Pago | null> {
     const resultado = await myPool.query(
       `UPDATE pagos SET
-         numero_pago = COALESCE($2, numero_pago),
          importe = COALESCE($3, importe),
-         fecha = COALESCE($4, fecha),
-         metodo_pago = COALESCE($5, metodo_pago),
-         id_usuario = COALESCE($6, id_usuario)
-       WHERE id_pedido = $1
+         metodo_pago = COALESCE($4, metodo_pago),
+         id_usuario = COALESCE($5, id_usuario)
+       WHERE id_pedido = $1 AND numero_pago = $2
        RETURNING id_pedido, numero_pago, importe, fecha, metodo_pago, id_usuario`,
       [
         id_pedido,
-        entity.numero_pago,
+        numero_pago,
         entity.importe,
-        entity.fecha,
         entity.metodo_pago,
         entity.id_usuario,
       ],
     );
-    if (resultado.rows.length === 0) {
-      return null;
-    }
-    return mapearPago(resultado.rows[0]);
+    return resultado.rows[0] ? mapearPago(resultado.rows[0]) : null;
   }
 
-  async delete(id_pedido: number): Promise<boolean> {
+  async delete(id_pedido: number, numero_pago: number): Promise<boolean> {
     const resultado = await myPool.query(
-      "DELETE FROM pagos WHERE id_pedido = $1",
-      [id_pedido],
+      "DELETE FROM pagos WHERE id_pedido = $1 AND numero_pago = $2",
+      [id_pedido, numero_pago],
     );
     return (resultado.rowCount ?? 0) > 0;
   }

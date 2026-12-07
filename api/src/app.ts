@@ -22,6 +22,42 @@ const app: FastifyPluginAsync<AppOptions> = async (
 ): Promise<void> => {
   // Place here your custom code!
 
+  // Manejo global de violaciones de integridad de PostgreSQL:
+
+  fastify.setErrorHandler(function (error, request, reply) {
+    const code = (error as { code?: string }).code;
+
+    switch (code) {
+      // Violación de integridad genérica
+      case "23000":
+        return reply.badRequest("Violación de integridad genérica");
+      // Operación restringida por una relación existente
+      case "23001":
+        return reply.conflict(
+          "Operación restringida por una relación existente",
+        );
+      // NOT NULL violation
+      case "23502":
+        return reply.badRequest("Falta un dato obligatorio");
+      // Foreign key violation
+      case "23503":
+        return reply.notFound("Elemento no encontrado");
+      // Unique violation
+      case "23505":
+        return reply.conflict("El elemento ya existe");
+      // Check violation
+      case "23514":
+        return reply.badRequest("Valor inválido");
+      // Exclusion violation
+      case "23P01":
+        return reply.conflict(
+          "El elemento entra en conflicto con otro existente",
+        );
+    }
+
+    return reply.send(error);
+  });
+
   // Do not touch the following lines
 
   // This loads all plugins defined in plugins

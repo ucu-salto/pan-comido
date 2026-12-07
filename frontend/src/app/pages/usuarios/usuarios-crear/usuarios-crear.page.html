@@ -1,33 +1,8 @@
 <ion-content>
   <ion-title>Crear Usuario</ion-title>
-  <ion-card>
-    <ion-card-content>
-      <ion-text>Nombre Usuario</ion-text>
-      <ion-input label="Nombre Usuario" label-placement="floating" fill="outline" placeholder="Value"></ion-input>
-
-      <br />
-
-      <ion-text>Contraseña</ion-text>
-      <ion-input label="Contraseña" label-placement="floating" fill="outline" placeholder="Value"></ion-input>
-
-      <br />
-
-      <ion-text>Rol</ion-text>
-      <ion-select label="Rol" label-placement="floating" fill="outline">
-        <ion-select-option value="admin">Administrador</ion-select-option>
-        <ion-select-option value="cliente">Cliente</ion-select-option>
-        <ion-select-option value="recepcion">Recepcionista</ion-select-option>
-        <ion-select-option value="panadero">Panadero</ion-select-option>
-      </ion-select>
-
-      <br />
-
-      <ion-text>Nota</ion-text>
-      <ion-input label="Nota" label-placement="floating" fill="outline" placeholder="Value"></ion-input>
-
-      <br />
-
-      <ion-button fill="clear">Crear Usuario</ion-button>
-    </ion-card-content>
-  </ion-card>
+  <app-usuario-form
+    [usuarioInicial]="usuarioVacio()"
+    [mensajeError]="errorGuardado()"
+    (guardado)="crearUsuario($event)"
+  ></app-usuario-form>
 </ion-content>

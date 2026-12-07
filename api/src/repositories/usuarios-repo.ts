@@ -37,8 +37,8 @@ class UsuariosRepository implements BaseRepository<Usuario> {
       ` UPDATE usuarios 
         SET username = COALESCE($2, username), 
         nombre = COALESCE($3, nombre), 
-        email = COALESCE($4, email), r
-        ol = COALESCE($5, rol) 
+        email = COALESCE($4, email), 
+        rol = COALESCE($5, rol) 
         WHERE id_usuario = $1 
         RETURNING *`,
       [id_usuario, entity.username, entity.nombre, entity.email, entity.rol],
