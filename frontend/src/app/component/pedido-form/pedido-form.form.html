@@ -1,16 +1,6 @@
 <ion-card>
   <ion-card-content>
     <form (submit)="enviar($event)">
-      @if (mensajeError()) {
-      <ion-card>
-        <ion-card-content>{{ mensajeError() }}</ion-card-content>
-      </ion-card>
-      } @if (errorValidacion()) {
-      <ion-card>
-        <ion-card-content>{{ errorValidacion() }}</ion-card-content>
-      </ion-card>
-      }
-
       <ion-card>
         <ion-card-content>
           <ion-grid>
