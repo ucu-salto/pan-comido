@@ -5,8 +5,25 @@
   margin-top: 24px;
 }
 
+// Las cards de una misma fila tienen la misma altura
+ion-col {
+  display: flex;
+}
+
+ion-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+// La descripción ocupa el espacio que sobra, así los botones quedan siempre abajo
+ion-card-content {
+  flex-grow: 1;
+}
+
+// La imagen ocupa todo el ancho de la card, con altura fija y recortada sin deformarse
 ion-card ion-img::part(image) {
   width: 100%;
-  height: 180px;
+  height: 200px;
   object-fit: cover;
 }
