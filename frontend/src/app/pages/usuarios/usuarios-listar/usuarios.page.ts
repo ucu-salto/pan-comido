@@ -10,6 +10,9 @@ import {
   IonCardContent,
   IonButton,
   IonRouterLink,
+  IonGrid,
+  IonRow,
+  IonCol,
 } from '@ionic/angular';
 import { Router, RouterLinkActive, RouterLink } from '@angular/router';
 import type { Usuario } from '../../../models/usuarios-models';
@@ -28,6 +31,9 @@ import type { Usuario } from '../../../models/usuarios-models';
     IonButton,
     IonRouterLink,
     RouterLink,
+    IonGrid,
+    IonRow,
+    IonCol,
   ],
 })
 export class UsuariosPage {

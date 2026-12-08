@@ -21,7 +21,7 @@
       <ion-card-content>
         <p><strong>Fecha:</strong> {{ prod.fecha | date:'dd/MM/yyyy' }}</p>
         <p><strong>Inicio:</strong> {{ prod.inicio }}</p>
-        <p><strong>Estado:</strong> {{ prod.abierta ? 'Abierta' : 'Cerrada' }}</p>
+        <p><strong>Estado:</strong> {{!prod.fecha_inicio ? 'Abierta' : 'Cerrada'}}</p>
 
         <div class="ion-margin-top">
           <ion-button
@@ -42,7 +42,7 @@
             size="small"
             color="danger"
 
-            (click)="Eliminar(prod.id_produccion)">
+            (click)="Eliminar(prod)">
 
             
  

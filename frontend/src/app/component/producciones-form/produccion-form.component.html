@@ -6,19 +6,17 @@
         labelPlacement="floating"
         fill="outline"
         type="date"
-        [formField]="produccionForm.fecha">
+        [formField]="produccionForm.fecha"
+        (ionBlur)="produccionForm.fecha().markAsTouched()"
+        [errorText]="produccionForm.fecha().errors()[0]?.message">
       </ion-input>
+       @if (produccionForm.fecha().touched() && produccionForm.fecha().invalid()) {
+        <small style="color: var(--ion-color-danger); display: block; margin-top: 4px;">
+          {{ produccionForm.fecha().errors()[0]?.message }}
+        </small>
+      }
     </ion-col>
 
-    <ion-col size="12" size-sm="6" size-md="4" size-lg="4" size-xl="3">
-      <ion-input
-        label="Número"
-        labelPlacement="floating"
-        fill="outline"
-        type="number"
-        [formField]="produccionForm.numero">
-      </ion-input>
-    </ion-col>
 
     <ion-col size="12" size-sm="6" size-md="4" size-lg="4" size-xl="3">
     <ion-input
@@ -26,18 +24,28 @@
         labelPlacement="floating"
         fill="outline"
         type="number"
-        [formField]="produccionForm.inicio">
+        [formField]="produccionForm.inicio"
+        (ionBlur)="produccionForm.inicio().markAsTouched()"
+        >
     </ion-input>
+    @if (produccionForm.inicio().touched() && produccionForm.inicio().invalid()) {
+        <small style="color: var(--ion-color-danger); display: block; margin-top: 4px;">
+          {{ produccionForm.inicio().errors()[0]?.message }}
+        </small>
+      }
     </ion-col>
 
     <ion-col size="12" size-sm="6" size-md="12" size-lg="12" size-xl="3" class="ion-align-self-center">
-      <ion-toggle [formField]="produccionForm.abierta">Producción Abierta</ion-toggle>
+      <ion-toggle [checked]="modelo().abierta"
+      (ionChange)="cambiarAbierta($event.detail.checked)"
+      >Producción Abierta</ion-toggle>
     </ion-col>
   </ion-row>
 
   <ion-row class="ion-margin-top">
     <ion-col size="12" size-sm="6" size-md="3">
-      <ion-button expand="block" color="primary" (click)="Guardar()">
+      <ion-button expand="block" color="primary" 
+      (click)="Guardar()">
         Guardar
       </ion-button>
     </ion-col>
