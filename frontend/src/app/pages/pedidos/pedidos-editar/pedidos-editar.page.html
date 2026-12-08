@@ -1,0 +1,10 @@
+<ion-content>
+  <ion-title>Editar pedido #{{ id_pedido() }}</ion-title>
+  @if (pedidoInicial(); as pedido) {
+  <app-pedido-form
+    [pedidoInicial]="pedido"
+    (guardar)="actualizarPedido($event)"
+    (cancelar)="cancelarPedido()"
+  ></app-pedido-form>
+  }
+</ion-content>

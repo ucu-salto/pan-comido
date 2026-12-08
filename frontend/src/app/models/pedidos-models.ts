@@ -20,7 +20,6 @@ export interface PedidoProducto {
 
 export interface PedidoInput {
   id_cliente: number;
-  id_produccion: number;
   fecha_entrega: string;
   productos: {
     id_producto: number;
