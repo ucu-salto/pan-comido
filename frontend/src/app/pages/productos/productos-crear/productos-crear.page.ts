@@ -32,6 +32,13 @@ export class ProductosCrearPage {
   public async handleGuardar(producto: ProductoInput) {
     this.errorGuardado.set(null);
     try {
+      const nombre = producto.nombre.toLowerCase();
+      const productos = await this.productosService.getAll();
+      if (productos.some((p) => p.nombre.trim().toLowerCase() === nombre)) {
+        this.errorGuardado.set('Ya existe un producto con ese nombre.');
+        return;
+      }
+
       await this.productosService.create(producto);
       await this.router.navigate(['/admin/productos']);
     } catch {
