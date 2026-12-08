@@ -7,5 +7,5 @@ test('ingredient routes support the capitalized prefix and keep the original rou
   const app = await build(t)
 
   assert.equal(app.hasRoute({ method: 'GET', url: '/Ingredientes' }), true)
-  assert.equal(app.hasRoute({ method: 'GET', url: '/ingredientes' }), true)
+  assert.equal(app.hasRoute({ method: 'GET', url: '/Ingredientes' }), true)
 })

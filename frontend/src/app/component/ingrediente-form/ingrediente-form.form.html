@@ -17,10 +17,9 @@
         <ion-row>
           <ion-col size="12">
             <ion-input label="Nombre" labelPlacement="floating" fill="outline" [formField]="ingredienteForm.nombre" />
-            @if (ingredienteForm.nombre().touched()) { @for (error of ingredienteForm.nombre().errors(); track error.kind) {
-            <ion-text color="danger"
-              ><small role="alert">{{ error.message }}</small></ion-text
-            >
+            @if (ingredienteForm.nombre().touched()) { @for (error of ingredienteForm.nombre().errors(); track
+            error.kind) {
+            <ion-text color="danger"><small role="alert">{{ error.message }}</small></ion-text>
             } }
           </ion-col>
         </ion-row>

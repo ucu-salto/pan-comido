@@ -12,6 +12,7 @@ import {
   IonRow,
   IonText,
 } from '@ionic/angular';
+
 import type { IngredienteInput } from '../../models/ingredientes.model';
 
 @Component({
@@ -51,9 +52,7 @@ export class IngredienteFormForm {
     (ingrediente) => {
       required(ingrediente.nombre, { message: 'El nombre es obligatorio' });
       validate(ingrediente.nombre, ({ value }) =>
-        value() !== '' && value().trim() === ''
-          ? { kind: 'required', message: 'El nombre es obligatorio' }
-          : undefined,
+        value() !== '' && value().trim() === '' ? { kind: 'required', message: 'El nombre es obligatorio' } : undefined,
       );
     },
     { submission: { action: async () => this.emitGuardar() } },

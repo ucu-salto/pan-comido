@@ -11,7 +11,7 @@ test("POST /ingredientes devuelve 201 y el ingrediente creado", async (t) => {
 
   const res = await app.inject({
     method: "POST",
-    url: "/ingredientes",
+    url: "/Ingredientes",
     payload: datos,
   });
   const creado: Ingrediente = JSON.parse(res.payload);
@@ -28,7 +28,7 @@ test("POST /ingredientes guarda el ingrediente en la base", async (t) => {
 
   const res = await app.inject({
     method: "POST",
-    url: "/ingredientes",
+    url: "/Ingredientes",
     payload: datos,
   });
   const creado: Ingrediente = JSON.parse(res.payload);
@@ -43,7 +43,7 @@ test("POST /ingredientes sin nombre devuelve 400", async (t) => {
 
   const res = await app.inject({
     method: "POST",
-    url: "/ingredientes",
+    url: "/Ingredientes",
     payload: {},
   });
 
@@ -55,7 +55,7 @@ test("POST /ingredientes con nombre vacio devuelve 400", async (t) => {
 
   const res = await app.inject({
     method: "POST",
-    url: "/ingredientes",
+    url: "/Ingredientes",
     payload: { nombre: "" },
   });
 

@@ -1,8 +1,9 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { IngredienteFormForm } from './ingrediente-form.form';
 import type { IngredienteInput } from '../../models/ingredientes.model';
+
+import { IngredienteFormForm } from './ingrediente-form.form';
 
 describe('IngredienteFormForm', () => {
   let component: IngredienteFormForm;

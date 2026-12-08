@@ -16,7 +16,7 @@ test("PUT /ingredientes/:id_ingrediente devuelve 200 y el ingrediente modificado
 
   const res = await app.inject({
     method: "PUT",
-    url: "/ingredientes/" + creado.id_ingrediente,
+    url: "/Ingredientes/" + creado.id_ingrediente,
     payload: nuevosDatos,
   });
   const modificado: Ingrediente = JSON.parse(res.payload);
@@ -35,7 +35,7 @@ test("PUT /ingredientes/:id_ingrediente guarda el cambio en la base", async (t) 
 
   await app.inject({
     method: "PUT",
-    url: "/ingredientes/" + creado.id_ingrediente,
+    url: "/Ingredientes/" + creado.id_ingrediente,
     payload: nuevosDatos,
   });
   const enBase = await ingredientesRepository.getById(creado.id_ingrediente);
@@ -50,7 +50,7 @@ test("PUT /ingredientes/:id_ingrediente no afecta a otros ingredientes", async (
 
   await app.inject({
     method: "PUT",
-    url: "/ingredientes/" + aModificar.id_ingrediente,
+    url: "/Ingredientes/" + aModificar.id_ingrediente,
     payload: datosAleatorios(),
   });
   const enBase = await ingredientesRepository.getById(
@@ -65,7 +65,7 @@ test("PUT /ingredientes/:id_ingrediente inexistente devuelve 404", async (t) => 
 
   const res = await app.inject({
     method: "PUT",
-    url: "/ingredientes/" + ID_INEXISTENTE,
+    url: "/Ingredientes/" + ID_INEXISTENTE,
     payload: datosAleatorios(),
   });
 
@@ -82,7 +82,7 @@ test("PUT /ingredientes/:id_ingrediente con nombre vacio devuelve 400", async (t
 
   const res = await app.inject({
     method: "PUT",
-    url: "/ingredientes/" + creado.id_ingrediente,
+    url: "/Ingredientes/" + creado.id_ingrediente,
     payload: { nombre: "" },
   });
 
@@ -94,7 +94,7 @@ test("PUT /ingredientes/:id_ingrediente con texto como id devuelve 400", async (
 
   const res = await app.inject({
     method: "PUT",
-    url: "/ingredientes/abc",
+    url: "/Ingredientes/abc",
     payload: datosAleatorios(),
   });
 
