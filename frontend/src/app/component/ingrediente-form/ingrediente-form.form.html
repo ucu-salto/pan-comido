@@ -1,0 +1,38 @@
+<ion-card>
+  <ion-card-header>
+    <ion-card-title>{{ titulo() }}</ion-card-title>
+  </ion-card-header>
+
+  <ion-card-content>
+    <div role="alert">
+      @if (mensajeError()) {
+      <ion-text color="danger">
+        <p>{{ mensajeError() }}</p>
+      </ion-text>
+      }
+    </div>
+
+    <form [formRoot]="ingredienteForm">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12">
+            <ion-input label="Nombre" labelPlacement="floating" fill="outline" [formField]="ingredienteForm.nombre" />
+            @if (ingredienteForm.nombre().touched()) { @for (error of ingredienteForm.nombre().errors(); track error.kind) {
+            <ion-text color="danger"
+              ><small role="alert">{{ error.message }}</small></ion-text
+            >
+            } }
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-sm="6">
+            <ion-button expand="block" type="button" color="light" (click)="cancelar.emit()">Cancelar</ion-button>
+          </ion-col>
+          <ion-col size="12" size-sm="6">
+            <ion-button expand="block" type="submit" color="primary">Guardar</ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </form>
+  </ion-card-content>
+</ion-card>
