@@ -4,7 +4,7 @@
   </ion-card-header>
 
   <ion-card-content>
-    <form (submit)="handleGuardar($event)">
+    <form novalidate (submit)="handleGuardar($event)">
       <ion-grid>
         <ion-row>
           <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
@@ -73,8 +73,15 @@
         @if (mostrarSaldo()) {
           <ion-row>
             <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
-              <p class="saldo-label">Saldo adeudado</p>
-              <p class="saldo-valor">{{ cliente().id_cliente ? cliente().saldo : '—' }}</p>
+              <ion-input
+                label="Saldo"
+                labelPlacement="floating"
+                fill="outline"
+                type="number"
+                [value]="clienteForm.saldo().value()"
+                (ionInput)="clienteForm.saldo().value.set(Number($any($event).detail.value ?? 0))"
+                (ionBlur)="clienteForm.saldo().markAsTouched()"
+              ></ion-input>
             </ion-col>
           </ion-row>
         }
