@@ -29,9 +29,7 @@ import { JsonPipe } from '@angular/common';
     IonGrid,
     IonRow,
     IonCol,
-    IonText,
     FormField,
-    JsonPipe,
   ],
 })
 export class UsuarioFormForm {

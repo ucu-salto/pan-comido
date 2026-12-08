@@ -27,11 +27,7 @@ export class UsuariosCrearPage {
     rol: 'CLIENTE',
   });
 
-  public errorGuardado = signal<string | null>(null);
-
   public async crearUsuario(usuario: UsuarioInput) {
-    this.errorGuardado.set(null);
-
     try {
       await this.usuariosService.create(usuario);
       this.usuarioVacio.set({
