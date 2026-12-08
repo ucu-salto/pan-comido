@@ -1,5 +1,5 @@
 import { Component, effect, input, output, signal } from '@angular/core';
-import { form, FormField } from '@angular/forms/signals';
+import { form, FormField, required, min} from '@angular/forms/signals';
 import {
   IonGrid,
   IonRow,
@@ -49,7 +49,16 @@ export class ProduccionFormComponent {
     abierta: true,
   });
 
-  produccionForm = form(this.modelo);
+  produccionForm = form(this.modelo, (schema) => {
+    required(schema.fecha, {message: 'La fecha es un campo obligatorio'});
+    required(schema.inicio, {message: 'El inicio es un campo obligatorio'});
+    min(schema.inicio , 1,  {message: 'El numero de inicio tiene que ser mayor o igual que 1'})
+  });
+
+  cambiarAbierta(checked: boolean)
+  {
+    this.modelo.update((m) => ({...m, abierta: checked}))
+  }
 
   constructor() {
     effect(() => {
@@ -58,23 +67,25 @@ export class ProduccionFormComponent {
         fecha: datos.fecha ? datos.fecha.split('T')[0] : new Date().toISOString().split('T')[0],
         numero: datos.numero ?? 1,
         inicio: datos.inicio ?? 0,
-        abierta: datos.abierta ?? true,
+        abierta: datos.abierta ?? !datos.fecha_inicio,
       });
     });
   }
 
-  Guardar() {
+    Guardar() {
+    const estaAbierta = Boolean(this.modelo().abierta);
+
     this.guardar.emit({
       fecha: this.modelo().fecha,
       numero: Number(this.modelo().numero),
       inicio: Number(this.modelo().inicio),
-      abierta: Boolean(this.modelo().abierta),
+      fecha_inicio: estaAbierta ? null : new Date().toISOString(),
     });
   }
+
 
   Cancelar() {
     this.cancelar.emit();
   }
 }
-
 

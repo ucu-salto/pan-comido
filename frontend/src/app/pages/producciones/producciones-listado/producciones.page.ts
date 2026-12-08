@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject} from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
@@ -21,7 +21,11 @@ export class ListarProducciones {
   );
 
   // Recarga la lista automáticamente cada vez que vuelves de Crear o Editar
-  RecargarLista() 
+  ngOnInit() 
+  {
+    this.produccionesResource.reload();
+  }
+  ionViewWillEnter()
   {
     this.produccionesResource.reload();
   }
