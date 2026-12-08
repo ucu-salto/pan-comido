@@ -1,4 +1,5 @@
-import { Component, input, linkedSignal, OnInit, output, signal } from '@angular/core';
+import { Component, input, linkedSignal, output, signal } from '@angular/core';
+import { FormField, email, form, required } from '@angular/forms/signals';
 import {
   IonCard,
   IonCardContent,
@@ -9,13 +10,10 @@ import {
   IonGrid,
   IonRow,
   IonCol,
-  IonTitle,
   IonText,
-  IonRouterLink,
 } from '@ionic/angular';
 import { UsuarioInput } from '../../models/usuarios-models';
-import { FormsModule, type NgForm } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-usuario-form',
@@ -31,36 +29,38 @@ import { RouterLink } from '@angular/router';
     IonGrid,
     IonRow,
     IonCol,
-    IonTitle,
     IonText,
-    FormsModule,
-    IonRouterLink,
-    RouterLink,
+    FormField,
+    JsonPipe,
   ],
 })
-export class UsuarioFormForm implements OnInit {
+export class UsuarioFormForm {
   public usuarioInicial = input.required<UsuarioInput>();
 
   public usuarioModel = linkedSignal<UsuarioInput>(() => ({ ...this.usuarioInicial() }));
+  public usuarioForm = form(this.usuarioModel, (usuario) => {
+    required(usuario.nombre, { message: 'Nombre is required' });
+    required(usuario.username, { message: 'Nombre de usuario is required' });
+    required(usuario.email, { message: 'Email is required' });
+    email(usuario.email, { message: 'Email is required' });
+    required(usuario.rol, { message: 'Rol is required' });
+  });
 
-  public mensajeError = input<string | null>(null);
-  public errorValidacion = signal<string | null>(null);
+  public guardar = output<UsuarioInput>();
+  public cancelar = output<void>();
 
-  constructor() {}
+  public emitGuardar(event: SubmitEvent): void {
+    event.preventDefault();
 
-  ngOnInit() {}
-
-  public guardado = output<UsuarioInput>();
-
-  public emitGuardado(form: NgForm) {
-    this.errorValidacion.set(null);
-
-    if (form.invalid) {
-      this.errorValidacion.set('Datos del formulario inválidos');
-      form.control.markAllAsTouched();
+    if (!this.usuarioForm().valid()) {
+      this.usuarioForm().markAsTouched();
       return;
     }
 
-    this.guardado.emit({ ...this.usuarioModel() });
+    this.guardar.emit({ ...this.usuarioModel() });
+  }
+
+  public emitirCancelar(): void {
+    this.cancelar.emit();
   }
 }

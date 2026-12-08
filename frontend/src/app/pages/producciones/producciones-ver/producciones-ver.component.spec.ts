@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ProduccionesVerComponent } from './producciones-ver.component';
+import { VerProducciones } from './producciones-ver.component';
 
 describe('ProduccionesVerComponent', () => {
-  let component: ProduccionesVerComponent;
-  let fixture: ComponentFixture<ProduccionesVerComponent>;
+  let component: VerProducciones;
+  let fixture: ComponentFixture<VerProducciones>;
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProduccionesVerComponent);
+    fixture = TestBed.createComponent(VerProducciones);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
