@@ -14,7 +14,7 @@ import {
   IonRow,
   IonCol,
 } from '@ionic/angular';
-import { Router, RouterLinkActive, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import type { Usuario } from '../../../models/usuarios-models';
 
 @Component({

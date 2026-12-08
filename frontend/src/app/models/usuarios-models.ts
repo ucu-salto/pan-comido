@@ -12,5 +12,6 @@ export interface UsuarioInput {
   nombre: string;
   username: string;
   email: string;
+  password: string;
   rol: 'ADMIN' | 'PANADERO' | 'RECEPCION' | 'CLIENTE';
 }

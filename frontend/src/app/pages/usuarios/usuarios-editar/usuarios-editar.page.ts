@@ -1,6 +1,5 @@
-import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, resource } from '@angular/core';
 import { IonContent } from '@ionic/angular/ion-content';
-import { IonTitle } from '@ionic/angular';
 import { UsuariosService } from '../../../services/api/usuarios.service';
 import { Usuario, UsuarioInput } from '../../../models/usuarios-models';
 import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.form';
@@ -12,7 +11,7 @@ import { NOTIFICATION_TYPES } from '../../../models/notifications';
   selector: 'app-usuarios-editar',
   templateUrl: './usuarios-editar.page.html',
   styleUrls: ['./usuarios-editar.page.scss'],
-  imports: [IonContent, IonTitle, UsuarioFormForm],
+  imports: [IonContent, UsuarioFormForm],
 })
 export class UsuariosEditarPage {
   public id_usuario = input.required<number>();
@@ -35,12 +34,12 @@ export class UsuariosEditarPage {
     },
   });
 
-  public usuario = computed<Usuario | null>(() => {
+  public usuario = computed<UsuarioInput | null>(() => {
     const u = this.usuarioResource.value();
     if (!u) {
       return null;
     }
-    return u;
+    return { ...u, password: '' };
   });
 
   public async handleGuardar(usuarioEditado: UsuarioInput): Promise<void> {

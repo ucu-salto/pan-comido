@@ -24,6 +24,7 @@ export class UsuariosCrearPage {
     nombre: '',
     username: '',
     email: '',
+    password: '',
     rol: 'CLIENTE',
   });
 
@@ -34,6 +35,7 @@ export class UsuariosCrearPage {
         nombre: '',
         username: '',
         email: '',
+        password: '',
         rol: 'CLIENTE',
       });
       this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Usuario creado correctamente');
