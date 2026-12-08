@@ -9,11 +9,7 @@ import {
   IonCol,
   IonContent,
   IonGrid,
-  IonItem,
-  IonList,
   IonRow,
-  IonSelect,
-  IonSelectOption,
   IonText,
 } from '@ionic/angular';
 import { PedidosService } from '../../../services/api/pedidos.service';
@@ -32,14 +28,10 @@ import type { Pedido } from '../../../models/pedidos-models';
     IonCardSubtitle,
     IonCardContent,
     IonGrid,
-    IonItem,
-    IonList,
     IonRow,
     IonCol,
     IonButton,
     RouterLink,
-    IonSelect,
-    IonSelectOption,
     IonText,
   ],
 })
@@ -129,6 +121,6 @@ export class PedidosPage {
     if (pedido.saldo <= 0) {
       return 'Pago';
     }
-    return pedido.importe > pedido.saldo ? 'Parcial' : 'Impago';
+    return 'No pago';
   }
 }
