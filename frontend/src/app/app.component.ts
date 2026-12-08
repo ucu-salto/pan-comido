@@ -18,7 +18,7 @@ import {
   IonRouterOutlet
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logInOutline, logOutOutline } from 'ionicons/icons';
+import { logInOutline, logOutOutline, personCircleOutline } from 'ionicons/icons';
 
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
 import { AuthService } from './services/api/auth.service';
@@ -58,12 +58,16 @@ export class AppComponent {
   public enLogin = signal(false);
 
   constructor() {
-    addIcons({ logInOutline, logOutOutline });
+    addIcons({ logInOutline, logOutOutline, personCircleOutline });
     this.router.events.subscribe(() => this.enLogin.set(this.router.url.startsWith('/login')));
   }
 
   public estaLogueado(): boolean {
     return !!localStorage.getItem('access_token');
+  }
+
+  public nombreUsuario() {
+    return localStorage.getItem('username');
   }
 
   public async ingresar() {

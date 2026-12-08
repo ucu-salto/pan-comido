@@ -24,10 +24,12 @@ export class AuthService {
       this.httpClient.post<TokenResponse>(`${this.baseUrl}/login/username`, credenciales, { withCredentials: true }),
     );
     localStorage.setItem('access_token', respuesta.token);
+    localStorage.setItem('username', credenciales.username);
   }
 
   public async logout() {
     localStorage.removeItem('access_token');
+    localStorage.removeItem('username');
     // La cookie con el refresh token la manda el navegador
     await firstValueFrom(this.httpClient.post<void>(`${this.baseUrl}/logout`, {}, { withCredentials: true }));
   }
