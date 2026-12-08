@@ -16,6 +16,11 @@ export interface Producto {
   activo: boolean;
 }
 
+export type ProductoInput = Pick<
+  Producto,
+  'nombre' | 'descripcion' | 'peso_masa_pronta' | 'peso_unitario' | 'precio_unitario' | 'cantidad_por_lata'
+>;
+
 @Service()
 export class ProductosService {
   private baseUrl = environment.apiUrl + '/productos';
@@ -23,5 +28,21 @@ export class ProductosService {
 
   public async getAll() {
     return await firstValueFrom(this.httpClient.get<Producto[]>(this.baseUrl));
+  }
+
+  public async getById(id_producto: number) {
+    return await firstValueFrom(this.httpClient.get<Producto>(`${this.baseUrl}/${id_producto}`));
+  }
+
+  public async create(producto: ProductoInput) {
+    return await firstValueFrom(this.httpClient.post<Producto>(this.baseUrl, producto));
+  }
+
+  public async update(id_producto: number, producto: ProductoInput) {
+    return await firstValueFrom(this.httpClient.put<Producto>(`${this.baseUrl}/${id_producto}`, producto));
+  }
+
+  public async delete(id_producto: number) {
+    await firstValueFrom(this.httpClient.delete<void>(`${this.baseUrl}/${id_producto}`));
   }
 }

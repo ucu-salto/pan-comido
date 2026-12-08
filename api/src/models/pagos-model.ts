@@ -22,7 +22,9 @@ export const PagoInput = Type.Object({
   id_usuario: Type.Integer({ minimum: 1 }),
 });
 
+export const PagoUpdate = Type.Partial(PagoInput);
 
 export type PagoInput = Type.Static<typeof PagoInput>;
+export type PagoUpdate = Type.Static<typeof PagoUpdate>;
 export type Pago = Type.Static<typeof Pago> &
   Pick<Pedido, "id_pedido">;

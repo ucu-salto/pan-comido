@@ -11,7 +11,6 @@ export const ProduccionInputSchema = Type.Object({
   ),
 });
 
-
 export const ProduccionSchema = Type.Object({
   id_produccion: Type.Integer(),
   fecha: Type.String(),

@@ -1,0 +1,52 @@
+<ion-content class="ion-padding">
+  <main class="login">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title role="heading" aria-level="1">Iniciar sesión</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div role="alert">
+          @if (errorLogin()) {
+          <ion-text color="danger">
+            <p>{{ errorLogin() }}</p>
+          </ion-text>
+          }
+        </div>
+
+        <form novalidate [formRoot]="loginForm">
+          <ion-input
+            label="Usuario"
+            labelPlacement="floating"
+            fill="outline"
+            autocomplete="username"
+            autocapitalize="off"
+            [formField]="loginForm.username"
+          />
+          @if (loginForm.username().touched()) { @for (error of loginForm.username().errors(); track error.kind) {
+          <ion-text color="danger"
+            ><small role="alert">{{ error.message }}</small></ion-text
+          >
+          } }
+
+          <ion-input
+            class="ion-margin-top"
+            type="password"
+            label="Contraseña"
+            labelPlacement="floating"
+            fill="outline"
+            autocomplete="current-password"
+            [formField]="loginForm.password"
+          />
+          @if (loginForm.password().touched()) { @for (error of loginForm.password().errors(); track error.kind) {
+          <ion-text color="danger"
+            ><small role="alert">{{ error.message }}</small></ion-text
+          >
+          } }
+
+          <ion-button class="ion-margin-top" expand="block" type="submit">Ingresar</ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </main>
+</ion-content>
