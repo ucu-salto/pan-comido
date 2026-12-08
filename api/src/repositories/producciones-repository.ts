@@ -55,13 +55,14 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
       `UPDATE produccion SET
         fecha = COALESCE($1, fecha),
         inicio = COALESCE($2, inicio),
-        fecha_inicio = $3,
-        fecha_fin = COALESCE($4, fecha_fin)
-       WHERE id_produccion = $5
+        fecha_inicio = CASE WHEN $3 THEN $4 ELSE fecha_inicio END,
+        fecha_fin = COALESCE($5, fecha_fin)
+       WHERE id_produccion = $6
        RETURNING *`,
       [
         datos.fecha ?? null,
         datos.inicio ?? null,
+        datos.fecha_inicio !== undefined,
         datos.fecha_inicio ?? null,
         datos.fecha_fin ?? null,
         id_produccion,
