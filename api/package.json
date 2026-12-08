@@ -14,7 +14,7 @@
     "build:ts": "npm run clean && tsc",
     "watch:ts": "tsc -w",
     "dev": "fastify start -w -l info --pretty-logs --address=0.0.0.0 src/app.ts",
-    "gren-prods": "node --import tsx \"src/generar producciones.ts\""
+    "gren-prods": "node --import tsx \"src/generar-producciones.ts\""
   },
   "keywords": [],
   "author": "",
