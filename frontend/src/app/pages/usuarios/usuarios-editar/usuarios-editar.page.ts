@@ -1,26 +1,24 @@
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonTitle } from '@ionic/angular';
 import { UsuariosService } from '../../../services/api/usuarios.service';
 import { Usuario, UsuarioInput } from '../../../models/usuarios-models';
 import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.form';
 import { Router } from '@angular/router';
+import { ErrorService } from '../../../services/notification/error.service';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 
 @Component({
   selector: 'app-usuarios-editar',
   templateUrl: './usuarios-editar.page.html',
   styleUrls: ['./usuarios-editar.page.scss'],
-  imports: [FormsModule, IonContent, IonTitle, UsuarioFormForm],
+  imports: [IonContent, IonTitle, UsuarioFormForm],
 })
 export class UsuariosEditarPage {
   public id_usuario = input.required<number>();
-
   private usuariosService = inject(UsuariosService);
-
   private router = inject(Router);
-
-  public errorGuardado = signal<string | null>(null);
+  private errorService = inject(ErrorService);
 
   private usuarioResource = resource({
     params: () => {
@@ -46,22 +44,17 @@ export class UsuariosEditarPage {
   });
 
   public async handleGuardar(usuarioEditado: UsuarioInput): Promise<void> {
-    this.errorGuardado.set(null);
-
     let usuarioActualizado: Usuario | null;
     try {
       usuarioActualizado = await this.usuariosService.update(this.id_usuario(), usuarioEditado);
-    } catch (error) {
-      console.error('Error al actualizar el usuario:', error);
-      this.errorGuardado.set('No se pudo guardar el usuario. Intentalo de nuevo');
-      return;
+      this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Usuario actualizado correctamente');
+      await this.router.navigate(['/admin/usuarios']);
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
     }
+  }
 
-    if (!usuarioActualizado) {
-      this.errorGuardado.set('No se pudo actualizar el usuario');
-      return;
-    }
-
+  public async cancelarUsuario(): Promise<void> {
     await this.router.navigate(['/admin/usuarios']);
   }
 }

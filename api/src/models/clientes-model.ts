@@ -14,10 +14,10 @@ export const Cliente = Type.Object({
 });
 
 export const ClienteInput = Type.Object({
-...UsuarioInput.properties,
-  id_cliente: Type.Integer(),
+  username: UsuarioInput.properties.username,
+  nombre: UsuarioInput.properties.nombre,
+  email: UsuarioInput.properties.email,
   telefono: Type.String(),
-  saldo: Type.Number(),
 });
 
 export const ClienteUpdate = Type.Object({

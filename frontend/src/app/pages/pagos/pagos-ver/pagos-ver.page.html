@@ -1,0 +1,21 @@
+<ion-content class="ion-padding">
+  @if (pagoResource.value(); as p) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Pago #{{ p.numero_pago }}</ion-card-title>
+        <ion-card-subtitle>Pedido #{{ p.id_pedido }} · {{ p.fecha | date: 'short' }}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p><strong>Pedido:</strong> {{ p.id_pedido }}</p>
+        <p><strong>Número de pago:</strong> {{ p.numero_pago }}</p>
+        <p><strong>Importe:</strong> {{ p.importe }}</p>
+        <p><strong>Fecha:</strong> {{ p.fecha | date: 'medium' }}</p>
+        <p><strong>Método de pago:</strong> {{ p.metodo_pago }}</p>
+        <p><strong>Registrado por usuario:</strong> {{ p.id_usuario }}</p>
+
+        <ion-button color="light" (click)="volver()">Volver</ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

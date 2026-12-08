@@ -1,0 +1,21 @@
+<ion-content class="ion-padding">
+  @if (cliente(); as c) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ c.nombre }}</ion-card-title>
+        <ion-card-subtitle>@{{ c.username }}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p><strong>ID:</strong> {{ c.id_cliente }}</p>
+        <p><strong>Nombre:</strong> {{ c.nombre }}</p>
+        <p><strong>Username:</strong> {{ c.username }}</p>
+        <p><strong>Email:</strong> {{ c.email }}</p>
+        <p><strong>Teléfono:</strong> {{ c.telefono }}</p>
+        <p><strong>Saldo:</strong> {{ c.saldo }}</p>
+
+        <ion-button color="light" (click)="volver()">Volver</ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

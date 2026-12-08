@@ -1,19 +1,22 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
-import { ClienteFormForm } from '../../../component/cliente-form/cliente-form.form';
+import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
+import { ErrorService } from '../../../services/notification/error.service';
 
 @Component({
   selector: 'app-clientes-editar',
   templateUrl: './clientes-editar.page.html',
   styleUrls: ['./clientes-editar.page.scss'],
-  imports: [IonContent, ClienteFormForm],
+  imports: [IonContent, ClienteFormComponent],
 })
 export class ClientesEditarPage {
   public id_cliente = input.required<string>();
 
   private clienteService = inject(ClientesService);
+  private errorService = inject(ErrorService);
   private router = inject(Router);
 
   private clienteVacio: Cliente = {
@@ -32,26 +35,26 @@ export class ClientesEditarPage {
       return { id };
     },
     loader: async ({ params }) => {
-      // DATOS DE PRUEBA: luego borrar y escribir `return this.clienteService.getById(params.id);`
-      return {
-        id_cliente: Number(params.id),
-        nombre: 'Ana Pérez',
-        username: 'anap',
-        email: 'ana@example.com',
-        telefono: '099111222',
-        saldo: 1500,
-      } as Cliente;
+      return this.clienteService.getById(params.id);
     },
   });
 
   public clienteInicial = computed<Cliente>(() => this.clienteResource.value() ?? this.clienteVacio);
 
-  public handleGuardar(clienteEditado: Cliente) {
-    const datos = { ...clienteEditado, id_cliente: Number(this.id_cliente()) };
-    console.log('Editar cliente (todavía no hay API):', datos);
+  public async handleGuardar(clienteEditado: Cliente): Promise<void> {
+    try {
+      await this.clienteService.update(this.id_cliente(), clienteEditado);
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.INFO,
+        'Cliente actualizado correctamente',
+      );
+      this.router.navigate(['/admin/clientes']);
+    } catch (error) {
+      this.errorService.addErrorFromError(error as Error);
+    }
   }
 
-  public handleCancelar() {
+  public handleCancelar(): void {
     this.router.navigate(['/admin/clientes']);
   }
 }

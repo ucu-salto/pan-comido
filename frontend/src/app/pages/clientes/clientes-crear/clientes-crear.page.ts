@@ -1,16 +1,20 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
-import { ClienteFormForm } from '../../../component/cliente-form/cliente-form.form';
-import { Cliente } from '../../../services/api/services/api/clientes.service';
+import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
+import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
+import { ErrorService } from '../../../services/notification/error.service';
 
 @Component({
   selector: 'app-clientes-crear',
   templateUrl: './clientes-crear.page.html',
   styleUrls: ['./clientes-crear.page.scss'],
-  imports: [IonContent, ClienteFormForm],
+  imports: [IonContent, ClienteFormComponent],
 })
 export class ClientesCrearPage {
+  private clienteService = inject(ClientesService);
+  private errorService = inject(ErrorService);
   private router = inject(Router);
 
   public clienteVacio: Cliente = {
@@ -22,11 +26,17 @@ export class ClientesCrearPage {
     saldo: 0,
   };
 
-  public handleGuardar(cliente: Cliente) {
-    console.log('Crear cliente (todavía no hay API):', cliente);
+  public async handleGuardar(nuevoCliente: Cliente): Promise<void> {
+    try {
+      await this.clienteService.create(nuevoCliente);
+      this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Cliente creado correctamente');
+      this.router.navigate(['/admin/clientes']);
+    } catch (error) {
+      this.errorService.addErrorFromError(error as Error);
+    }
   }
 
-  public handleCancelar() {
+  public handleCancelar(): void {
     this.router.navigate(['/admin/clientes']);
   }
 }

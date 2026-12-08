@@ -1,17 +1,44 @@
-import { Component, inject, resource } from '@angular/core';
+import { Component, inject, resource, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
-  IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle,
-  IonContent, IonHeader, IonTitle, IonToolbar,
+  AlertController,
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardSubtitle,
+  IonCardTitle,
+  IonCol,
+  IonContent,
+  IonGrid,
+  IonHeader,
+  IonImg,
+  IonRow,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
-import { ProductosService } from '../../../services/api/productos.service';
+import { ProductosService, type Producto } from '../../../services/api/productos.service';
 
 @Component({
   selector: 'app-productos-listar',
   templateUrl: './productos-listar.page.html',
   styleUrl: './productos-listar.page.scss',
   imports: [
-    IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle,
-    IonContent, IonHeader, IonTitle, IonToolbar,
+    RouterLink,
+    IonButton,
+    IonCard,
+    IonCardContent,
+    IonCardHeader,
+    IonCardSubtitle,
+    IonCardTitle,
+    IonCol,
+    IonContent,
+    IonGrid,
+    IonHeader,
+    IonImg,
+    IonRow,
+    IonTitle,
+    IonToolbar,
   ],
 })
 export class ProductosPage {
@@ -19,4 +46,47 @@ export class ProductosPage {
   public productosResource = resource({
     loader: () => this.productosService.getAll(),
   });
+  private alertController = inject(AlertController);
+  // ids de los productos que no tienen imagen en assets/images/productos
+  public sinImagen = signal<number[]>([]);
+
+  // Ionic guarda la página en memoria: se recarga la lista cada vez que se vuelve a entrar
+  public ionViewWillEnter() {
+    this.productosResource.reload();
+  }
+
+  // Si no existe la imagen del producto, se muestra sin-imagen.jpg
+  public imagenPorDefecto(producto: Producto) {
+    if (!this.sinImagen().includes(producto.id_producto)) {
+      this.sinImagen.update((ids) => [...ids, producto.id_producto]);
+    }
+  }
+
+  public async confirmarEliminacion(producto: Producto) {
+    const alerta = await this.alertController.create({
+      header: 'Confirmar eliminación',
+      message: `¿Querés borrar ${producto.nombre}? Esta acción no se puede deshacer.`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Borrar', role: 'destructive' },
+      ],
+    });
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+    if (role !== 'destructive') {
+      return;
+    }
+
+    try {
+      await this.productosService.delete(producto.id_producto);
+      this.productosResource.reload();
+    } catch {
+      const alertaError = await this.alertController.create({
+        header: 'No se pudo borrar',
+        message: 'Puede que el producto esté usado en pedidos o recetas.',
+        buttons: ['Aceptar'],
+      });
+      await alertaError.present();
+    }
+  }
 }
