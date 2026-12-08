@@ -40,6 +40,8 @@ describe('IngredientesListaPage', () => {
 
     expect(botonCrear).toBeTruthy();
     expect(botonCrear.textContent).toContain('Nuevo');
+    expect(botonCrear.getAttribute('color')).toBe('success');
+    expect(botonCrear.closest('ion-row').classList).toContain('ion-justify-content-end');
   });
 
   it('muestra una card por cada ingrediente con su nombre como título', async () => {

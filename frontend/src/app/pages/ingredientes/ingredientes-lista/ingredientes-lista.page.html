@@ -1,10 +1,12 @@
 <ion-content class="ion-padding">
 
-  <!-- Botón para crear un ingrediente nuevo -->
-  <ion-button routerLink="/admin/ingredientes/crear">
-    <ion-icon slot="start" name="add-outline"></ion-icon>
-    Nuevo ingrediente
-  </ion-button>
+  <ion-grid>
+    <ion-row class="ion-justify-content-end">
+      <ion-col size="auto">
+        <ion-button expand="block" color="success" [routerLink]="'/admin/usuarios/crear'">+ Crear</ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
 
   @if (ingredientesResource.error()) {
 
