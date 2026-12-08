@@ -9,8 +9,6 @@ import { Produccion } from '../../../models/produccion.model';
 
   templateUrl: './producciones-ver.component.html',
 
-  //templateUrl: './ver-producciones.page.html',
-
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [CommonModule, RouterLink],

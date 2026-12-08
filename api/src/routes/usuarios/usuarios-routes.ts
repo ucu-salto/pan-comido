@@ -42,12 +42,14 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
       response: { 201: Usuario },
     },
     handler: async function (request, reply) {
-      try {
-        const nuevo = await usuariosRepository.create(request.body);
-        return reply.code(201).send(nuevo);
-      } catch (error) {
-        return reply.conflict("El username o el email ya existe");
-      }
+      const nuevo = await usuariosRepository.create(request.body);
+      return reply.code(201).send(nuevo);
+      // try {
+      //   const nuevo = await usuariosRepository.create(request.body);
+      //   return reply.code(201).send(nuevo);
+      // } catch (error) {
+      //   return reply.conflict("El username o el email ya existe");
+      // }
     },
   });
 
@@ -61,15 +63,20 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
     },
     handler: async function (request, reply) {
       const id = request.params.id_usuario;
-      try {
-        const modificado = await usuariosRepository.update(id, request.body);
-        if (!modificado) {
-          return reply.notFound("Usuario no encontrado");
-        }
-        return modificado;
-      } catch (error) {
-        return reply.conflict("El username o el email ya existe");
+      const modificado = await usuariosRepository.update(id, request.body);
+      if (!modificado) {
+        return reply.notFound("Usuario no encontrado");
       }
+      return modificado;
+      // try {
+      //   const modificado = await usuariosRepository.update(id, request.body);
+      //   if (!modificado) {
+      //     return reply.notFound("Usuario no encontrado");
+      //   }
+      //   return modificado;
+      // } catch (error) {
+      //   return reply.conflict("El username o el email ya existe");
+      // }
     },
   });
 

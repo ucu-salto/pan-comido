@@ -1,4 +1,5 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
+import { email, form, required, submit } from '@angular/forms/signals';
 import {
   IonButton,
   IonCard,
@@ -8,6 +9,7 @@ import {
   IonCol,
   IonGrid,
   IonInput,
+  IonNote,
   IonRow,
 } from '@ionic/angular';
 import { Cliente } from '../../services/api/services/api/clientes.service';
@@ -16,29 +18,47 @@ import { Cliente } from '../../services/api/services/api/clientes.service';
   selector: 'app-cliente-form',
   templateUrl: './cliente-form.form.html',
   styleUrls: ['./cliente-form.form.scss'],
-  imports: [IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonGrid, IonRow, IonCol, IonInput, IonButton],
+  imports: [
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardContent,
+    IonGrid,
+    IonRow,
+    IonCol,
+    IonInput,
+    IonButton,
+    IonNote,
+  ],
 })
-export class ClienteFormForm {
+export class ClienteFormComponent {
+  protected readonly Number = Number;
+
   public titulo = input('Cliente');
-  public mostrarSaldo = input(false);
   public clienteInicial = input.required<Cliente>();
+  public mostrarSaldo = input(false);
 
   public guardado = output<Cliente>();
   public cancelado = output<void>();
 
-  // copia editable: se reinicia cuando cambia clienteInicial
-  public cliente = linkedSignal<Cliente>(() => this.clienteInicial());
+  public cliente = linkedSignal<Cliente>(() => ({ ...this.clienteInicial() }));
 
-  public cambiar(campo: 'nombre' | 'username' | 'email' | 'telefono', evento: Event) {
-    const valor = (evento as CustomEvent).detail.value ?? '';
-    this.cliente.update((c) => ({ ...c, [campo]: valor }));
+  public clienteForm = form(this.cliente, (schemaPath) => {
+    required(schemaPath.nombre, { message: 'El nombre es obligatorio' });
+    required(schemaPath.username, { message: 'El username es obligatorio' });
+    required(schemaPath.email, { message: 'El email es obligatorio' });
+    email(schemaPath.email, { message: 'Ingresá un email válido' });
+    required(schemaPath.telefono, { message: 'El teléfono es obligatorio' });
+  });
+
+  public async handleGuardar(event?: Event): Promise<void> {
+    event?.preventDefault();
+    await submit(this.clienteForm, async () => {
+      this.guardado.emit(this.cliente());
+    });
   }
 
-  public handleGuardar() {
-    this.guardado.emit(this.cliente());
-  }
-
-  public handleCancelar() {
+  public handleCancelar(): void {
     this.cancelado.emit();
   }
 }
