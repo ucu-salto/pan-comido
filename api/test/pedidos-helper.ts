@@ -15,6 +15,7 @@ export type DatosDePrueba = {
   id_produccion: number;
   id_producto1: number;
   id_producto2: number;
+  fecha_produccion: string; // el trigger asigna la produccion segun esta fecha
   pedidos: number[];
   limpiar: () => Promise<void>;
 };
@@ -43,8 +44,10 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
     email: aleatorio + "@test.com",
     telefono: telefono,
   });
+  const fecha_produccion: string = fechaAleatoria();
   const produccion = await produccionesRepository.create({
-    fecha: fechaAleatoria(),
+    // fecha: fechaAleatoria(),
+    fecha: fecha_produccion,
   });
   const producto1 = await productosRepository.create({
     nombre: "Producto 1 " + aleatorio,
@@ -68,6 +71,7 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
     id_produccion: produccion.id_produccion,
     id_producto1: producto1.id_producto,
     id_producto2: producto2.id_producto,
+    fecha_produccion: fecha_produccion,
     pedidos: [],
     limpiar: async () => {
       for (const id_pedido of datos.pedidos) {
@@ -91,7 +95,9 @@ export function inputPedido(datos: DatosDePrueba): PedidoInput {
   return {
     id_cliente: datos.id_cliente,
     id_produccion: datos.id_produccion,
-    fecha_entrega: "2031-01-01T10:00:00",
+    // fecha_entrega: "2031-01-01T10:00:00",
+    // Tiene que caer en la fecha de la produccion, si no el trigger da error
+    fecha_entrega: datos.fecha_produccion + "T10:00:00",
     productos: [
       { id_producto: datos.id_producto1, cantidad: 3 },
       { id_producto: datos.id_producto2, cantidad: 2 },

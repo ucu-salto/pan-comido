@@ -19,6 +19,8 @@
               placeholder="Nombre de usuario"
               [formField]="usuarioForm.username"
             ></ion-input>
+            @if (this.usuarioForm.username().errors().length > 0 && this.usuarioForm.username().dirty()) {
+            {{this.usuarioForm.username().errors()[0].message}} }
           </ion-col>
         </ion-row>
         <ion-row>
@@ -31,6 +33,8 @@
               type="email"
               [formField]="usuarioForm.email"
             ></ion-input>
+            @if (this.usuarioForm.email().errors().length > 0 && this.usuarioForm.email().dirty()) {
+            {{this.usuarioForm.email().errors()[0].message}} }
           </ion-col>
         </ion-row>
         <ion-row>
@@ -58,7 +62,7 @@
         </ion-row>
         <ion-row>
           <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
-            <ion-button type="button" expand="block" color="light" (click)="emitirCancelar()">Cancelar</ion-button>
+            <ion-button type="button" expand="block" color="danger" (click)="emitirCancelar()">Cancelar</ion-button>
           </ion-col>
           <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
             <ion-button expand="block" color="primary" type="submit">Guardar</ion-button>

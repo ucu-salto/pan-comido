@@ -58,6 +58,23 @@ test("POST /pedidos con un producto repetido devuelve 400", async (t) => {
   assert.strictEqual(res.statusCode, 400);
 });
 
+test("POST /pedidos sin produccion abierta para la fecha devuelve 400", async (t) => {
+  const app = await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const cuerpo = inputPedido(datos);
+  // Las producciones de prueba son de los años 2100 a 2999, en 3050 no hay ninguna
+  cuerpo.fecha_entrega = "3050-01-01T10:00:00";
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/pedidos",
+    payload: cuerpo,
+  });
+
+  assert.strictEqual(res.statusCode, 400);
+});
+
 test("POST /pedidos con una fecha invalida devuelve 500", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
