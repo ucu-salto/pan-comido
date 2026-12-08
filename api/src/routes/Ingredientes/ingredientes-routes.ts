@@ -9,9 +9,6 @@ import {
 } from "../../models/ingredientes-models.ts";
 import { ingredientesRepository } from "../../repositories/ingredientes-repository.ts";
 
-// Código de PostgreSQL cuando se viola una clave foránea
-const FK_VIOLATION = "23503";
-
 const ingredientes: FastifyPluginAsyncTypebox = async (
   fastify,
   opts,
@@ -82,20 +79,11 @@ const ingredientes: FastifyPluginAsyncTypebox = async (
       response: { 204: Type.Null() },
     },
     handler: async function (request, reply) {
-      try {
-        const eliminado = await ingredientesRepository.delete(
-          request.params.id_ingrediente,
-        );
-        if (!eliminado) return reply.notFound("Ingrediente no encontrado");
-        return reply.code(204).send(null);
-      } catch (error) {
-        if ((error as { code?: string }).code === FK_VIOLATION) {
-          return reply.conflict(
-            "No se puede eliminar: el ingrediente se usa en uno o más productos",
-          );
-        }
-        throw error;
-      }
+      const eliminado = await ingredientesRepository.delete(
+        request.params.id_ingrediente,
+      );
+      if (!eliminado) return reply.notFound("Ingrediente no encontrado");
+      return reply.code(204).send(null);
     },
   });
 };
