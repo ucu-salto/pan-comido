@@ -1,10 +1,11 @@
 <ion-app>
-  <ion-split-pane contentId="main-content" when="md">
+  <ion-split-pane contentId="main-content" [when]="enLogin() ? false : 'md'">
 
     <ion-menu
       contentId="main-content"
       type="overlay"
       class="app-sidebar"
+      [disabled]="enLogin()"
     >
       <ion-content>
         <div class="sidebar-container">
@@ -96,6 +97,7 @@
 
     <div class="main-container" id="main-content">
 
+      @if (!enLogin()) {
       <ion-header>
         <ion-toolbar class="top-toolbar">
 
@@ -115,6 +117,7 @@
 
         </ion-toolbar>
       </ion-header>
+      }
 
       <ion-router-outlet></ion-router-outlet>
       <app-notification-toast />

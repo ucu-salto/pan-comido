@@ -1,6 +1,6 @@
 
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonApp,
   IonSplitPane,
@@ -20,6 +20,7 @@ import {
 } from '@ionic/angular';
 
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
+import { AuthService } from './services/api/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -49,10 +50,23 @@ import { NotificationToast } from './component/notification/notification-toast/n
 })
 export class AppComponent {
 
-  constructor() {}
+  private router = inject(Router);
+  private authService = inject(AuthService);
 
-  logout() {
-    console.log('logout');
+  // En el login no se muestran el menú ni la barra de arriba
+  public enLogin = signal(false);
+
+  constructor() {
+    this.router.events.subscribe(() => this.enLogin.set(this.router.url.startsWith('/login')));
+  }
+
+  public async logout() {
+    try {
+      await this.authService.logout();
+    } catch {
+      // aunque falle la API, la sesión ya se borró del navegador
+    }
+    await this.router.navigate(['/login']);
   }
 
 }

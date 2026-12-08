@@ -1,0 +1,69 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { Router } from '@angular/router';
+import {
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardTitle,
+  IonContent,
+  IonInput,
+  IonText,
+} from '@ionic/angular';
+
+import { AuthService, type LoginInput } from '../../services/api/auth.service';
+
+@Component({
+  selector: 'app-login',
+  templateUrl: './login.page.html',
+  styleUrl: './login.page.scss',
+  imports: [
+    FormField,
+    FormRoot,
+    IonButton,
+    IonCard,
+    IonCardContent,
+    IonCardHeader,
+    IonCardTitle,
+    IonContent,
+    IonInput,
+    IonText,
+  ],
+})
+export class LoginPage {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
+  public errorLogin = signal<string | null>(null);
+
+  private modelo = signal<LoginInput>({ username: '', password: '' });
+
+  public loginForm = form(
+    this.modelo,
+    (login) => {
+      required(login.username, { message: 'El usuario es obligatorio' });
+      required(login.password, { message: 'La contraseña es obligatoria' });
+    },
+    { submission: { action: async () => this.ingresar() } },
+  );
+
+  private async ingresar() {
+    this.errorLogin.set(null);
+    try {
+      await this.authService.login(this.modelo());
+
+      // Ionic guarda la página: la dejamos vacía para la próxima vez
+      this.modelo.set({ username: '', password: '' });
+      this.loginForm().reset();
+
+      await this.router.navigate(['/home']);
+    } catch (error) {
+      const datosIncorrectos = error instanceof HttpErrorResponse && error.status === 401;
+      this.errorLogin.set(
+        datosIncorrectos ? 'Usuario o contraseña incorrectos.' : 'No se pudo iniciar sesión. Intentá de nuevo.',
+      );
+    }
+  }
+}
