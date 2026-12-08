@@ -4,8 +4,15 @@ import type { Usuario } from "../models/usuarios-models.ts";
 
 const DIAS_REFRESH = 7;
 
+// Lo que sale de decodificar el refresh token (fastify.jwt.decode)
+type RefreshDecodificado = {
+  id_usuario: number;
+  jti: string;
+  exp: number; // segundos desde 1970
+};
+
 class AuthRepository {
-  async verificarCredenciales(
+  async usernameLogin(
     username: string,
     password: string,
   ): Promise<Usuario | null> {
@@ -21,6 +28,19 @@ class AuthRepository {
       return null;
     }
     return res.rows[0];
+  }
+
+  // Guarda el refresh token (JWT) en la base: el jti es la clave
+  // y del token guardamos solo el hash.
+  async addRefreshToken(
+    usuario: RefreshDecodificado,
+    refreshToken: string,
+  ): Promise<void> {
+    await myPool.query(
+      `INSERT INTO refresh_tokens (jti, id_usuario, token_hash, expires_at)
+       VALUES ($1, $2, encode(digest($3, 'sha256'), 'hex'), to_timestamp($4))`,
+      [usuario.jti, usuario.id_usuario, refreshToken, usuario.exp],
+    );
   }
 
   async crearRefreshToken(id_usuario: number): Promise<string> {
