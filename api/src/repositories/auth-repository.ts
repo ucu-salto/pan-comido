@@ -1,8 +1,5 @@
-import { randomBytes } from "node:crypto";
 import { myPool } from "../db/database.ts";
 import type { Usuario } from "../models/usuarios-models.ts";
-
-const DIAS_REFRESH = 7;
 
 // Lo que sale de decodificar el refresh token (fastify.jwt.decode)
 type RefreshDecodificado = {
@@ -43,35 +40,26 @@ class AuthRepository {
     );
   }
 
-  async crearRefreshToken(id_usuario: number): Promise<string> {
-    const token = randomBytes(32).toString("hex");
-    await myPool.query(
-      `INSERT INTO refresh_tokens (jti, id_usuario, token_hash, expires_at)
-       VALUES (gen_random_uuid(), $1, encode(digest($2, 'sha256'), 'hex'),
-               now() + make_interval(days => $3))`,
-      [id_usuario, token, DIAS_REFRESH],
-    );
-    return token;
-  }
-
-  async buscarRefreshToken(token: string): Promise<number | null> {
+  // Devuelve true si el refresh token está guardado en la base y no venció
+  async verifyRefreshToken(
+    usuario: { id_usuario: number; jti?: string },
+    refreshToken: string,
+  ): Promise<boolean> {
     const res = await myPool.query(
-      `SELECT id_usuario FROM refresh_tokens
-       WHERE token_hash = encode(digest($1, 'sha256'), 'hex')
+      `SELECT jti FROM refresh_tokens
+       WHERE jti = $1
+         AND id_usuario = $2
+         AND token_hash = encode(digest($3, 'sha256'), 'hex')
          AND expires_at > now()`,
-      [token],
+      [usuario.jti, usuario.id_usuario, refreshToken],
     );
-    if (res.rows.length === 0) {
-      return null;
-    }
-    return res.rows[0].id_usuario;
+    return res.rows.length > 0;
   }
 
-  async borrarRefreshToken(token: string): Promise<boolean> {
+  async removeRefreshToken(usuario: { jti?: string }): Promise<boolean> {
     const res = await myPool.query(
-      `DELETE FROM refresh_tokens
-       WHERE token_hash = encode(digest($1, 'sha256'), 'hex')`,
-      [token],
+      `DELETE FROM refresh_tokens WHERE jti = $1`,
+      [usuario.jti],
     );
     return res.rowCount !== null && res.rowCount > 0;
   }

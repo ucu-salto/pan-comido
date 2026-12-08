@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
-import {
-  LoginInput,
-  RefreshInput,
-  TokenResponse,
-  TokensResponse,
-} from "../../models/auth-model.ts";
+import type { FastifyReply } from "fastify";
+import { LoginInput, TokenResponse } from "../../models/auth-model.ts";
 import type { Usuario } from "../../models/usuarios-models.ts";
 import { authRepository } from "../../repositories/auth-repository.ts";
 import { usuariosRepository } from "../../repositories/usuarios-repo.ts";
@@ -13,8 +9,10 @@ import { usuariosRepository } from "../../repositories/usuarios-repo.ts";
 const DURACION_ACCESS = "2h";
 const DURACION_REFRESH = "7d";
 
-// La cookie del refresh token solo se manda a esta ruta
-const refreshPath = "/auth/refresh";
+// El navegador solo manda la cookie a las rutas que empiezan con esto.
+// Es /api/auth porque el front llama a la API a través del proxy /api.
+// Así la cookie llega a /refresh y a /logout.
+const refreshPath = "/api/auth";
 
 const auth: FastifyPluginAsyncTypebox = async (
   fastify,
@@ -44,6 +42,33 @@ const auth: FastifyPluginAsyncTypebox = async (
     );
   }
 
+  // Guarda el refresh token en la base y lo manda en la cookie
+  async function guardarRefreshToken(
+    reply: FastifyReply,
+    refreshToken: string,
+  ): Promise<void> {
+    // Decodificamos el refresh para tener { id_usuario, jti, exp, ... }
+    const decodificado = fastify.jwt.decode<{
+      id_usuario: number;
+      jti: string;
+      exp: number;
+    }>(refreshToken);
+    if (!decodificado) {
+      throw fastify.httpErrors.internalServerError(
+        "No se pudo crear el refresh token",
+      );
+    }
+    await authRepository.addRefreshToken(decodificado, refreshToken);
+
+    reply.setCookie("refreshToken", refreshToken, {
+      path: refreshPath,
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  }
+
   fastify.post("/login/username", {
     schema: {
       tags: ["auth"],
@@ -59,67 +84,57 @@ const auth: FastifyPluginAsyncTypebox = async (
       if (!usuario) {
         return reply.unauthorized("Usuario o contraseña incorrectos");
       }
-      const accessToken = crearAccessToken(usuario);
-      const refreshToken = crearRefreshToken(usuario);
-
-      // Decodificamos el refresh para tener { id_usuario, jti, exp, ... }
-      const decodificado = fastify.jwt.decode<{
-        id_usuario: number;
-        jti: string;
-        exp: number;
-      }>(refreshToken);
-      if (!decodificado) {
-        return reply.internalServerError("No se pudo crear el refresh token");
-      }
-      await authRepository.addRefreshToken(decodificado, refreshToken);
-
-      reply.setCookie("refreshToken", refreshToken, {
-        path: refreshPath,
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-        maxAge: 60 * 60 * 24 * 7, // 7 días, en segundos
-      });
-      return { token: accessToken };
+      await guardarRefreshToken(reply, crearRefreshToken(usuario));
+      return { token: crearAccessToken(usuario) };
     },
   });
 
   fastify.post("/refresh", {
     schema: {
       tags: ["auth"],
-      summary: "Obtener un access token nuevo con el refresh token",
-      body: RefreshInput,
+      summary: "Obtener un access token nuevo (usa la cookie refreshToken)",
       response: {
-        200: TokensResponse,
+        200: TokenResponse,
       },
     },
     handler: async function (request, reply) {
-      const { refresh_token } = request.body;
-      const id_usuario = await authRepository.buscarRefreshToken(refresh_token);
-      if (!id_usuario) {
+      // Verifica el refresh token que viene en la cookie (no el del header).
+      // Si no es válido o venció, tira un 401 y carga request.user.
+      await request.jwtVerify({ onlyCookie: true });
+
+      const refreshToken = request.cookies.refreshToken as string;
+      const valido = await authRepository.verifyRefreshToken(
+        request.user,
+        refreshToken,
+      );
+      if (!valido) {
         return reply.unauthorized("Refresh token inválido o vencido");
       }
-      const usuario = await usuariosRepository.getById(id_usuario);
+      await authRepository.removeRefreshToken(request.user);
+
+      const usuario = await usuariosRepository.getById(request.user.id_usuario);
       if (!usuario || !usuario.activo) {
         return reply.unauthorized("Usuario no encontrado o desactivado");
       }
-      await authRepository.borrarRefreshToken(refresh_token);
-      const nuevo_refresh = await authRepository.crearRefreshToken(id_usuario);
-      return {
-        access_token: crearAccessToken(usuario),
-        refresh_token: nuevo_refresh,
-      };
+      await guardarRefreshToken(reply, crearRefreshToken(usuario));
+      return { token: crearAccessToken(usuario) };
     },
   });
 
   fastify.post("/logout", {
     schema: {
       tags: ["auth"],
-      summary: "Cerrar sesión (borra el refresh token)",
-      body: RefreshInput,
+      summary: "Cerrar sesión (borra el refresh token y la cookie)",
     },
     handler: async function (request, reply) {
-      await authRepository.borrarRefreshToken(request.body.refresh_token);
+      const refreshToken = request.cookies.refreshToken;
+      if (refreshToken) {
+        const decodificado = fastify.jwt.decode<{ jti?: string }>(refreshToken);
+        if (decodificado) {
+          await authRepository.removeRefreshToken(decodificado);
+        }
+      }
+      reply.clearCookie("refreshToken", { path: refreshPath });
       return reply.code(204).send();
     },
   });
