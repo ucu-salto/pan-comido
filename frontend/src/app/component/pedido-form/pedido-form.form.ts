@@ -15,8 +15,9 @@ import {
 } from '@ionic/angular';
 import type { PedidoInput } from '../../models/pedidos-models';
 import { ClientesService } from '../../services/api/services/api/clientes.service';
-import { ProduccionesService } from '../../services/api/producciones.service';
 import { ProductosService } from '../../services/api/productos.service';
+import { ErrorService } from '../../services/notification/error.service';
+import { NOTIFICATION_TYPES } from '../../models/notifications';
 
 @Component({
   selector: 'app-pedido-form',
@@ -38,12 +39,11 @@ import { ProductosService } from '../../services/api/productos.service';
 })
 export class PedidoFormForm {
   private clientesService = inject(ClientesService);
-  private produccionesService = inject(ProduccionesService);
   private productosService = inject(ProductosService);
+  private errorService = inject(ErrorService);
 
   public pedidoInicial = input<PedidoInput>({
     id_cliente: 0,
-    id_produccion: 0,
     fecha_entrega: '',
     productos: [],
   });
@@ -61,7 +61,6 @@ export class PedidoFormForm {
     required(pedido.fecha_entrega);
   });
 
-  public errorValidacion = signal<string | null>(null);
   public productoSeleccionado = signal<number | null>(null);
   public cantidadSeleccionada = signal<number | string>(1);
   public guardar = output<PedidoInput>();
@@ -69,10 +68,6 @@ export class PedidoFormForm {
 
   public clientesResource = resource({
     loader: async () => this.clientesService.getAll(),
-  });
-
-  public produccionesResource = resource({
-    loader: async () => this.produccionesService.getAll(),
   });
 
   public productosResource = resource({
@@ -88,7 +83,6 @@ export class PedidoFormForm {
   });
 
   public agregarProducto(): void {
-    this.errorValidacion.set(null);
     const idProducto = Number(this.productoSeleccionado());
     const cantidad = Number(this.cantidadSeleccionada());
     const productoDisponible = (this.productosResource.value() ?? []).find(
@@ -96,12 +90,15 @@ export class PedidoFormForm {
     );
 
     if (!Number.isInteger(idProducto) || idProducto < 1 || !productoDisponible) {
-      this.errorValidacion.set('Seleccioná un producto activo');
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Seleccioná un producto activo');
       return;
     }
 
     if (!Number.isInteger(cantidad) || cantidad < 1) {
-      this.errorValidacion.set('La cantidad debe ser un número entero mayor a cero');
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.WARNING,
+        'La cantidad debe ser un número entero mayor a cero',
+      );
       return;
     }
 
@@ -152,29 +149,27 @@ export class PedidoFormForm {
 
   public enviar(event: SubmitEvent): void {
     event.preventDefault();
-    this.errorValidacion.set(null);
     this.pedidoForm().markAsTouched();
 
     const pedido = this.pedidoModel();
-    if (!this.pedidoForm().valid() || pedido.id_cliente < 1 || pedido.id_produccion < 1) {
-      this.errorValidacion.set('Completa el cliente, la producción y la fecha de entrega');
+    if (!this.pedidoForm().valid() || pedido.id_cliente < 1) {
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Completa el cliente y la fecha de entrega');
       return;
     }
 
     if (pedido.productos.length === 0) {
-      this.errorValidacion.set('Agregá al menos un producto al pedido');
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Agregá al menos un producto al pedido');
       return;
     }
 
     const fechaEntrega = new Date(pedido.fecha_entrega);
     if (Number.isNaN(fechaEntrega.getTime())) {
-      this.errorValidacion.set('Ingresá una fecha de entrega válida');
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Ingresá una fecha de entrega válida');
       return;
     }
 
     this.guardar.emit({
       id_cliente: Number(pedido.id_cliente),
-      id_produccion: Number(pedido.id_produccion),
       fecha_entrega: fechaEntrega.toISOString(),
       productos: pedido.productos.map((producto) => ({
         id_producto: Number(producto.id_producto),
