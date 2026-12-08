@@ -78,6 +78,7 @@ const app: FastifyPluginAsync<AppOptions> = async (
     options: opts,
     forceESM: true,
   });
+
 };
 //esto es de la doc de fastify
 

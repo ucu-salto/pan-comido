@@ -1,98 +1,45 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonItem,
-  IonText,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { Component, inject, input, numberAttribute, resource, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonContent, IonText, IonTitle } from '@ionic/angular';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
+import { IngredienteInput } from '../../../models/ingredientes.model';
+import { IngredienteFormForm } from '../../../component/ingrediente-form/ingrediente-form.form';
 
 @Component({
   selector: 'app-ingredientes-editar',
   templateUrl: './ingredientes-editar.page.html',
   styleUrls: ['./ingredientes-editar.page.scss'],
-  imports: [
-    FormsModule,
-    RouterLink,
-    IonButton,
-    IonCard,
-    IonCardContent,
-    IonCardHeader,
-    IonCardSubtitle,
-    IonCardTitle,
-    IonContent,
-    IonHeader,
-    IonInput,
-    IonItem,
-    IonText,
-    IonTitle,
-    IonToolbar,
-  ],
+  imports: [IonContent, IonText, IonTitle, IngredienteFormForm],
 })
-export class IngredientesEditarPage implements OnInit {
-  private readonly ingredientesService = inject(IngredientesService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+export class IngredientesEditarPage {
+  // viene de la ruta :id_ingrediente
+  public id_ingrediente = input.required({ transform: numberAttribute });
 
-  public id: number | null = null;
-  public nombre = signal('');
-  public cargando = signal(true);
-  public guardando = signal(false);
-  public ingredienteCargado = signal(false);
-  public errorMessage = signal('');
+  private ingredientesService = inject(IngredientesService);
+  private router = inject(Router);
 
-  async ngOnInit(): Promise<void> {
-    const rawId = this.route.snapshot.paramMap.get('id');
-    const id = Number(rawId);
-    if (!rawId || !Number.isSafeInteger(id) || id < 1) {
-      this.errorMessage.set('El identificador del ingrediente no es válido.');
-      this.cargando.set(false);
+  public errorGuardado = signal<string | null>(null);
+
+  public ingredienteResource = resource({
+    params: () => ({ id_ingrediente: this.id_ingrediente() }),
+    loader: async ({ params }) => await this.ingredientesService.getById(params.id_ingrediente),
+  });
+
+  public async guardarCambios(ingrediente: IngredienteInput): Promise<void> {
+    this.errorGuardado.set(null);
+
+    try {
+      await this.ingredientesService.update(this.id_ingrediente(), ingrediente);
+    } catch (error) {
+      console.error('Error al actualizar el ingrediente:', error);
+      this.errorGuardado.set('No se pudo guardar el ingrediente. Intentalo de nuevo');
       return;
     }
 
-    try {
-      const ingrediente = await this.ingredientesService.getById(id);
-      this.id = ingrediente.id_ingrediente;
-      this.nombre.set(ingrediente.nombre);
-      this.ingredienteCargado.set(true);
-    } catch {
-      this.errorMessage.set('No se pudo cargar el ingrediente.');
-    } finally {
-      this.cargando.set(false);
-    }
+    await this.router.navigate(['/admin/ingredientes']);
   }
 
-  async guardar(): Promise<void> {
-    const nombre = this.nombre().trim();
-    if (!this.ingredienteCargado() || this.id === null) {
-      this.errorMessage.set('No se pudo cargar el ingrediente para editarlo.');
-      return;
-    }
-    if (!nombre) {
-      this.errorMessage.set('El nombre del ingrediente es obligatorio.');
-      return;
-    }
-
-    this.errorMessage.set('');
-    this.guardando.set(true);
-    try {
-      await this.ingredientesService.update(this.id, { nombre });
-      await this.router.navigate(['/admin/ingredientes']);
-    } catch {
-      this.errorMessage.set('No se pudo guardar el ingrediente. Intenta nuevamente.');
-    } finally {
-      this.guardando.set(false);
-    }
+  public async volverAlListado(): Promise<void> {
+    await this.router.navigate(['/admin/ingredientes']);
   }
 }
