@@ -29,9 +29,9 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
        VALUES (
          $1,
          COALESCE(
-           (SELECT MAX(numero) + 1 FROM produccion WHERE fecha = $1),
-           1
-         ),
+           (SELECT MAX(numero) + 1 FROM produccion), 1),
+           
+         
          COALESCE($2, 1),
          $3,
          $4
