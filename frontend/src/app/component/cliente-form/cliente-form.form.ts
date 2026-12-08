@@ -12,9 +12,7 @@ import {
   IonNote,
   IonRow,
 } from '@ionic/angular';
-
-// Mantené la ruta de importación de Cliente que ya te funciona en tu proyecto
-import type { Cliente } from '../../services/api/services/api/clientes.service';
+import { Cliente } from '../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-cliente-form',
@@ -33,34 +31,34 @@ import type { Cliente } from '../../services/api/services/api/clientes.service';
     IonNote,
   ],
 })
-export class ClienteFormForm {
+export class ClienteFormComponent {
+  protected readonly Number = Number;
+
   public titulo = input('Cliente');
-  public mostrarSaldo = input(false);
   public clienteInicial = input.required<Cliente>();
+  public mostrarSaldo = input(false);
 
   public guardado = output<Cliente>();
   public cancelado = output<void>();
 
-  // Copia editable reactiva: se reinicia automáticamente cuando llega clienteInicial en Editar
   public cliente = linkedSignal<Cliente>(() => ({ ...this.clienteInicial() }));
 
-  // Signal Form con esquema de validación
-  public clienteForm = form(this.cliente, (schema) => {
-    required(schema.nombre, { message: 'El nombre es obligatorio' });
-    required(schema.username, { message: 'El username es obligatorio' });
-    required(schema.email, { message: 'El email es obligatorio' });
-    email(schema.email, { message: 'Ingresá un email válido' });
-    required(schema.telefono, { message: 'El teléfono es obligatorio' });
+  public clienteForm = form(this.cliente, (schemaPath) => {
+    required(schemaPath.nombre, { message: 'El nombre es obligatorio' });
+    required(schemaPath.username, { message: 'El username es obligatorio' });
+    required(schemaPath.email, { message: 'El email es obligatorio' });
+    email(schemaPath.email, { message: 'Ingresá un email válido' });
+    required(schemaPath.telefono, { message: 'El teléfono es obligatorio' });
   });
 
-  public async handleGuardar(event?: Event) {
+  public async handleGuardar(event?: Event): Promise<void> {
     event?.preventDefault();
     await submit(this.clienteForm, async () => {
       this.guardado.emit(this.cliente());
     });
   }
 
-  public handleCancelar() {
+  public handleCancelar(): void {
     this.cancelado.emit();
   }
 }
