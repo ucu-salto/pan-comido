@@ -1,98 +1,70 @@
 <ion-card>
   <ion-card-content>
-    @if (mensajeError()) {
-    <ion-text color="danger"><p>{{ mensajeError() }}</p></ion-text>
-    } @if (errorValidacion()) {
-    <ion-text color="danger"><p>{{ errorValidacion() }}</p></ion-text>
-    }
-    <form #usuarioNgForm="ngForm">
-    <ion-grid>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-title>Nombre</ion-title>
-          <ion-input
-            label-placement="floating"
-            fill="outline"
-            placeholder="Value"
-            [(ngModel)]="usuarioModel().nombre"
-            name="nombre"
-            required
-          ></ion-input>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-title>Nombre de usuario</ion-title>
-          <ion-input
-            label-placement="floating"
-            fill="outline"
-            placeholder="Value"
-            [(ngModel)]="usuarioModel().username"
-            name="username"
-            required
-          ></ion-input>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-title>Correo electrónico</ion-title>
-          <ion-input
-            label-placement="floating"
-            fill="outline"
-            placeholder="Value"
-            [(ngModel)]="usuarioModel().email"
-            name="email"
-            type="email"
-            email
-            required
-          ></ion-input>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-title>Contraseña</ion-title>
-          <ion-input label-placement="floating" fill="outline" placeholder="Value"></ion-input>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-title>Rol</ion-title>
-          <ion-select
-            label-placement="floating"
-            fill="outline"
-            [(ngModel)]="usuarioModel().rol"
-            name="rol"
-            required
-          >
-            <ion-select-option value="ADMIN">Administrador</ion-select-option>
-            <ion-select-option value="CLIENTE">Cliente</ion-select-option>
-            <ion-select-option value="RECEPCION">Recepcionista</ion-select-option>
-            <ion-select-option value="PANADERO">Panadero</ion-select-option>
-          </ion-select>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col size="12" size-md="6">
-          <ion-title>Nota</ion-title>
-          <ion-input label-placement="floating" fill="outline" placeholder="Value"></ion-input>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col>
-          <ion-button expand="block" fill="danger" [routerLink]="`/admin/usuarios/`">Cancelar</ion-button>
-        </ion-col>
-        <ion-col>
-          <ion-button
-            expand="block"
-            fill="clear"
-            type="button"
-            (click)="this.emitGuardado(usuarioNgForm)"
-          >
-            Guardar
-          </ion-button>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
+    <form novalidate (submit)="emitGuardar($event)">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <strong>Nombre</strong>
+            <ion-input label-placement="floating" fill="outline" [formField]="usuarioForm.nombre"></ion-input>
+            @if (this.usuarioForm.nombre().errors().length > 0 && this.usuarioForm.nombre().dirty()) {
+            {{this.usuarioForm.nombre().errors()[0].message}} }
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <strong>Nombre de usuario</strong>
+            <ion-input
+              label-placement="floating"
+              fill="outline"
+              placeholder="Nombre de usuario"
+              [formField]="usuarioForm.username"
+            ></ion-input>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <strong>Correo electrónico</strong>
+            <ion-input
+              label-placement="floating"
+              fill="outline"
+              placeholder="Correo electrónico"
+              type="email"
+              [formField]="usuarioForm.email"
+            ></ion-input>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <strong>Contraseña</strong>
+            <ion-input label-placement="floating" fill="outline" placeholder="Value"></ion-input>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <strong>Rol</strong>
+            <ion-select label-placement="floating" fill="outline" [formField]="usuarioForm.rol">
+              <ion-select-option value="ADMIN">Administrador</ion-select-option>
+              <ion-select-option value="CLIENTE">Cliente</ion-select-option>
+              <ion-select-option value="RECEPCION">Recepcionista</ion-select-option>
+              <ion-select-option value="PANADERO">Panadero</ion-select-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <strong>Nota</strong>
+            <ion-input label-placement="floating" fill="outline" placeholder="Nota"></ion-input>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
+            <ion-button type="button" expand="block" color="light" (click)="emitirCancelar()">Cancelar</ion-button>
+          </ion-col>
+          <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
+            <ion-button expand="block" color="primary" type="submit">Guardar</ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
     </form>
   </ion-card-content>
 </ion-card>

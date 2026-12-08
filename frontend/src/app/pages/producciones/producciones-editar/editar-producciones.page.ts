@@ -3,8 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { ProduccionInput } from '../../../models/produccion.model';
-import { IonCard, IonCardContent, IonContent, IonHeader, IonInput, IonItem, IonTitle, IonToggle, IonToolbar } from '@ionic/angular';
-import { ProduccionFormComponent } from '../producciones-form/produccion-form.component';
+import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { ProduccionFormComponent } from '../../../component/producciones-form/produccion-form.component';
 
 @Component({
   selector: 'app-update',
