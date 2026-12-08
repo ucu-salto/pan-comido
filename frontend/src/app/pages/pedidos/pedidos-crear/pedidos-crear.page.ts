@@ -1,18 +1,41 @@
-import { Component, inject } from '@angular/core';
-import { Pedido } from '../../../models/pedidos-models';
+import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonContent } from '@ionic/angular/ion-content';
+import type { PedidoInput } from '../../../models/pedidos-models';
 import { PedidosService } from '../../../services/api/pedidos.service';
-import { IonContent, IonTitle, IonCard, IonCardContent, IonText, IonSelect, IonInput, IonButton } from '@ionic/angular';
+import { PedidoFormForm } from '../../../component/pedido-form/pedido-form.form';
+import { IonTitle } from '@ionic/angular';
+import { ErrorService } from '../../../services/notification/error.service';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 
 @Component({
   selector: 'app-pedidos-crear',
   templateUrl: './pedidos-crear.page.html',
   styleUrls: ['./pedidos-crear.page.scss'],
-  imports: [IonContent, IonTitle, IonCard, IonCardContent, IonText, IonInput, IonButton, IonSelect],
+  imports: [IonContent, PedidoFormForm, IonTitle],
 })
 export class PedidosCrearPage {
   private pedidosService = inject(PedidosService);
+  private router = inject(Router);
+  private errorService = inject(ErrorService);
 
-  public async crearPedido(pedido: Pedido) {
-    await this.pedidosService.create(pedido);
+  public pedidoVacio: PedidoInput = {
+    id_cliente: 0,
+    fecha_entrega: '',
+    productos: [],
+  };
+
+  public async crearPedido(pedido: PedidoInput): Promise<void> {
+    try {
+      await this.pedidosService.create(pedido);
+      this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Pedido creado correctamente');
+      await this.router.navigate(['/admin/pedidos']);
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
+    }
+  }
+
+  public async cancelarPedido(): Promise<void> {
+    await this.router.navigate(['/admin/pedidos']);
   }
 }

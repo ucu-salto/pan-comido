@@ -13,14 +13,17 @@
     "start": "npm run build:ts && fastify start -l info dist/app.js",
     "build:ts": "npm run clean && tsc",
     "watch:ts": "tsc -w",
-    "dev": "fastify start -w -l info --pretty-logs --address=0.0.0.0 src/app.ts"
+    "dev": "fastify start -w -l info --pretty-logs --address=0.0.0.0 src/app.ts",
+    "gren-prods": "node --import tsx \"src/generar-producciones.ts\""
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@fastify/autoload": "^6.0.0",
+    "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.9",
     "@fastify/sensible": "^6.0.0",
     "@fastify/swagger": "^9.9.5",
     "@fastify/swagger-ui": "^6.1.5",

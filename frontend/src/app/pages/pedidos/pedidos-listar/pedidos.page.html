@@ -1,13 +1,121 @@
 <ion-content>
-  @for (pedido of this.pedidosResource.value()||[]; track pedido.id_pedido){
+  <ion-row class="ion-align-items-center ion-justify-content-between">
+    <ion-col size="auto">
+      <ion-button [fill]="filtroVista() === 'hoy' ? 'solid' : 'outline'" color="primary" (click)="cambiarVista('hoy')">
+        Pedidos del día
+      </ion-button>
+
+      <ion-button
+        [fill]="filtroVista() === 'futuros' ? 'solid' : 'outline'"
+        color="primary"
+        (click)="cambiarVista('futuros')"
+      >
+        Pedidos futuros
+      </ion-button>
+    </ion-col>
+    <ion-col size="auto">
+      <ion-button color="success" [routerLink]="'/admin/pedidos/crear'"> + Nuevo pedido </ion-button>
+    </ion-col>
+  </ion-row>
+
+  @if (filtroVista() === 'hoy') {
+  <ion-grid>
+    <ion-row>
+      <ion-col size="6" size-md="3">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ pedidosVisibles().length }}</ion-card-title>
+            <ion-card-subtitle>Pedidos hoy</ion-card-subtitle>
+          </ion-card-header>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="6" size-md="3">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ unidadesTotales() }}</ion-card-title>
+            <ion-card-subtitle>Unidades totales</ion-card-subtitle>
+          </ion-card-header>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="6" size-md="3">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ pagosRegistrados() }}</ion-card-title>
+            <ion-card-subtitle>Pagos registrados</ion-card-subtitle>
+          </ion-card-header>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="6" size-md="3">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ pendientesPago() }}</ion-card-title>
+            <ion-card-subtitle>Pendientes de pago</ion-card-subtitle>
+          </ion-card-header>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  } @if (pedidosVisibles().length === 0) {
   <ion-card>
-    <ion-card-header>
-      <ion-card-title>ID: {{pedido.id_pedido}}</ion-card-title>
-    </ion-card-header>
     <ion-card-content>
-      <ion-button fill="clear">Editar</ion-button>
-      <ion-button fill="clear" color="danger">Eliminar</ion-button>
+      @if (filtroVista() === 'hoy') {
+      <ion-text>No hay pedidos con entrega para hoy</ion-text>
+      } @else {
+      <ion-text>No hay pedidos con fecha de entrega futura</ion-text>
+      }
     </ion-card-content>
   </ion-card>
+  } @else {
+  <ion-grid>
+    <ion-row>
+      @for (pedido of pedidosVisibles(); track pedido.id_pedido) {
+      <ion-col size="12" size-md="6" size-lg="4">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
+            <ion-card-subtitle>Cliente #{{ pedido.id_cliente }}</ion-card-subtitle>
+          </ion-card-header>
+
+          <ion-card-content>
+            <p><strong>Entrega: </strong>{{ fechaEntrega(pedido.fecha_entrega) }}</p>
+            <p><strong>Estado: </strong>{{ estadoPedido(pedido) }}</p>
+
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12">
+                  <ion-button
+                    expand="block"
+                    fill="outline"
+                    color="primary"
+                    [routerLink]="'/admin/pedidos/' + pedido.id_pedido"
+                  >
+                    Ver detalle
+                  </ion-button>
+                </ion-col>
+
+                <ion-col size="6">
+                  <ion-button
+                    expand="block"
+                    color="primary"
+                    [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
+                  >
+                    Editar
+                  </ion-button>
+                </ion-col>
+
+                <ion-col size="6">
+                  <ion-button expand="block" color="danger">Eliminar</ion-button>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
   }
 </ion-content>

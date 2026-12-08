@@ -1,61 +1,39 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonInput,
-  IonItem,
-  IonText,
-} from '@ionic/angular';
+import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonContent, IonTitle } from '@ionic/angular';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
+import { IngredienteInput } from '../../../models/ingredientes.model';
+import { IngredienteFormForm } from '../../../component/ingrediente-form/ingrediente-form.form';
 
 @Component({
   selector: 'app-ingredientes-crear',
   templateUrl: './ingredientes-crear.page.html',
   styleUrls: ['./ingredientes-crear.page.scss'],
-  imports: [
-    FormsModule,
-    RouterLink,
-    IonButton,
-    IonCard,
-    IonCardContent,
-    IonCardHeader,
-    IonCardTitle,
-    IonContent,
-    IonInput,
-    IonItem,
-    IonText,
-  ],
+  imports: [IonContent, IonTitle, IngredienteFormForm],
 })
 export class IngredientesCrearPage {
-  private readonly ingredientesService = inject(IngredientesService);
-  private readonly router = inject(Router);
+  private ingredientesService = inject(IngredientesService);
+  private router = inject(Router);
 
-  public nombre = '';
-  public guardando = false;
-  public errorMessage = '';
+  public ingredienteVacio = signal<IngredienteInput>({ nombre: '' });
 
-  async guardar(): Promise<void> {
-    const nombre = this.nombre.trim();
-    if (!nombre) {
-      this.errorMessage = 'El nombre del ingrediente es obligatorio.';
+  public errorGuardado = signal<string | null>(null);
+
+  public async crearIngrediente(ingrediente: IngredienteInput): Promise<void> {
+    this.errorGuardado.set(null);
+
+    try {
+      await this.ingredientesService.create(ingrediente);
+    } catch (error) {
+      console.error('Error al crear el ingrediente:', error);
+      this.errorGuardado.set('No se pudo crear el ingrediente. Intentalo de nuevo');
       return;
     }
 
-    this.errorMessage = '';
-    this.guardando = true;
-    try {
-      await this.ingredientesService.create({ nombre });
-      await this.router.navigate(['/admin/ingredientes']);
-    } catch {
-      this.errorMessage = 'No se pudo crear el ingrediente. Intenta nuevamente.';
-    } finally {
-      this.guardando = false;
-    }
+    await this.router.navigate(['/admin/ingredientes']);
+  }
+
+  public async volverAlListado(): Promise<void> {
+    await this.router.navigate(['/admin/ingredientes']);
   }
 }

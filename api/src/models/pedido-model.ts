@@ -20,13 +20,17 @@ export const Pedido = Type.Object({
   fecha_creacion: Type.String(),
   fecha_entrega: Type.String(),
   fecha_entregado: Type.Union([Type.Null(), Type.String()]),
+  // INGRESADO, ELABORACION, LISTO, ENTREGADO o CANCELADO. Lo cambian los triggers de la base.
+  estado: Type.String(),
   productos: Type.Array(PedidoProducto),
 });
-export type Pedido = Type.Static<typeof Pedido>;
+export type Pedido =Type.Static<typeof Pedido>;
 
 export const PedidoInput = Type.Object({
   id_cliente: Type.Integer(),
-  id_produccion: Type.Integer(),
+  // id_produccion: Type.Integer(),
+  // Ahora es opcional: un trigger de la base la asigna segun fecha_entrega.
+  id_produccion: Type.Optional(Type.Integer()),
   fecha_entrega: Type.String({ minLength: 1 }),
   productos: Type.Array(
     Type.Object({

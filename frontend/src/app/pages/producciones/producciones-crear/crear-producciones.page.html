@@ -5,26 +5,13 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-    <ion-card>
-    <ion-card-content>
-        <ion-item>
-        <ion-input label="Fecha"  type="date" [(ngModel)]="form.fecha"></ion-input>
-        </ion-item>
+  <app-produccion-form
 
-    <ion-item>
-        <ion-input label="Número"  type="number" [(ngModel)]="form.numero"></ion-input>
-    </ion-item>
+    [datosIniciales]="datosGenericos"
+    (guardar)="Guardar($event)"
+    (cancelar)="Cancelar()">
 
-    <ion-item>
-        <ion-input label="Inicio"  type="number" [(ngModel)]="form.inicio"></ion-input>
-    </ion-item>
 
-    <ion-item>
-        <ion-toggle [(ngModel)]="form.abierta">Abierta</ion-toggle>
-    </ion-item>
-
-    <ion-button expand="block" class="ion-margin-top" (click)="guardar()">Guardar</ion-button>
-    <ion-button expand="block" fill="clear" routerLink="/admin/producciones/crear">Cancelar</ion-button>
-    </ion-card-content>
-    </ion-card>
+  </app-produccion-form>
 </ion-content>
+

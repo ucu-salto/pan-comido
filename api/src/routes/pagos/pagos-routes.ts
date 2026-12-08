@@ -3,11 +3,17 @@ import Type from "typebox";
 import {
   Pago,
   PagoInput,
+  PagoUpdate,
 } from "../../models/pagos-model.ts";
 import { pagosRepository } from "../../repositories/pagos-repository.ts";
 
 const PedidoParams = Type.Object({
   id_pedido: Type.Integer({ minimum: 1 }),
+});
+
+const PagoParams = Type.Object({
+  id_pedido: Type.Integer({ minimum: 1 }),
+  numero_pago: Type.Integer({ minimum: 1 }),
 });
 
 const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
@@ -20,12 +26,27 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         200: Type.Array(Pago),
       },
     },
+    handler: async (request) => {
+      return pagosRepository.getByOrder(request.params.id_pedido);
+    },
+  });
+
+  fastify.get("/:id_pedido/:numero_pago", {
+    schema: {
+      tags: ["pagos"],
+      summary: "Obtener un pago puntual de un pedido",
+      params: PagoParams,
+      response: {
+        200: Pago,
+      },
+    },
     handler: async (request, reply) => {
-      const pago = await pagosRepository.getById(request.params.id_pedido);
+      const { id_pedido, numero_pago } = request.params;
+      const pago = await pagosRepository.getById(id_pedido, numero_pago);
       if (!pago) {
-        return reply.notFound("Pedido no encontrado");
+        return reply.notFound("Pago no encontrado");
       }
-      return [pago];
+      return pago;
     },
   });
 
@@ -40,11 +61,15 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
       },
     },
     handler: async (request, reply) => {
-      const pagosDelPedido = await pagosRepository.getAll();
+      const pagosDelPedido = await pagosRepository.getByOrder(
+        request.params.id_pedido,
+      );
       const numeroPago =
-        pagosDelPedido
-          .filter((pago) => pago.id_pedido === request.params.id_pedido)
-          .reduce((max, pago) => Math.max(max, pago.numero_pago), 0) + 1;
+        pagosDelPedido.reduce(
+          (max, pago) => Math.max(max, pago.numero_pago),
+          0,
+        ) + 1;
+
       const pago = await pagosRepository.create(request.body, {
         id_pedido: request.params.id_pedido,
         numero_pago: numeroPago,
@@ -52,6 +77,49 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         id_usuario: request.body.id_usuario,
       });
       return reply.code(201).send(pago);
+    },
+  });
+
+  fastify.put("/:id_pedido/:numero_pago", {
+    schema: {
+      tags: ["pagos"],
+      summary: "Actualizar un pago de un pedido",
+      params: PagoParams,
+      body: PagoUpdate,
+      response: {
+        200: Pago,
+      },
+    },
+    handler: async (request, reply) => {
+      const { id_pedido, numero_pago } = request.params;
+      const actualizado = await pagosRepository.update(
+        id_pedido,
+        numero_pago,
+        request.body,
+      );
+      if (!actualizado) {
+        return reply.notFound("Pago no encontrado");
+      }
+      return actualizado;
+    },
+  });
+
+  fastify.delete("/:id_pedido/:numero_pago", {
+    schema: {
+      tags: ["pagos"],
+      summary: "Eliminar un pago de un pedido",
+      params: PagoParams,
+      response: {
+        204: Type.Null(),
+      },
+    },
+    handler: async (request, reply) => {
+      const { id_pedido, numero_pago } = request.params;
+      const eliminado = await pagosRepository.delete(id_pedido, numero_pago);
+      if (!eliminado) {
+        return reply.notFound("Pago no encontrado");
+      }
+      return reply.code(204).send(null);
     },
   });
 };
