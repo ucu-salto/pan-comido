@@ -1,6 +1,5 @@
-
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonApp,
   IonSplitPane,
@@ -18,8 +17,11 @@ import {
   IonTitle,
   IonRouterOutlet
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { logInOutline, logOutOutline } from 'ionicons/icons';
 
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
+import { AuthService } from './services/api/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -49,10 +51,31 @@ import { NotificationToast } from './component/notification/notification-toast/n
 })
 export class AppComponent {
 
-  constructor() {}
+  private router = inject(Router);
+  private authService = inject(AuthService);
 
-  logout() {
-    console.log('logout');
+  // En el login no se muestran el menú ni la barra de arriba
+  public enLogin = signal(false);
+
+  constructor() {
+    addIcons({ logInOutline, logOutOutline });
+    this.router.events.subscribe(() => this.enLogin.set(this.router.url.startsWith('/login')));
   }
 
+  public estaLogueado(): boolean {
+    return !!localStorage.getItem('access_token');
+  }
+
+  public async ingresar() {
+    await this.router.navigate(['/login']);
+  }
+
+  public async logout() {
+    try {
+      await this.authService.logout();
+    } catch {
+      // aunque falle la API, la sesión ya se borró del navegador
+    }
+    await this.router.navigate(['/login']);
+  }
 }

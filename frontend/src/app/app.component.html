@@ -1,10 +1,11 @@
 <ion-app>
-  <ion-split-pane contentId="main-content" when="md">
+  <ion-split-pane contentId="main-content" [when]="enLogin() ? false : 'md'">
 
     <ion-menu
       contentId="main-content"
       type="overlay"
       class="app-sidebar"
+      [disabled]="enLogin()"
     >
       <ion-content>
         <div class="sidebar-container">
@@ -80,14 +81,19 @@
           </ion-list>
 
           <div class="sidebar-bottom">
-            <ion-item
-              button
-              detail="false"
-              (click)="logout()"
-            >
-              <ion-label>Cerrar Sesión</ion-label>
-              <ion-icon name="log-out-outline" slot="end"></ion-icon>
-            </ion-item>
+            <ion-menu-toggle autoHide="false">
+              @if (estaLogueado()) {
+                <ion-item button detail="false" (click)="logout()">
+                  <ion-label>Cerrar Sesión</ion-label>
+                  <ion-icon name="log-out-outline" slot="end"></ion-icon>
+                </ion-item>
+              } @else {
+                <ion-item button detail="false" (click)="ingresar()">
+                  <ion-label>Ingresar</ion-label>
+                  <ion-icon name="log-in-outline" slot="end"></ion-icon>
+                </ion-item>
+              }
+            </ion-menu-toggle>
           </div>
 
         </div>
@@ -96,6 +102,7 @@
 
     <div class="main-container" id="main-content">
 
+      @if (!enLogin()) {
       <ion-header>
         <ion-toolbar class="top-toolbar">
 
@@ -115,6 +122,7 @@
 
         </ion-toolbar>
       </ion-header>
+      }
 
       <ion-router-outlet></ion-router-outlet>
       <app-notification-toast />
