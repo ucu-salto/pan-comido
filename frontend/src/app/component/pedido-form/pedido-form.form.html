@@ -25,7 +25,7 @@
                       <ion-input fill="outline" placeholder="Nombre del cliente"></ion-input>
                     </ion-col>
                     <ion-col size="12" size-md="4">
-                      <ion-button expand="block" fill="outline">Crear</ion-button>
+                      <ion-button expand="block" color="primary">Crear</ion-button>
                     </ion-col>
                   </ion-row>
                 </ion-grid>
@@ -86,7 +86,7 @@
               </ion-col>
 
               <ion-col size="12" size-md="4">
-                <ion-button expand="block" fill="outline" (click)="agregarProducto()">+ Agregar</ion-button>
+                <ion-button expand="block" color="primary" (click)="agregarProducto()">+ Agregar</ion-button>
               </ion-col>
 
               <ion-col size="3"><strong>Producto</strong></ion-col>
@@ -103,7 +103,9 @@
               <ion-col size="3">${{ precioProducto(linea.id_producto) }}</ion-col>
               <ion-col size="2">${{ precioProducto(linea.id_producto) * linea.cantidad }}</ion-col>
               <ion-col size="2">
-                <ion-button fill="outline" (click)="quitarProducto(linea.id_producto)">Quitar</ion-button>
+                <ion-button expand="block" color="primary" (click)="quitarProducto(linea.id_producto)"
+                  >Quitar</ion-button
+                >
               </ion-col>
             </ion-row>
             }
