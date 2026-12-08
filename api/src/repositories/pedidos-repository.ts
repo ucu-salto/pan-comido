@@ -29,6 +29,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
     fecha_entregado: fila.fecha_entregado
       ? new Date(fila.fecha_entregado).toISOString()
       : null,
+    estado: fila.estado,
     productos: lineas.map((l) => ({
       id_producto: l.id_producto,
       cantidad: l.cantidad,

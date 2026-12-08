@@ -53,6 +53,9 @@ const app: FastifyPluginAsync<AppOptions> = async (
         return reply.conflict(
           "El elemento entra en conflicto con otro existente",
         );
+      // RAISE EXCEPTION de un trigger (ej: pedido sin produccion abierta para su fecha)
+      case "P0001":
+        return reply.badRequest((error as Error).message);
     }
 
     return reply.send(error);
