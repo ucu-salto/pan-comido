@@ -11,7 +11,12 @@ export default fp(async (fastify) => {
     throw new Error("FASTIFY_SECRET environment variable is not defined");
   }
 
-  await fastify.register(jwt, { secret });
+  // Con la opción cookie, jwtVerify también puede leer el token
+  // de la cookie refreshToken (la usamos en /auth/refresh).
+  await fastify.register(jwt, {
+    secret,
+    cookie: { cookieName: "refreshToken", signed: false },
+  });
 
   // Verifica que el request traiga un access token válido.
   // Si no es válido, jwtVerify tira un error 401.
@@ -43,10 +48,11 @@ declare module "fastify" {
   }
 }
 
-// Lo que va adentro del access token
+// Lo que va adentro de los tokens.
+// El refresh token además lleva jti (un id único para guardarlo en la base).
 declare module "@fastify/jwt" {
   interface FastifyJWT {
-    payload: { id_usuario: number; username: string; rol: Rol };
-    user: { id_usuario: number; username: string; rol: Rol };
+    payload: { id_usuario: number; username: string; rol: Rol; jti?: string };
+    user: { id_usuario: number; username: string; rol: Rol; jti?: string };
   }
 }

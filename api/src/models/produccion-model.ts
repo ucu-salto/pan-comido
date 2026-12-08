@@ -8,10 +8,8 @@ export const ProduccionInputSchema = Type.Object({
   ),
   fecha_fin: Type.Optional(
     Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
-    ),
-    abierta: Type.Optional(Boolean()),
+  ),
 });
-
 
 export const ProduccionSchema = Type.Object({
   id_produccion: Type.Integer(),
@@ -23,7 +21,7 @@ export const ProduccionSchema = Type.Object({
     Type.Null(),
   ]),
   fecha_fin: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
-  
+  abierta: Type.Boolean(),
 });
 
 export type Produccion = Static<typeof ProduccionSchema>;
