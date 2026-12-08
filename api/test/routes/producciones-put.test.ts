@@ -88,6 +88,26 @@ test("PUT /producciones/:id mantiene los campos no enviados", async (t) => {
   assert.strictEqual(actualizada.fecha_fin, null);
 });
 
+test("PUT /producciones/:id con fecha_inicio null reabre la producción", async (t) => {
+  const app = await build(t);
+  const creada = await crearProduccionDePrueba(t, {
+    fecha: fechaAleatoria(),
+    fecha_inicio: "2032-03-01T08:00:00.000Z",
+  });
+
+  const res = await app.inject({
+    method: "PUT",
+    url: `/producciones/${creada.id_produccion}`,
+    payload: { fecha_inicio: null },
+  });
+  const actualizada: Produccion = JSON.parse(res.payload);
+
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(creada.abierta, false);
+  assert.strictEqual(actualizada.fecha_inicio, null);
+  assert.strictEqual(actualizada.abierta, true);
+});
+
 test("PUT /producciones/:id sin campos mantiene la producción", async (t) => {
   const app = await build(t);
   const creada = await crearProduccionDePrueba(t);

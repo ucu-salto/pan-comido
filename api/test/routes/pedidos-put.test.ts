@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { pagosRepository } from "../../src/repositories/pagos-repository.ts";
 import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
 import type { Pedido } from "../../src/models/pedido-model.ts";
 import {
@@ -49,6 +50,39 @@ test("PUT /pedidos/:id guarda el cambio en la base", async (t) => {
 
   assert.strictEqual(enBase?.importe, 20);
   assert.strictEqual(enBase?.productos.length, 1);
+});
+
+test("PUT /pedidos/:id recalcula el saldo cuando cambia el importe", async (t) => {
+  const app = await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const original = await crearPedidoDePrueba(datos);
+  await pagosRepository.create(
+    {
+      importe: 20,
+      metodo_pago: "EFECTIVO",
+      id_usuario: datos.id_cliente,
+    },
+    {
+      id_pedido: original.id_pedido,
+      numero_pago: 1,
+      fecha: new Date().toISOString(),
+      id_usuario: datos.id_cliente,
+    },
+  );
+  const cuerpo = inputPedido(datos);
+  cuerpo.productos = [{ id_producto: datos.id_producto1, cantidad: 5 }];
+
+  const res = await app.inject({
+    method: "PUT",
+    url: "/pedidos/" + original.id_pedido,
+    payload: cuerpo,
+  });
+  const modificado: Pedido = JSON.parse(res.payload);
+
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(modificado.importe, 50);
+  assert.strictEqual(modificado.saldo, 30);
 });
 
 test("PUT /pedidos/:id inexistente devuelve 404", async (t) => {

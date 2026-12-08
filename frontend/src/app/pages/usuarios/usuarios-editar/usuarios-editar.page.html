@@ -1,7 +1,5 @@
 <ion-content>
-  @let usuario = this.usuario();
-  <ion-title>Editar Usuario</ion-title>
-  @if (usuario) {
+  @let usuario = this.usuario(); @if (usuario) {
   <app-usuario-form
     [usuarioInicial]="usuario"
     (guardar)="this.handleGuardar($event)"

@@ -35,22 +35,34 @@ describe('IngredientesListaPage', () => {
     expect(component).toBeTruthy();
   });
 
-  it('links to the create ingredient form from the header', () => {
-    const createButton = fixture.nativeElement.querySelector(
-      'ion-button[href="/admin/ingredientes/crear"]',
-    );
+  it('tiene un botón para crear un ingrediente', () => {
+    const botonCrear = fixture.nativeElement.querySelector('ion-button[href="/admin/ingredientes/crear"]');
 
-    expect(createButton).toBeTruthy();
-    expect(createButton.textContent).toContain('Nuevo');
+    expect(botonCrear).toBeTruthy();
+    expect(botonCrear.textContent).toContain('Nuevo');
   });
 
-  it('renders every ingredient returned by the service', async () => {
+  it('muestra una card por cada ingrediente con su nombre como título', async () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('ion-card');
-    expect(cards.length).toBe(2);
-    expect(cards[0].textContent).toContain('harina');
-    expect(cards[1].textContent).toContain('sal');
+    const titulos = fixture.nativeElement.querySelectorAll('ion-card-title');
+    expect(titulos.length).toBe(2);
+    expect(titulos[0].textContent).toContain('harina');
+    expect(titulos[1].textContent).toContain('sal');
+  });
+
+  it('cada card tiene Editar en primary y Eliminar en danger', async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const botones: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('ion-card ion-button'));
+    const editar = botones.find((b) => b.textContent?.includes('Editar'));
+    const eliminar = botones.find((b) => b.textContent?.includes('Eliminar'));
+
+    expect(editar?.getAttribute('color')).toBe('primary');
+    expect(editar?.getAttribute('href')).toBe('/admin/ingredientes/1/editar');
+    expect(eliminar?.getAttribute('color')).toBe('danger');
+    expect(eliminar?.getAttribute('title')).toBe('harina');
   });
 });
