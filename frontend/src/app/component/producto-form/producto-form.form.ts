@@ -45,6 +45,7 @@ const numeroEntero = schema<number | null>((numero) => {
 @Component({
   selector: 'app-producto-form',
   templateUrl: './producto-form.form.html',
+  styleUrls: ['./producto-form.form.scss'],
   imports: [
     FormField,
     FormRoot,

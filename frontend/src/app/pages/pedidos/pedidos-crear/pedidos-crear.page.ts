@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular/ion-content';
@@ -6,6 +5,8 @@ import type { PedidoInput } from '../../../models/pedidos-models';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { PedidoFormForm } from '../../../component/pedido-form/pedido-form.form';
 import { IonTitle } from '@ionic/angular';
+import { ErrorService } from '../../../services/notification/error.service';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 
 @Component({
   selector: 'app-pedidos-crear',
@@ -16,17 +17,22 @@ import { IonTitle } from '@ionic/angular';
 export class PedidosCrearPage {
   private pedidosService = inject(PedidosService);
   private router = inject(Router);
+  private errorService = inject(ErrorService);
 
   public pedidoVacio: PedidoInput = {
     id_cliente: 0,
-    id_produccion: 0,
     fecha_entrega: '',
     productos: [],
   };
 
   public async crearPedido(pedido: PedidoInput): Promise<void> {
-    await this.pedidosService.create(pedido);
-    await this.router.navigate(['/admin/pedidos']);
+    try {
+      await this.pedidosService.create(pedido);
+      this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Pedido creado correctamente');
+      await this.router.navigate(['/admin/pedidos']);
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
+    }
   }
 
   public async cancelarPedido(): Promise<void> {

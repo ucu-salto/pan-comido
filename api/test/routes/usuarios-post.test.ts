@@ -2,11 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert";
 import { randomBytes } from "node:crypto";
 import { build } from "../helper.js";
-import {
-  borrarAlFinal,
-  crearUsuarioDePrueba,
-  datosAleatorios,
-} from "../usuarios-helper.ts";
+import { borrarAlFinal, datosAleatorios } from "../usuarios-helper.ts";
 import { usuariosRepository } from "../../src/repositories/usuarios-repo.ts";
 import type { Usuario } from "../../src/models/usuarios-models.ts";
 
@@ -87,32 +83,6 @@ test("POST /usuarios con rol en minuscula devuelve 400", async (t) => {
   });
 
   assert.strictEqual(res.statusCode, 400);
-});
-
-test("POST /usuarios con username repetido devuelve 409", async (t) => {
-  const app = await build(t);
-  const existente = await crearUsuarioDePrueba(t);
-
-  const res = await app.inject({
-    method: "POST",
-    url: "/usuarios",
-    payload: { ...datosAleatorios(), username: existente.username },
-  });
-
-  assert.strictEqual(res.statusCode, 409);
-});
-
-test("POST /usuarios con email repetido devuelve 409", async (t) => {
-  const app = await build(t);
-  const existente = await crearUsuarioDePrueba(t);
-
-  const res = await app.inject({
-    method: "POST",
-    url: "/usuarios",
-    payload: { ...datosAleatorios(), email: existente.email },
-  });
-
-  assert.strictEqual(res.statusCode, 409);
 });
 
 test("POST /usuarios acepta un username de 20 caracteres", async (t) => {

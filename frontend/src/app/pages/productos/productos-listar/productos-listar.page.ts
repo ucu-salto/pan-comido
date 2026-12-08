@@ -1,4 +1,4 @@
-import { Component, inject, resource } from '@angular/core';
+import { Component, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   AlertController,
@@ -8,8 +8,12 @@ import {
   IonCardHeader,
   IonCardSubtitle,
   IonCardTitle,
+  IonCol,
   IonContent,
+  IonGrid,
   IonHeader,
+  IonImg,
+  IonRow,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -27,8 +31,12 @@ import { ProductosService, type Producto } from '../../../services/api/productos
     IonCardHeader,
     IonCardSubtitle,
     IonCardTitle,
+    IonCol,
     IonContent,
+    IonGrid,
     IonHeader,
+    IonImg,
+    IonRow,
     IonTitle,
     IonToolbar,
   ],
@@ -39,10 +47,19 @@ export class ProductosPage {
     loader: () => this.productosService.getAll(),
   });
   private alertController = inject(AlertController);
+  // ids de los productos que no tienen imagen en assets/images/productos
+  public sinImagen = signal<number[]>([]);
 
   // Ionic guarda la página en memoria: se recarga la lista cada vez que se vuelve a entrar
   public ionViewWillEnter() {
     this.productosResource.reload();
+  }
+
+  // Si no existe la imagen del producto, se muestra sin-imagen.jpg
+  public imagenPorDefecto(producto: Producto) {
+    if (!this.sinImagen().includes(producto.id_producto)) {
+      this.sinImagen.update((ids) => [...ids, producto.id_producto]);
+    }
   }
 
   public async confirmarEliminacion(producto: Producto) {
