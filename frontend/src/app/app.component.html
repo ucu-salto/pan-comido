@@ -66,6 +66,15 @@
                 <ion-label>Producciones</ion-label>
               </ion-item>
 
+              <ion-item
+                button
+                routerLink="/admin/pedidos"
+                routerLinkActive="selected"
+                detail="false"
+              >
+                <ion-label>Pedidos</ion-label>
+              </ion-item>
+
             </ion-menu-toggle>
 
           </ion-list>
@@ -108,6 +117,7 @@
       </ion-header>
 
       <ion-router-outlet></ion-router-outlet>
+      <app-notification-toast />
 
     </div>
 

@@ -9,7 +9,9 @@ import {
   IonCardTitle,
   IonContent,
 } from '@ionic/angular';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
+import { ErrorService } from '../../../services/notification/error.service';
 
 @Component({
   selector: 'app-clientes-listar',
@@ -28,16 +30,28 @@ import { Cliente, ClientesService } from '../../../services/api/services/api/cli
 })
 export class ClientesListarPage {
   private clientesService = inject(ClientesService);
+  private errorService = inject(ErrorService);
 
   public clientesResource = resource({
     loader: async (): Promise<Cliente[]> => {
-      // datos de ejemplo.
-
-      return [
-        { id_cliente: 1, nombre: 'Ana Pérez', username: 'anap', email: 'ana@example.com', telefono: '099111222', saldo: 0 },
-        { id_cliente: 2, nombre: 'Luis Gómez', username: 'luisg', email: 'luis@example.com', telefono: '098333444', saldo: 1500 },
-        { id_cliente: 3, nombre: 'María Silva', username: 'marias', email: 'maria@example.com', telefono: '091555666', saldo: 320 },
-      ];
+      return this.clientesService.getAll();
     },
   });
+
+  ionViewWillEnter(): void {
+    this.clientesResource.reload();
+  }
+
+  public async handleEliminar(id_cliente: number): Promise<void> {
+    try {
+      await this.clientesService.delete(id_cliente);
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.INFO,
+        'Cliente eliminado correctamente',
+      );
+      this.clientesResource.reload();
+    } catch (error) {
+      this.errorService.addErrorFromError(error as Error);
+    }
+  }
 }
