@@ -13,7 +13,22 @@ import {
   Pedido,
   PedidoInput,
   PedidoParams,
+  PedidoFiltros,
+  PedidoEstadoInput,
+  PedidoProductoParams,
+  PedidoProductoProntoInput,
 } from "../../models/pedido-model.ts";
+
+// A que estados puede pasar a mano un pedido (ver documentacion/estados.md).
+// INGRESADO -> ELABORACION lo hace el trigger al iniciar la produccion,
+// y ELABORACION -> LISTO lo hace el trigger cuando todos los productos estan prontos.
+const TRANSICIONES: Record<string, string[]> = {
+  INGRESADO: [],
+  ELABORACION: ["CANCELADO"],
+  LISTO: ["ELABORACION", "ENTREGADO", "CANCELADO"],
+  ENTREGADO: ["LISTO"],
+  CANCELADO: ["ELABORACION"],
+};
 
 function responderError(error: any, reply: any) {
   if (error.status) {
@@ -32,9 +47,17 @@ function responderError(error: any, reply: any) {
 
 const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
   fastify.get("/", {
-    schema: { tags: ["pedidos"], response: { 200: Type.Array(Pedido) } },
-    handler: async function () {
-      return await pedidosRepository.getAll();
+    // schema: { tags: ["pedidos"], response: { 200: Type.Array(Pedido) } },
+    schema: {
+      tags: ["pedidos"],
+      querystring: PedidoFiltros,
+      response: { 200: Type.Array(Pedido) },
+    },
+    // handler: async function () {
+    //   return await pedidosRepository.getAll();
+    // },
+    handler: async function (request: any) {
+      return await pedidosRepository.getAll(request.query);
     },
   });
 
@@ -104,6 +127,62 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
       } catch (error: any) {
         return responderError(error, reply);
       }
+    },
+  });
+
+  // Cancelar, entregar, o volver un pedido a un estado anterior
+  fastify.patch("/:id_pedido/estado", {
+    schema: {
+      tags: ["pedidos"],
+      params: PedidoParams,
+      body: PedidoEstadoInput,
+      response: { 200: Pedido },
+    },
+    handler: async function (request: any, reply) {
+      const id = Number(request.params.id_pedido);
+      const nuevoEstado = request.body.estado;
+      const pedido = await pedidosRepository.getById(id);
+      if (!pedido) {
+        return reply.notFound("Pedido no encontrado");
+      }
+      if (!TRANSICIONES[pedido.estado].includes(nuevoEstado)) {
+        return reply.conflict(
+          "No se puede pasar de " + pedido.estado + " a " + nuevoEstado,
+        );
+      }
+      return await pedidosRepository.cambiarEstado(id, nuevoEstado);
+    },
+  });
+
+  // Marcar o desmarcar un producto del pedido como pronto
+  fastify.patch("/:id_pedido/productos/:id_producto", {
+    schema: {
+      tags: ["pedidos"],
+      params: PedidoProductoParams,
+      body: PedidoProductoProntoInput,
+      response: { 200: Pedido },
+    },
+    handler: async function (request: any, reply) {
+      const id = Number(request.params.id_pedido);
+      const id_producto = Number(request.params.id_producto);
+      const pedido = await pedidosRepository.getById(id);
+      if (!pedido) {
+        return reply.notFound("Pedido no encontrado");
+      }
+      if (!["ELABORACION", "LISTO"].includes(pedido.estado)) {
+        return reply.conflict(
+          "Solo se marcan productos de un pedido en ELABORACION o LISTO",
+        );
+      }
+      const existe = await pedidosRepository.marcarProducto(
+        id,
+        id_producto,
+        request.body.pronto,
+      );
+      if (!existe) {
+        return reply.notFound("El pedido no tiene ese producto");
+      }
+      return await pedidosRepository.getById(id);
     },
   });
 };
