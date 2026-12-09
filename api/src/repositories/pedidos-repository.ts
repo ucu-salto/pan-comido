@@ -259,8 +259,34 @@ export const pedidosRepository = {
       throw errorHttp(404, "No se encontró la producción");
     }
 
-    if (!produccion.rows[0].abierta) {
-      throw errorHttp(409, "La producción está cerrada");
+    if (produccion.rows[0].abierta) {
+      throw errorHttp(
+        409,
+        "No se puede marcar el producto: la producción todavía está abierta",
+      );
+    }
+
+    // Verificar que el pedido pertenezca a la producción y esté en ELABORACION
+    const pedido = await myPool.query(
+      `SELECT estado
+     FROM pedidos
+     WHERE id_pedido = $1
+     AND id_produccion = $2`,
+      [id_pedido, id_produccion],
+    );
+
+    if (pedido.rows.length === 0) {
+      throw errorHttp(404, "No se encontró el pedido en la producción");
+    }
+
+    if (
+      (pronto && pedido.rows[0].estado !== "ELABORACION") ||
+      (!pronto && !["ELABORACION", "LISTO"].includes(pedido.rows[0].estado))
+    ) {
+      throw errorHttp(
+        409,
+        "No se puede modificar el producto en el estado actual del pedido",
+      );
     }
 
     // Actualiza el producto si pertenece al pedido y a la producción

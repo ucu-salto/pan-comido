@@ -39,9 +39,9 @@ export class PedidosService {
     id_pedido: number,
     id_producto: number,
     pronto: boolean,
-  ): Promise<Pedido> {
+  ): Promise<{ actualizado: boolean }> {
     return await firstValueFrom(
-      this.httpClient.patch<Pedido>(
+      this.httpClient.patch<{ actualizado: boolean }>(
         `${environment.apiUrl}/producciones/${id_produccion}/pedidos/${id_pedido}/productos`,
         { id_producto, pronto },
       ),

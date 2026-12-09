@@ -53,7 +53,7 @@
 
           @if (producto.pronto) {
           <ion-text slot="end" color="success">Listo</ion-text>
-          } @else if (produccion()?.abierta === true) {
+          } @else if (produccion()?.abierta === false) {
           <ion-button slot="end" color="success" (click)="marcarProductoListo(producto.id_producto)">
             Marcar como listo
           </ion-button>
