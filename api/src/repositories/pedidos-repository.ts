@@ -9,7 +9,12 @@
 
 import type { PoolClient } from "pg";
 import { myPool } from "../db/database.ts";
-import type { Pedido, PedidoInput } from "../models/pedido-model.ts";
+// import type { Pedido, PedidoInput } from "../models/pedido-model.ts";
+import type {
+  Pedido,
+  PedidoInput,
+  PedidoFiltros,
+} from "../models/pedido-model.ts";
 
 function errorHttp(status: number, mensaje: string) {
   const error: any = new Error(mensaje);
@@ -36,6 +41,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
       peso_unitario: l.peso_unitario,
       precio_unitario: Number(l.precio_unitario),
       importe: Number(l.importe),
+      pronto: l.pronto,
     })),
   };
 }
@@ -74,9 +80,31 @@ async function insertarLineas(
 }
 
 export const pedidosRepository = {
-  async getAll(): Promise<Pedido[]> {
+  // async getAll(): Promise<Pedido[]> {
+  async getAll(filtros: PedidoFiltros = {}): Promise<Pedido[]> {
+    // Cada filtro que viene agrega una condicion al WHERE
+    const condiciones: string[] = [];
+    const valores: any[] = [];
+    if (filtros.estado) {
+      valores.push(filtros.estado);
+      condiciones.push("estado = $" + valores.length);
+    }
+    if (filtros.fecha) {
+      valores.push(filtros.fecha);
+      condiciones.push("fecha_entrega::date = $" + valores.length);
+    }
+    if (filtros.id_cliente) {
+      valores.push(filtros.id_cliente);
+      condiciones.push("id_cliente = $" + valores.length);
+    }
+    const donde =
+      condiciones.length > 0 ? " WHERE " + condiciones.join(" AND ") : "";
+    // const pedidos = await myPool.query(
+    //   "SELECT * FROM pedidos ORDER BY fecha_entrega, id_pedido",
+    // );
     const pedidos = await myPool.query(
-      "SELECT * FROM pedidos ORDER BY fecha_entrega, id_pedido",
+      "SELECT * FROM pedidos" + donde + " ORDER BY fecha_entrega, id_pedido",
+      valores,
     );
     const ids = pedidos.rows.map((p) => p.id_pedido);
     const lineas = await myPool.query(
@@ -165,6 +193,17 @@ export const pedidosRepository = {
     const client = await myPool.connect();
     try {
       await client.query("BEGIN");
+      // Solo se elimina un pedido INGRESADO. Los demas se cancelan (PATCH estado)
+      const actual = await client.query(
+        "SELECT estado FROM pedidos WHERE id_pedido = $1",
+        [id_pedido],
+      );
+      if (actual.rows.length > 0 && actual.rows[0].estado !== "INGRESADO") {
+        throw errorHttp(
+          409,
+          "Solo se puede eliminar un pedido INGRESADO, los demas se cancelan",
+        );
+      }
       const pagos = await client.query(
         "SELECT 1 FROM pagos WHERE id_pedido = $1",
         [id_pedido],
@@ -187,6 +226,40 @@ export const pedidosRepository = {
     } finally {
       client.release();
     }
+  },
+
+  // Cambia el estado. Al pasar a ENTREGADO guarda la fecha, al salir de ENTREGADO la borra.
+  // La ruta ya chequeo que el pedido existe y que el cambio esta permitido.
+  async cambiarEstado(id_pedido: number, estado: string): Promise<Pedido> {
+    await myPool.query(
+      "UPDATE pedidos SET estado = $2::estado_pedido, fecha_entregado = CASE WHEN $2::estado_pedido = 'ENTREGADO' THEN now() ELSE NULL END WHERE id_pedido = $1",
+      [id_pedido, estado],
+    );
+    return (await pedidosRepository.getById(id_pedido))!;
+  },
+
+  // Marca o desmarca un producto del pedido como pronto. Devuelve false si el pedido no tiene ese producto.
+  // Al marcar, el trigger de la base pasa el pedido a LISTO si ya estan todos prontos.
+  // Al desmarcar, si el pedido estaba LISTO vuelve a ELABORACION.
+  async marcarProducto(
+    id_pedido: number,
+    id_producto: number,
+    pronto: boolean,
+  ): Promise<boolean> {
+    const res = await myPool.query(
+      "UPDATE pedido_productos SET pronto = $3 WHERE id_pedido = $1 AND id_producto = $2",
+      [id_pedido, id_producto, pronto],
+    );
+    if (res.rowCount === 0) {
+      return false;
+    }
+    if (!pronto) {
+      await myPool.query(
+        "UPDATE pedidos SET estado = 'ELABORACION' WHERE id_pedido = $1 AND estado = 'LISTO'",
+        [id_pedido],
+      );
+    }
+    return true;
   },
 };
 // import type { Pedido, PedidoInput } from "../models/pedido-model.ts";
