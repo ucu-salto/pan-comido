@@ -78,12 +78,12 @@
 
         <ion-item>
           <ion-label>Total pagado</ion-label>
-          <ion-text> ${{ totalPagado(pedido.importe, pedido.saldo) }} </ion-text>
+          <ion-text> ${{ totalPagado() }} </ion-text>
         </ion-item>
 
         <ion-item>
           <ion-label>Saldo pendiente</ion-label>
-          <ion-text color="danger">${{ pedido.saldo }}</ion-text>
+          <ion-text color="danger">${{ saldoPendiente() }}</ion-text>
         </ion-item>
       </ion-list>
     </ion-card-content>
