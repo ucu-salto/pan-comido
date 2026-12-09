@@ -17,7 +17,7 @@
         <p><strong>Número:</strong> {{ prod.numero }}</p>
         <p><strong>Inicio:</strong> {{ prod.inicio }}</p>
         <p><strong>Fecha Inicio:</strong> {{ prod.fecha_inicio ? (prod.fecha_inicio | date:'dd/MM/yyyy HH:mm') : 'Sin iniciar' }}</p>
-        <p><strong>Fecha Fin:</strong> {{ prod.fecha_fin ? (prod.fecha_fin | date:'dd/MM/yyyy HH:mm') : 'En curso' }}</p>
+        <p><strong>Fecha Fin:</strong> {{ prod.fecha_fin ? (prod.fecha_fin | date:'dd/MM/yyyy HH:mm') : 'Sin definir' }}</p>
         <p><strong>Estado:</strong> {{ prod.abierta ? 'Abierta' : 'Cerrada' }}</p>
 
         <ion-button expand="block" color="light" class="ion-margin-top" routerLink="/admin/producciones">
@@ -27,3 +27,4 @@
     </ion-card>
   }
 </ion-content>
+
