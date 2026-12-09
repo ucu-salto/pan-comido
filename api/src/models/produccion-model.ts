@@ -24,7 +24,23 @@ export const ProduccionSchema = Type.Object({
   abierta: Type.Boolean(),
 });
 
+export const ProduccionProductoSchema = Type.Object({
+  id_producto: Type.Integer(),
+  nombre: Type.String(),
+  cantidad: Type.Integer(),
+});
+
+export const ProduccionIngredienteSchema = Type.Object({
+  id_ingrediente: Type.Integer(),
+  nombre: Type.String(),
+  cantidad: Type.Integer(),
+});
+
 export type Produccion = Static<typeof ProduccionSchema>;
+
+export type ProduccionProducto = Static<typeof ProduccionProductoSchema>;
+
+export type ProduccionIngrediente = Static<typeof ProduccionIngredienteSchema>;
 
 export type ProduccionInput = Static<typeof ProduccionInputSchema>;
 
