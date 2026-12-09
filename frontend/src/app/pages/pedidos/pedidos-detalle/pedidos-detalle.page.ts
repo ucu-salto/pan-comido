@@ -84,8 +84,8 @@ export class PedidosDetallePage {
   public pedido = computed(() => this.pedidoResource.value() ?? null);
   public produccion = computed(() => this.produccionResource.value() ?? null);
 
-  public totalPagado(importe: number, saldo: number): number {
-    return importe - saldo;
+  public totalPagado(): number {
+    return this.importeTotal() - (this.pedido()?.saldo ?? 0);
   }
 
   public formatearFecha(fecha: string | null): string {
@@ -111,12 +111,10 @@ export class PedidosDetallePage {
     return producto?.nombre ?? `Producto #${id_producto}`;
   }
 
-
   public importeTotal = computed(
     () => this.pedido()?.productos.reduce((total, producto) => total + Number(producto.importe), 0) ?? 0,
   );
 
-  // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
   public async marcarProductoListo(id_producto: number) {
     const pedidoActual = this.pedido();
 
@@ -129,7 +127,10 @@ export class PedidosDetallePage {
     await this.pedidoResource.reload();
   }
 
-  // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+  public saldoPendiente(): number {
+    return this.pedido()?.saldo ?? 0;
+  }
+
   public volver() {
     this.loc.back();
   }
