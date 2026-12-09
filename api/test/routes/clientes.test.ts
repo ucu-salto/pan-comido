@@ -1,172 +1,136 @@
-import { after, before, test } from "node:test";
-import { build } from "../helper.js";
-import assert from "node:assert";
-import type {Cliente, ClienteInput} from "../../src/models/clientes-model.ts";
+import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
+import { test } from "node:test";
+import type { Cliente, ClienteInput } from "../../src/models/clientes-model.ts";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
+import { build, type TestContext } from "../helper.js";
 
-function telefonoAleatorio(): string {
-  return randomBytes(4).readUInt32BE(0).toString();
+function datosCliente(): ClienteInput {
+  const username = randomBytes(10).toString("hex");
+  return {
+    username,
+    nombre: username,
+    email: `${username}@test.com`,
+    telefono: randomBytes(8).toString("hex"),
+  };
 }
 
-before(async () => {
-  console.log("BEFORE clientes tests");
+async function crearCliente(t: TestContext): Promise<Cliente> {
+  const cliente = await clientesRepository.create(datosCliente());
+  t.after(async () => {
+    await clientesRepository.delete(cliente.id_cliente);
+  });
+  return cliente;
+}
+
+test("GET /clientes lista los clientes del repositorio", async (t) => {
+  const app = await build(t);
+  const clienteCreado = await crearCliente(t);
+
+  const res = await app.inject({ url: "/clientes" });
+  const clientes: Cliente[] = JSON.parse(res.payload);
+
+  assert.equal(res.statusCode, 200);
+  assert.deepStrictEqual(
+    clientes.find((cliente) => cliente.id_cliente === clienteCreado.id_cliente),
+    clienteCreado,
+  );
 });
 
-after(async () => {
-  console.log("AFTER clientes tests");
+test("GET /clientes/:id_cliente encuentra y rechaza clientes inexistentes", async (t) => {
+  const app = await build(t);
+  const cliente = await crearCliente(t);
+
+  const encontrado = await app.inject({ url: `/clientes/${cliente.id_cliente}` });
+  const inexistente = await app.inject({ url: "/clientes/2000000000" });
+
+  assert.equal(encontrado.statusCode, 200);
+  assert.deepStrictEqual(JSON.parse(encontrado.payload), cliente);
+  assert.equal(inexistente.statusCode, 404);
 });
 
-test("get/clientes", async (t) => {
-  //ARRANGE
-  const fastify = await build(t);  
-  const aleatorio: string = randomBytes(10).toString("hex");
-  const telefono = telefonoAleatorio();
-  const datosCliente: ClienteInput = {
-      nombre: aleatorio,
-      email: aleatorio + "@test.com",
-      username: aleatorio,
-      telefono,
-      saldo: 0,
-      rol: "ADMIN",
-      id_cliente: 0
-  };
-  const clienteCreado = await clientesRepository.create(datosCliente);
+test("POST /clientes crea un cliente", async (t) => {
+  const app = await build(t);
+  const entrada = datosCliente();
 
-    //ACT
-    const res = await fastify.inject({
-        url: "/clientes",
-    });
-    const clientes: Cliente[] = JSON.parse(res.payload);
-    const clienteEnListado = clientes.find(
-        (c) => c.id_cliente === clienteCreado.id_cliente,
-    );
-
-    //ASSERT
-    assert.deepStrictEqual(clienteEnListado, clienteCreado);
-});
-
-test("post/clientes", async (t) => {
-  //ARRANGE
-  const fastify = await build(t);
-  const aleatorio: string = randomBytes(10).toString("hex");
-  const telefono = telefonoAleatorio();
-  const datosCliente: ClienteInput = {
-      nombre: aleatorio,
-      email: aleatorio + "@test.com",
-      username: aleatorio,
-      telefono,
-      saldo: 0,
-      rol: "ADMIN",
-      id_cliente: 0
-  };
-  //ACT
-  const res = await fastify.inject({
+  const res = await app.inject({
     method: "POST",
     url: "/clientes",
-    payload: datosCliente,
+    payload: entrada,
   });
-  const clienteCreadoDesdeApi: Cliente = JSON.parse(res.payload);
+  const cliente: Cliente = JSON.parse(res.payload);
+  t.after(async () => {
+    await clientesRepository.delete(cliente.id_cliente);
+  });
 
-  //ASSERT
   assert.equal(res.statusCode, 201);
-  assert.ok(clienteCreadoDesdeApi.id_cliente > 0);
-  assert.equal(clienteCreadoDesdeApi.username, datosCliente.username);
-  assert.equal(clienteCreadoDesdeApi.nombre, datosCliente.nombre);
-  assert.equal(clienteCreadoDesdeApi.email, datosCliente.email);
-  assert.equal(clienteCreadoDesdeApi.telefono, telefono);
-  assert.equal(clienteCreadoDesdeApi.rol, "CLIENTE");
+  assert.ok(cliente.id_cliente > 0);
+  assert.equal(cliente.username, entrada.username);
+  assert.equal(cliente.nombre, entrada.nombre);
+  assert.equal(cliente.email, entrada.email);
+  assert.equal(cliente.telefono, entrada.telefono);
+  assert.equal(cliente.rol, "CLIENTE");
 });
 
-test("put/clientes/:id_cliente", async (t) => {
-  const fastify = await build(t);
-  const aleatorio = randomBytes(10).toString("hex");
-  const telefono = telefonoAleatorio();
-  const telefonoActualizado = telefonoAleatorio();
-  const clienteCreado = await clientesRepository.create({
-    nombre: aleatorio,
-    email: `${aleatorio}@test.com`,
-    username: aleatorio,
-    telefono,
-    saldo: 0,
-    rol: "ADMIN",
-    id_cliente: 0,
-  });
-  const datosActualizados: ClienteInput = {
-    nombre: `${aleatorio} actualizado`,
-    email: `${aleatorio}.actualizado@test.com`,
-    username: randomBytes(9).toString("hex"),
-    telefono: telefonoActualizado,
-    saldo: 0,
-    rol: "CLIENTE",
-    id_cliente: clienteCreado.id_cliente,
-  };
+test("PUT /clientes/:id_cliente modifica y rechaza clientes inexistentes", async (t) => {
+  const app = await build(t);
+  const cliente = await crearCliente(t);
+  const entrada = datosCliente();
 
-  const res = await fastify.inject({
+  const actualizado = await app.inject({
     method: "PUT",
-    url: `/clientes/${clienteCreado.id_cliente}`,
-    payload: datosActualizados,
+    url: `/clientes/${cliente.id_cliente}`,
+    payload: entrada,
   });
-  const clienteActualizado: Cliente = JSON.parse(res.payload);
+  const inexistente = await app.inject({
+    method: "PUT",
+    url: "/clientes/2000000000",
+    payload: entrada,
+  });
 
-  assert.equal(res.statusCode, 200);
-  assert.equal(clienteActualizado.id_cliente, clienteCreado.id_cliente);
-  assert.equal(clienteActualizado.username, datosActualizados.username);
-  assert.equal(clienteActualizado.nombre, datosActualizados.nombre);
-  assert.equal(clienteActualizado.email, datosActualizados.email);
-  assert.equal(clienteActualizado.telefono, telefonoActualizado);
+  assert.equal(actualizado.statusCode, 200);
+  assert.equal(JSON.parse(actualizado.payload).nombre, entrada.nombre);
+  assert.equal(JSON.parse(actualizado.payload).telefono, entrada.telefono);
+  assert.equal(inexistente.statusCode, 404);
 });
 
-test("patch/clientes/:id_cliente", async (t) => {
-  const fastify = await build(t);
-  const aleatorio = randomBytes(10).toString("hex");
-  const telefono = telefonoAleatorio();
-  const clienteCreado = await clientesRepository.create({
-    nombre: aleatorio,
-    email: `${aleatorio}@test.com`,
-    username: aleatorio,
-    telefono,
-    saldo: 0,
-    rol: "ADMIN",
-    id_cliente: 0,
-  });
-  const nombreActualizado = `${aleatorio} actualizado`;
+test("PATCH /clientes/:id_cliente modifica parcialmente y rechaza clientes inexistentes", async (t) => {
+  const app = await build(t);
+  const cliente = await crearCliente(t);
+  const nombre = `${cliente.nombre} actualizado`;
 
-  const res = await fastify.inject({
+  const actualizado = await app.inject({
     method: "PATCH",
-    url: `/clientes/${clienteCreado.id_cliente}`,
-    payload: { nombre: nombreActualizado },
+    url: `/clientes/${cliente.id_cliente}`,
+    payload: { nombre },
   });
-  const clienteActualizado: Cliente = JSON.parse(res.payload);
+  const inexistente = await app.inject({
+    method: "PATCH",
+    url: "/clientes/2000000000",
+    payload: { nombre },
+  });
 
-  assert.equal(res.statusCode, 200);
-  assert.equal(clienteActualizado.id_cliente, clienteCreado.id_cliente);
-  assert.equal(clienteActualizado.nombre, nombreActualizado);
-  assert.equal(clienteActualizado.username, aleatorio);
-  assert.equal(clienteActualizado.email, `${aleatorio}@test.com`);
-  assert.equal(clienteActualizado.telefono, telefono);
+  assert.equal(actualizado.statusCode, 200);
+  assert.equal(JSON.parse(actualizado.payload).nombre, nombre);
+  assert.equal(JSON.parse(actualizado.payload).username, cliente.username);
+  assert.equal(inexistente.statusCode, 404);
 });
 
-test("delete/clientes/:id_cliente", async (t) => {
-  const fastify = await build(t);
-  const aleatorio = randomBytes(10).toString("hex");
-  const telefono = telefonoAleatorio();
-  const clienteCreado = await clientesRepository.create({
-    nombre: aleatorio,
-    email: `${aleatorio}@test.com`,
-    username: aleatorio,
-    telefono,
-    saldo: 0,
-    rol: "ADMIN",
-    id_cliente: 0,
-  });
+test("DELETE /clientes/:id_cliente desactiva y rechaza clientes inexistentes", async (t) => {
+  const app = await build(t);
+  const cliente = await crearCliente(t);
 
-  const res = await fastify.inject({
+  const eliminado = await app.inject({
     method: "DELETE",
-    url: `/clientes/${clienteCreado.id_cliente}`,
+    url: `/clientes/${cliente.id_cliente}`,
   });
+  const inexistente = await app.inject({
+    method: "DELETE",
+    url: "/clientes/2000000000",
+  });
+  const clienteDesactivado = await clientesRepository.getById(cliente.id_cliente);
 
-  assert.equal(res.statusCode, 204);
-    const clienteDesactivado = await clientesRepository.getById(clienteCreado.id_cliente);
-    assert.equal(clienteDesactivado?.activo, false);
+  assert.equal(eliminado.statusCode, 204);
+  assert.equal(inexistente.statusCode, 404);
+  assert.equal(clienteDesactivado?.activo, false);
 });

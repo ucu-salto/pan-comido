@@ -1,13 +1,14 @@
-import { Injectable, Service, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Produccion, ProduccionInput } from '../../models/produccion.model';
 import { BaseApi } from './base-api';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Service()
 export class ProduccionesService implements BaseApi<Produccion>{
   private http = inject(HttpClient);
-  private url = 'http://localhost:3000/producciones';
+  private url = environment.apiUrl + '/producciones';
 
   getAll(): Promise<Produccion[]> {
     return firstValueFrom (this.http.get<Produccion[]>(this.url));

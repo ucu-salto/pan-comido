@@ -26,9 +26,38 @@ const app: FastifyPluginAsync<AppOptions> = async (
 
   fastify.setErrorHandler(function (error, request, reply) {
     const code = (error as { code?: string }).code;
-    if (code?.startsWith("23")) {
-      return reply.notFound("Elemento no encontrado");
+
+    switch (code) {
+      // Violación de integridad genérica
+      case "23000":
+        return reply.badRequest("Violación de integridad genérica");
+      // Operación restringida por una relación existente
+      case "23001":
+        return reply.conflict(
+          "Operación restringida por una relación existente",
+        );
+      // NOT NULL violation
+      case "23502":
+        return reply.badRequest("Falta un dato obligatorio");
+      // Foreign key violation
+      case "23503":
+        return reply.notFound("Elemento no encontrado");
+      // Unique violation
+      case "23505":
+        return reply.conflict("El elemento ya existe");
+      // Check violation
+      case "23514":
+        return reply.badRequest("Valor inválido");
+      // Exclusion violation
+      case "23P01":
+        return reply.conflict(
+          "El elemento entra en conflicto con otro existente",
+        );
+      // RAISE EXCEPTION de un trigger (ej: pedido sin produccion abierta para su fecha)
+      case "P0001":
+        return reply.badRequest((error as Error).message);
     }
+
     return reply.send(error);
   });
 
@@ -52,6 +81,7 @@ const app: FastifyPluginAsync<AppOptions> = async (
     options: opts,
     forceESM: true,
   });
+
 };
 //esto es de la doc de fastify
 
