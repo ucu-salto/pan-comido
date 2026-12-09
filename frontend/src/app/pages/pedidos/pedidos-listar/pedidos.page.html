@@ -1,26 +1,27 @@
 <ion-content>
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>{{ filtroVista() === 'hoy' ? 'Pedidos del día' : 'Pedidos futuros' }}</ion-card-title>
-      <ion-card-subtitle> Clientes y productos se muestran por ID por ahora </ion-card-subtitle>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-button [routerLink]="'/admin/pedidos/crear'">+ Nuevo pedido</ion-button>
-      <ion-select
-        label-placement="floating"
-        [value]="filtroVista()"
-        (ionChange)="cambiarVista($event.detail.value)"
+  <ion-row class="ion-align-items-center ion-justify-content-between">
+    <ion-col size="auto">
+      <ion-button [fill]="filtroVista() === 'hoy' ? 'solid' : 'outline'" color="primary" (click)="cambiarVista('hoy')">
+        Pedidos del día
+      </ion-button>
+
+      <ion-button
+        [fill]="filtroVista() === 'futuros' ? 'solid' : 'outline'"
+        color="primary"
+        (click)="cambiarVista('futuros')"
       >
-        <ion-select-option value="hoy">Pedidos del día</ion-select-option>
-        <ion-select-option value="futuros">Pedidos futuros</ion-select-option>
-      </ion-select>
-    </ion-card-content>
-  </ion-card>
+        Pedidos futuros
+      </ion-button>
+    </ion-col>
+    <ion-col size="auto">
+      <ion-button color="success" [routerLink]="'/admin/pedidos/crear'"> + Nuevo pedido </ion-button>
+    </ion-col>
+  </ion-row>
 
   @if (filtroVista() === 'hoy') {
   <ion-grid>
     <ion-row>
-      <ion-col size="12" size-md="3">
+      <ion-col size="6" size-md="3">
         <ion-card>
           <ion-card-header>
             <ion-card-title>{{ pedidosVisibles().length }}</ion-card-title>
@@ -28,7 +29,8 @@
           </ion-card-header>
         </ion-card>
       </ion-col>
-      <ion-col size="12" size-md="3">
+
+      <ion-col size="6" size-md="3">
         <ion-card>
           <ion-card-header>
             <ion-card-title>{{ unidadesTotales() }}</ion-card-title>
@@ -36,7 +38,8 @@
           </ion-card-header>
         </ion-card>
       </ion-col>
-      <ion-col size="12" size-md="3">
+
+      <ion-col size="6" size-md="3">
         <ion-card>
           <ion-card-header>
             <ion-card-title>{{ pagosRegistrados() }}</ion-card-title>
@@ -44,7 +47,8 @@
           </ion-card-header>
         </ion-card>
       </ion-col>
-      <ion-col size="12" size-md="3">
+
+      <ion-col size="6" size-md="3">
         <ion-card>
           <ion-card-header>
             <ion-card-title>{{ pendientesPago() }}</ion-card-title>
@@ -65,41 +69,53 @@
     </ion-card-content>
   </ion-card>
   } @else {
-  <ion-card>
-    <ion-card-content>
-      <ion-grid>
-        <ion-row>
-          <ion-col size="6" size-md="2">
-            <strong>{{ filtroVista() === 'hoy' ? 'Hora' : 'Fecha de entrega' }}</strong></ion-col
-          >
-          <ion-col size="6" size-md="2"><strong>Cliente</strong></ion-col>
-          <ion-col size="6" size-md="2"><strong>Detalle</strong></ion-col>
-          <ion-col size="6" size-md="2"><strong>Estado</strong></ion-col>
-          <ion-col size="6" size-md="2"><strong>Pago</strong></ion-col>
-          <ion-col size="6" size-md="2"><strong>Acciones</strong></ion-col>
-        </ion-row>
-      </ion-grid>
-      <ion-list>
-        @for (pedido of pedidosVisibles(); track pedido.id_pedido) {
-        <ion-item lines="full">
-          <ion-grid>
-            <ion-row>
-              <ion-col size="6" size-md="2"> {{ fechaEntrega(pedido.fecha_entrega) }} </ion-col>
-              <ion-col size="6" size-md="2"> #{{ pedido.id_cliente }} </ion-col>
-              <ion-col size="6" size-md="2"> {{ detallePedido(pedido) }} </ion-col>
-              <ion-col size="6" size-md="2"> {{ estadoPedido(pedido) }} </ion-col>
-              <ion-col size="6" size-md="2"> {{ estadoPago(pedido) }} </ion-col>
-              <ion-col size="6" size-md="2">
-                <ion-button fill="clear" [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'">
-                  Editar
-                </ion-button>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-        </ion-item>
-        }
-      </ion-list>
-    </ion-card-content>
-  </ion-card>
+  <ion-grid>
+    <ion-row>
+      @for (pedido of pedidosVisibles(); track pedido.id_pedido) {
+      <ion-col size="12" size-md="6" size-lg="4">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
+            <ion-card-subtitle>Cliente #{{ pedido.id_cliente }}</ion-card-subtitle>
+          </ion-card-header>
+
+          <ion-card-content>
+            <p><strong>Entrega: </strong>{{ fechaEntrega(pedido.fecha_entrega) }}</p>
+            <p><strong>Estado: </strong>{{ estadoPedido(pedido) }}</p>
+
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12">
+                  <ion-button
+                    expand="block"
+                    fill="outline"
+                    color="primary"
+                    [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/detalle'"
+                  >
+                    Ver detalle
+                  </ion-button>
+                </ion-col>
+
+                <ion-col size="6">
+                  <ion-button
+                    expand="block"
+                    color="primary"
+                    [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
+                  >
+                    Editar
+                  </ion-button>
+                </ion-col>
+
+                <ion-col size="6">
+                  <ion-button expand="block" color="danger">Eliminar</ion-button>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
   }
 </ion-content>

@@ -58,3 +58,21 @@
   </ion-row>
 </ion-grid>
 
+
+<ion-col size="12" size-sm="6" size-md="4" size-lg="4" size-xl="3">
+      <ion-input
+        label="Fecha Límite"
+        labelPlacement="floating"
+        fill="outline"
+        type="datetime-local"
+        [formField]="produccionForm.fecha_fin"
+        (ionBlur)="produccionForm.fecha_fin().markAsTouched()"
+        >
+      </ion-input>
+       @if (produccionForm.fecha_fin().touched() && produccionForm.fecha_fin().invalid()) {
+        <small style="color: var(--ion-color-danger); display: block; margin-top: 4px;">
+          {{ produccionForm.fecha_fin().errors()[0]?.message }}
+        </small> }
+</ion-col>
+
+
