@@ -42,6 +42,20 @@ export const PedidoInput = Type.Object({
 });
 export type PedidoInput = Type.Static<typeof PedidoInput>;
 
+// Lo que ve el cliente en "Mis pedidos". `modificable` es true si todavia puede editar o cancelar (estado INGRESADO).
+export const PedidoCliente = Type.Object({
+  ...Pedido.properties,
+  modificable: Type.Boolean(),
+});
+export type PedidoCliente = Type.Static<typeof PedidoCliente>;
+
+// El cliente solo puede cambiar la fecha de entrega y los productos. El id_cliente sale del token.
+export const PedidoClienteInput = Type.Object({
+  fecha_entrega: PedidoInput.properties.fecha_entrega,
+  productos: PedidoInput.properties.productos,
+});
+export type PedidoClienteInput = Type.Static<typeof PedidoClienteInput>;
+
 export const PedidoParams = Type.Object({
   id_pedido: Type.Integer(),
 });

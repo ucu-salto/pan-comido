@@ -9,7 +9,12 @@
 
 import type { PoolClient } from "pg";
 import { myPool } from "../db/database.ts";
-import type { Pedido, PedidoInput } from "../models/pedido-model.ts";
+import type {
+  Pedido,
+  PedidoCliente,
+  PedidoClienteInput,
+  PedidoInput,
+} from "../models/pedido-model.ts";
 
 function errorHttp(status: number, mensaje: string) {
   const error: any = new Error(mensaje);
@@ -73,7 +78,120 @@ async function insertarLineas(
   return total;
 }
 
+// Un pedido solo se puede tocar mientras esta INGRESADO (la produccion todavia no empezo).
+function esModificable(estado: string): boolean {
+  return estado === "INGRESADO";
+}
+
+// Bloquea el pedido del cliente. Si no existe o es de otro cliente da 404 (no revela que existe).
+// El FOR UPDATE hace que si la produccion arranca en ese momento, uno espere al otro.
+async function bloquearPedidoDelCliente(
+  client: PoolClient,
+  id_pedido: number,
+  id_cliente: number,
+): Promise<void> {
+  const res = await client.query(
+    "SELECT estado FROM pedidos WHERE id_pedido = $1 AND id_cliente = $2 FOR UPDATE",
+    [id_pedido, id_cliente],
+  );
+  if (res.rows.length === 0) {
+    throw errorHttp(404, "Pedido no encontrado");
+  }
+  if (!esModificable(res.rows[0].estado)) {
+    throw errorHttp(
+      409,
+      "El pedido esta en estado " +
+        res.rows[0].estado +
+        " y ya no se puede modificar",
+    );
+  }
+}
+
 export const pedidosRepository = {
+  // Pedidos de los ultimos 30 dias de un cliente, el mas nuevo primero.
+  async getDelCliente(id_cliente: number): Promise<PedidoCliente[]> {
+    const pedidos = await myPool.query(
+      "SELECT * FROM pedidos WHERE id_cliente = $1 AND fecha_creacion >= CURRENT_TIMESTAMP - INTERVAL '30 days' ORDER BY fecha_creacion DESC, id_pedido DESC",
+      [id_cliente],
+    );
+    const ids = pedidos.rows.map((p) => p.id_pedido);
+    const lineas = await myPool.query(
+      "SELECT * FROM pedido_productos WHERE id_pedido = ANY($1)",
+      [ids],
+    );
+    return pedidos.rows.map((p) => ({
+      ...armarPedido(
+        p,
+        lineas.rows.filter((l) => l.id_pedido === p.id_pedido),
+      ),
+      modificable: esModificable(p.estado),
+    }));
+  },
+
+  // Edita el pedido de un cliente: cambia fecha de entrega y productos.
+  // Errores: 404 si no es suyo, 409 si ya no esta INGRESADO, 400 si no hay produccion abierta ese dia.
+  async updateDelCliente(
+    id_pedido: number,
+    id_cliente: number,
+    datos: PedidoClienteInput,
+  ): Promise<Pedido> {
+    const client = await myPool.connect();
+    try {
+      await client.query("BEGIN");
+      await bloquearPedidoDelCliente(client, id_pedido, id_cliente);
+      // Si cambio el dia, el pedido tiene que ir a la produccion abierta de ese dia.
+      const prod = await client.query(
+        "SELECT id_produccion FROM produccion WHERE fecha = $1::timestamp::date AND abierta ORDER BY id_produccion LIMIT 1",
+        [datos.fecha_entrega],
+      );
+      if (prod.rows.length === 0) {
+        throw errorHttp(400, "No hay una produccion abierta para esa fecha");
+      }
+      await client.query(
+        "UPDATE pedidos SET fecha_entrega = $2, id_produccion = $3 WHERE id_pedido = $1",
+        [id_pedido, datos.fecha_entrega, prod.rows[0].id_produccion],
+      );
+      await client.query("DELETE FROM pedido_productos WHERE id_pedido = $1", [
+        id_pedido,
+      ]);
+      const total = await insertarLineas(client, id_pedido, datos.productos);
+      await client.query(
+        "UPDATE pedidos SET importe = $2, saldo = $2 WHERE id_pedido = $1",
+        [id_pedido, total],
+      );
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    return (await pedidosRepository.getById(id_pedido))!;
+  },
+
+  // Cancela el pedido de un cliente (estado CANCELADO). Mismos errores que updateDelCliente.
+  async cancelarDelCliente(
+    id_pedido: number,
+    id_cliente: number,
+  ): Promise<Pedido> {
+    const client = await myPool.connect();
+    try {
+      await client.query("BEGIN");
+      await bloquearPedidoDelCliente(client, id_pedido, id_cliente);
+      await client.query(
+        "UPDATE pedidos SET estado = 'CANCELADO' WHERE id_pedido = $1",
+        [id_pedido],
+      );
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    return (await pedidosRepository.getById(id_pedido))!;
+  },
+
   async getAll(): Promise<Pedido[]> {
     const pedidos = await myPool.query(
       "SELECT * FROM pedidos ORDER BY fecha_entrega, id_pedido",
