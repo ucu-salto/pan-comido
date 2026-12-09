@@ -97,6 +97,10 @@ export class PedidosDetallePage {
     return producto?.nombre ?? `Producto #${id_producto}`;
   }
 
+  public importeTotal = computed(
+    () => this.pedido()?.productos.reduce((total, producto) => total + Number(producto.importe), 0) ?? 0,
+  );
+
   public volver() {
     this.loc.back();
   }
