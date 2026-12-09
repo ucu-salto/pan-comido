@@ -39,7 +39,7 @@ describe('IngredientesListaPage', () => {
     const botonCrear = fixture.nativeElement.querySelector('ion-button[href="/admin/ingredientes/crear"]');
 
     expect(botonCrear).toBeTruthy();
-    expect(botonCrear.textContent).toContain('Nuevo');
+    expect(botonCrear.textContent).toContain('Crear');
     expect(botonCrear.getAttribute('color')).toBe('success');
     expect(botonCrear.closest('ion-row').classList).toContain('ion-justify-content-end');
   });
