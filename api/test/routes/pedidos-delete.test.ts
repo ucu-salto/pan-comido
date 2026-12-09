@@ -6,6 +6,7 @@ import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts"
 import {
   crearPedidoDePrueba,
   ID_INEXISTENTE,
+  ponerEstado,
   prepararDatos,
 } from "../pedidos-helper.ts";
 
@@ -78,6 +79,23 @@ test("DELETE /pedidos/:id con pagos devuelve 409 y no lo elimina", async (t) => 
 
   assert.strictEqual(res.statusCode, 409);
   assert.deepStrictEqual(enBase, creado);
+});
+
+test("DELETE /pedidos/:id de un pedido que no esta INGRESADO devuelve 409 y no lo elimina", async (t) => {
+  const app = await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const creado = await crearPedidoDePrueba(datos);
+  await ponerEstado(creado.id_pedido, "ELABORACION");
+
+  const res = await app.inject({
+    method: "DELETE",
+    url: "/pedidos/" + creado.id_pedido,
+  });
+  const enBase = await pedidosRepository.getById(creado.id_pedido);
+
+  assert.strictEqual(res.statusCode, 409);
+  assert.strictEqual(enBase?.estado, "ELABORACION");
 });
 
 test("DELETE /pedidos/:id con texto como id devuelve 400", async (t) => {

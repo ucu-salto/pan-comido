@@ -1,38 +1,55 @@
 <ion-content class="ion-padding">
-  <ion-button color="primary" [routerLink]="['/admin/clientes', 'crear']">
-    Nuevo cliente
-  </ion-button>
+  <ion-grid>
+    <ion-row class="ion-justify-content-end">
+      <ion-col size="auto">
+        <ion-button fill="solid" color="success" routerLink="crear">
+          + Crear
+        </ion-button>
+      </ion-col>
+    </ion-row>
 
-  @for (cliente of clientesResource.value(); track cliente.id_cliente) {
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>{{ cliente.nombre }}</ion-card-title>
-        <ion-card-subtitle>{{ '@' + cliente.username }}</ion-card-subtitle>
-      </ion-card-header>
+    <ion-row>
+      @for (cliente of clientesResource.value() ?? []; track cliente.id_cliente) {
+        <ion-col size="12" size-sm="12" size-md="6" size-lg="4" size-xl="3">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>{{ cliente.nombre }}</ion-card-title>
+              <ion-card-subtitle>@{{ cliente.username }}</ion-card-subtitle>
+            </ion-card-header>
 
-      <ion-card-content>
-        <p>Email: {{ cliente.email }}</p>
-        <p>Teléfono: {{ cliente.telefono }}</p>
-        <p>Saldo: {{ cliente.saldo }}</p>
-      </ion-card-content>
+            <ion-card-content>
+              <p><strong>Email:</strong> {{ cliente.email }}</p>
+              <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+              <p><strong>Saldo:</strong> ${{ cliente.saldo }}</p>
 
-      <ion-button fill="outline" [routerLink]="['/admin/clientes', cliente.id_cliente]">
-        Ver
-      </ion-button>
-
-      <ion-button color="primary" [routerLink]="['/admin/clientes', cliente.id_cliente, 'editar']">
-        Editar
-      </ion-button>
-
-      <ion-button
-        color="danger"
-        [title]="cliente.nombre"
-        (click)="handleEliminar(cliente.id_cliente)"
-      >
-        Eliminar
-      </ion-button>
-    </ion-card>
-  } @empty {
-    <p>No hay clientes para mostrar.</p>
-  }
+              <ion-row class="ion-margin-top">
+                <ion-col size="6">
+                  <ion-button
+                    expand="block"
+                    color="primary"
+                    [routerLink]="[cliente.id_cliente, 'editar']"
+                  >
+                    Editar
+                  </ion-button>
+                </ion-col>
+                <ion-col size="6">
+                  <ion-button
+                    expand="block"
+                    color="danger"
+                    (click)="handleEliminar(cliente.id_cliente)"
+                  >
+                    Eliminar
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      } @empty {
+        <ion-col size="12">
+          <p>No hay clientes para mostrar.</p>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
 </ion-content>
