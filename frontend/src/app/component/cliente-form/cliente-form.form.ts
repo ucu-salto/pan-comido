@@ -1,16 +1,13 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { email, form, required, submit } from '@angular/forms/signals';
+import { email, form, required, submit, FormField } from '@angular/forms/signals';
 import {
   IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
   IonCardTitle,
   IonCol,
   IonGrid,
   IonInput,
-  IonNote,
   IonRow,
+  IonText,
 } from '@ionic/angular';
 import { Cliente } from '../../services/api/services/api/clientes.service';
 
@@ -19,16 +16,14 @@ import { Cliente } from '../../services/api/services/api/clientes.service';
   templateUrl: './cliente-form.form.html',
   styleUrls: ['./cliente-form.form.scss'],
   imports: [
-    IonCard,
-    IonCardHeader,
+    FormField,
     IonCardTitle,
-    IonCardContent,
     IonGrid,
     IonRow,
     IonCol,
     IonInput,
     IonButton,
-    IonNote,
+    IonText
   ],
 })
 export class ClienteFormComponent {
@@ -51,14 +46,14 @@ export class ClienteFormComponent {
     required(schemaPath.telefono, { message: 'El teléfono es obligatorio' });
   });
 
-  public async handleGuardar(event?: Event): Promise<void> {
+  public async onSubmit(event?: Event): Promise<void> {
     event?.preventDefault();
     await submit(this.clienteForm, async () => {
       this.guardado.emit(this.cliente());
     });
   }
 
-  public handleCancelar(): void {
+  public onCancel(): void {
     this.cancelado.emit();
   }
 }
