@@ -3,6 +3,7 @@ import type { Routes } from '@angular/router';
 export const clientesRoutes: Routes = [
   {
     path: '',
+    title: 'Clientes',
     loadComponent: () =>
       import('../pages/clientes/clientes-listar/clientes-listar.page').then(
         (m) => m.ClientesListarPage,
@@ -10,6 +11,7 @@ export const clientesRoutes: Routes = [
   },
   {
     path: 'crear',
+    title: 'Clientes',
     loadComponent: () =>
       import('../pages/clientes/clientes-crear/clientes-crear.page').then(
         (m) => m.ClientesCrearPage,
@@ -17,6 +19,7 @@ export const clientesRoutes: Routes = [
   },
   {
     path: ':id_cliente/editar',
+    title: 'Clientes',
     loadComponent: () =>
       import('../pages/clientes/clientes-editar/clientes-editar.page').then(
         (m) => m.ClientesEditarPage,
@@ -24,6 +27,7 @@ export const clientesRoutes: Routes = [
   },
   {
     path: ':id_cliente',
+    title: 'Clientes',
     loadComponent: () =>
       import('../pages/clientes/clientes-ver/clientes-ver.page').then(
         (m) => m.ClientesVerPage,

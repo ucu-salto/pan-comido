@@ -1,29 +1,68 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Detalle de Producción</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content class="ion-padding">
   @if (produccion(); as prod) {
     <ion-card>
       <ion-card-header>
         <ion-card-title>Producción #{{ prod.numero }}</ion-card-title>
       </ion-card-header>
-
       <ion-card-content>
-        <p><strong>ID:</strong> {{ prod.id_produccion }}</p>
         <p><strong>Fecha:</strong> {{ prod.fecha | date:'dd/MM/yyyy' }}</p>
-        <p><strong>Número:</strong> {{ prod.numero }}</p>
         <p><strong>Inicio:</strong> {{ prod.inicio }}</p>
-        <p><strong>Fecha Inicio:</strong> {{ prod.fecha_inicio ? (prod.fecha_inicio | date:'dd/MM/yyyy HH:mm') : 'Sin iniciar' }}</p>
-        <p><strong>Fecha Fin:</strong> {{ prod.fecha_fin ? (prod.fecha_fin | date:'dd/MM/yyyy HH:mm') : 'En curso' }}</p>
-        <p><strong>Estado:</strong> {{ prod.abierta ? 'Abierta' : 'Cerrada' }}</p>
+        <p><strong>Estado:</strong> {{ !prod.fecha_inicio ? 'Abierta' : 'Cerrada' }}</p>
+        <p><strong>Fecha:</strong> {{ prod.fecha | date:'dd/MM/yyyy' }}</p>
+        <p><strong>Inicio:</strong> {{ prod.inicio }}</p>
+        <p>
+          <strong>Fecha Inicio:</strong>
+          {{ prod.fecha_inicio ? (prod.fecha_inicio | date:'dd/MM/yyyy HH:mm') : 'Sin iniciar' }}
+        </p>
+        <p><strong>Estado:</strong> {{ !prod.fecha_inicio ? 'Abierta' : 'Cerrada' }}</p>
 
-        <ion-button expand="block" color="light" class="ion-margin-top" routerLink="/admin/producciones">
-          Volver
-        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Productos a Elaborar</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          @for (item of productosResource.value() || []; track $index) {
+            <ion-item>
+              <ion-label>
+                <h3>{{ item.nombre }}</h3>
+              </ion-label>
+              <ion-badge slot="end" color="primary">{{ item.cantidad }}</ion-badge>
+            </ion-item>
+          } @empty {
+            <p>Todavía no hay productos pedidos para esta producción.</p>
+          }
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Ingredientes Necesarios</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          @for (ing of ingredientesResource.value() || []; track $index) {
+            <ion-item>
+              <ion-label>
+                <h3>{{ ing.nombre }}</h3>
+              </ion-label>
+              <ion-badge slot="end" color="secondary">{{ ing.cantidad }} {{ ing.unidad }}</ion-badge>
+            </ion-item>
+          } @empty {
+            <p>No hay ingredientes calculados para esta producción.</p>
+          }
+        </ion-list>
       </ion-card-content>
     </ion-card>
   }
+
+  <ion-button expand="block" color="light" routerLink="/admin/producciones" class="ion-margin-top">
+    Volver
+  </ion-button>
 </ion-content>
+
+

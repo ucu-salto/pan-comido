@@ -7,7 +7,10 @@ import {
   IonCardHeader,
   IonCardSubtitle,
   IonCardTitle,
+  IonCol,
   IonContent,
+  IonGrid,
+  IonRow,
 } from '@ionic/angular';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
@@ -19,6 +22,9 @@ import { ErrorService } from '../../../services/notification/error.service';
   styleUrls: ['./clientes-listar.page.scss'],
   imports: [
     IonContent,
+    IonGrid,
+    IonRow,
+    IonCol,
     IonCard,
     IonCardHeader,
     IonCardTitle,
