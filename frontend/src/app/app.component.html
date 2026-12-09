@@ -83,8 +83,8 @@
           <div class="sidebar-bottom">
             @if (nombreUsuario()) {
               <ion-item lines="none">
-                <ion-icon name="person-circle-outline" slot="start" aria-hidden="true"></ion-icon>
                 <ion-label>{{ nombreUsuario() }}</ion-label>
+                <ion-icon name="person-circle-outline" slot="end" aria-hidden="true"></ion-icon>
               </ion-item>
             }
             <ion-menu-toggle autoHide="false">
