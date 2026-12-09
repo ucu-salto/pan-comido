@@ -242,17 +242,69 @@ export const pedidosRepository = {
   // Al marcar, el trigger de la base pasa el pedido a LISTO si ya estan todos prontos.
   // Al desmarcar, si el pedido estaba LISTO vuelve a ELABORACION.
   async marcarProducto(
+    id_produccion: number,
     id_pedido: number,
     id_producto: number,
     pronto: boolean,
   ): Promise<boolean> {
-    const res = await myPool.query(
-      "UPDATE pedido_productos SET pronto = $3 WHERE id_pedido = $1 AND id_producto = $2",
-      [id_pedido, id_producto, pronto],
+    // Verifica que la producción exista y esté abierta
+    const produccion = await myPool.query(
+      `SELECT abierta
+       FROM produccion
+       WHERE id_produccion = $1`,
+      [id_produccion],
     );
+
+    if (produccion.rows.length === 0) {
+      throw errorHttp(404, "No se encontró la producción");
+    }
+
+    if (produccion.rows[0].abierta) {
+      throw errorHttp(
+        409,
+        "No se puede marcar el producto: la producción todavía está abierta",
+      );
+    }
+
+    // Verificar que el pedido pertenezca a la producción y esté en ELABORACION
+    const pedido = await myPool.query(
+      `SELECT estado
+     FROM pedidos
+     WHERE id_pedido = $1
+     AND id_produccion = $2`,
+      [id_pedido, id_produccion],
+    );
+
+    if (pedido.rows.length === 0) {
+      throw errorHttp(404, "No se encontró el pedido en la producción");
+    }
+
+    if (
+      (pronto && pedido.rows[0].estado !== "ELABORACION") ||
+      (!pronto && !["ELABORACION", "LISTO"].includes(pedido.rows[0].estado))
+    ) {
+      throw errorHttp(
+        409,
+        "No se puede modificar el producto en el estado actual del pedido",
+      );
+    }
+
+    // Actualiza el producto si pertenece al pedido y a la producción
+    const res = await myPool.query(
+      `UPDATE pedido_productos
+       SET pronto = $4
+       FROM pedidos
+       WHERE pedido_productos.id_pedido = $1
+       AND pedido_productos.id_producto = $2
+       AND pedidos.id_pedido = pedido_productos.id_pedido
+       AND pedidos.id_produccion = $3`,
+      [id_pedido, id_producto, id_produccion, pronto],
+    );
+
     if (res.rowCount === 0) {
       return false;
     }
+
     if (!pronto) {
       await myPool.query(
         "UPDATE pedidos SET estado = 'ELABORACION' WHERE id_pedido = $1 AND estado = 'LISTO'",
