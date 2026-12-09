@@ -1,0 +1,113 @@
+<ion-content>
+  <ion-title>Detalle del pedido</ion-title>
+
+  @if (pedido(); as pedido) {
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
+      <ion-card-subtitle>Estado: {{ pedido.estado }}</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-list>
+        <ion-item>
+          <ion-label>Cliente</ion-label>
+          <ion-text>{{ nombreCliente(pedido.id_cliente)}}</ion-text>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Fecha de creación</ion-label>
+          <ion-text>{{ formatearFecha(pedido.fecha_creacion) }}</ion-text>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Fecha de entrega</ion-label>
+          <ion-text>{{ formatearFecha(pedido.fecha_entrega) }}</ion-text>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Fecha de entrega efectiva</ion-label>
+          <ion-text> {{ formatearFecha(pedido.fecha_entregado) }} </ion-text>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Productos</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-list>
+        @for (producto of pedido.productos; track producto.id_producto) {
+        <ion-item>
+          <ion-label>
+            <h2>{{ nombreProducto(producto.id_producto) }}</h2>
+            <p>Cantidad: {{ producto.cantidad }}</p>
+            <p>Precio unitario: ${{ producto.precio_unitario }}</p>
+          </ion-label>
+
+          <ion-text slot="end"> ${{ producto.importe }} </ion-text>
+
+          @if (producto.pronto) {
+          <ion-text slot="end" color="success">Listo</ion-text>
+          } @else if (produccion()?.abierta === false) {
+          <ion-button slot="end" color="success" (click)="marcarProductoListo(producto.id_producto)">
+            Marcar como listo
+          </ion-button>
+          }
+        </ion-item>
+        }
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Información de pago</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-list>
+        <ion-item>
+          <ion-label>Importe total</ion-label>
+          <ion-text>$ {{ importeTotal() }}</ion-text>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Total pagado</ion-label>
+          <ion-text> ${{ totalPagado() }} </ion-text>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Saldo pendiente</ion-label>
+          <ion-text color="danger">${{ saldoPendiente() }}</ion-text>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
+        <ion-button expand="block" color="danger" (click)="volver()">Volver</ion-button>
+      </ion-col>
+      <ion-col>
+        <ion-button expand="block" color="primary" [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
+          >Editar</ion-button
+        >
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  } @else {
+  <ion-text>No se encontró el pedido</ion-text>
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="6">
+        <ion-button expand="block" color="danger" (click)="volver()">Volver</ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  }
+</ion-content>

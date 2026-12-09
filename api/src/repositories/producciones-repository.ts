@@ -1,7 +1,9 @@
 import { myPool } from "../db/database.ts";
 import type {
   Produccion,
+  ProduccionIngrediente,
   ProduccionInput,
+  ProduccionProducto,
   ProduccionUpdate,
 } from "../models/produccion-model.ts";
 import type { BaseRepository } from "./base-repo.ts";
@@ -69,6 +71,41 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
       ],
     );
     return resultado.rows[0] ?? null;
+  }
+
+  async getProductos(id_produccion: number): Promise<ProduccionProducto[]> {
+    const resultado = await myPool.query<ProduccionProducto>(
+      `SELECT p.id_producto, p.nombre, SUM(pp.cantidad)::int AS cantidad
+         FROM pedidos ped
+         JOIN pedido_productos pp ON pp.id_pedido = ped.id_pedido
+         JOIN productos p ON p.id_producto = pp.id_producto
+        WHERE ped.id_produccion = $1
+          AND ped.estado <> 'CANCELADO'
+        GROUP BY p.id_producto, p.nombre
+        ORDER BY p.nombre`,
+      [id_produccion],
+    );
+    return resultado.rows;
+  }
+
+  async getIngredientes(
+    id_produccion: number,
+  ): Promise<ProduccionIngrediente[]> {
+    const resultado = await myPool.query<ProduccionIngrediente>(
+      `SELECT i.id_ingrediente, i.nombre,
+              ROUND(SUM(pp.cantidad::numeric / p.cantidad_salida * pi.cantidad))::int AS cantidad
+         FROM pedidos ped
+         JOIN pedido_productos pp ON pp.id_pedido = ped.id_pedido
+         JOIN productos p ON p.id_producto = pp.id_producto
+         JOIN producto_ingredientes pi ON pi.id_producto = p.id_producto
+         JOIN ingredientes i ON i.id_ingrediente = pi.id_ingrediente
+        WHERE ped.id_produccion = $1
+          AND ped.estado <> 'CANCELADO'
+        GROUP BY i.id_ingrediente, i.nombre
+        ORDER BY i.nombre`,
+      [id_produccion],
+    );
+    return resultado.rows;
   }
 
   async delete(id_produccion: number): Promise<boolean> {

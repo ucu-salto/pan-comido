@@ -3,7 +3,16 @@
   
   </ion-header>
 
-  <ion-button class="ion-margin" routerLink="/admin/productos/crear">Nuevo producto</ion-button>
+  <div class="ion-text-end">
+    <ion-button
+      class="ion-margin"
+      color="success"
+      routerLink="/admin/productos/crear"
+      aria-label="Crear producto"
+    >
+      + Crear
+    </ion-button>
+  </div>
 
   @if (productosResource.isLoading()) {
   <p class="ion-padding">Cargando productos...</p>
@@ -32,14 +41,13 @@
 
           <div class="acciones">
             <ion-button
-              fill="clear"
+              fill="outline"
               [routerLink]="['/admin/productos', producto.id_producto]"
               [attr.aria-label]="'Ver ' + producto.nombre"
             >
               Ver
             </ion-button>
             <ion-button
-              fill="clear"
               color="primary"
               [routerLink]="['/admin/productos', producto.id_producto, 'editar']"
               [attr.aria-label]="'Editar ' + producto.nombre"
@@ -47,7 +55,6 @@
               Editar
             </ion-button>
             <ion-button
-              fill="clear"
               color="danger"
               [title]="producto.nombre"
               (click)="confirmarEliminacion(producto)"

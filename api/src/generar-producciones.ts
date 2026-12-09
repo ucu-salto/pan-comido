@@ -38,8 +38,10 @@ async function generarProducciones(): Promise<void> {
   const dias = leerDias();
 
   // Las fechas se calculan en PostgreSQL para no depender de la zona horaria de Node.
-  const objetivo = await myPool.query<{ fecha: string }>(
-    `SELECT to_char(CURRENT_DATE + dia, 'YYYY-MM-DD') AS fecha
+  // dia_semana: 0 = domingo, 1 = lunes, ..., 6 = sábado.
+  const objetivo = await myPool.query<{ fecha: string; dia_semana: number }>(
+    `SELECT to_char(CURRENT_DATE + dia, 'YYYY-MM-DD') AS fecha,
+            EXTRACT(DOW FROM CURRENT_DATE + dia)::int AS dia_semana
        FROM generate_series(0, $1::int - 1) AS dia`,
     [dias],
   );
@@ -55,7 +57,12 @@ async function generarProducciones(): Promise<void> {
 
   let creadas = 0;
 
-  for (const { fecha } of objetivo.rows) {
+  for (const { fecha, dia_semana } of objetivo.rows) {
+    if (dia_semana === 0) {
+      console.log(`- ${fecha}: domingo, no se genera producción`);
+      continue;
+    }
+
     if (fechasExistentes.has(fecha)) {
       console.log(`- ${fecha}: ya existe una producción, se omite`);
       continue;

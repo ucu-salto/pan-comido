@@ -14,7 +14,7 @@
       </ion-button>
     </ion-col>
     <ion-col size="auto">
-      <ion-button color="success" [routerLink]="'/admin/pedidos/crear'"> + Nuevo pedido </ion-button>
+      <ion-button color="success" [routerLink]="'/admin/pedidos/crear'"> + Crear </ion-button>
     </ion-col>
   </ion-row>
 
@@ -76,7 +76,7 @@
         <ion-card>
           <ion-card-header>
             <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
-            <ion-card-subtitle>Cliente #{{ pedido.id_cliente }}</ion-card-subtitle>
+            <ion-card-subtitle>{{ nombreCliente(pedido.id_cliente) }}</ion-card-subtitle>
           </ion-card-header>
 
           <ion-card-content>
@@ -90,7 +90,7 @@
                     expand="block"
                     fill="outline"
                     color="primary"
-                    [routerLink]="'/admin/pedidos/' + pedido.id_pedido"
+                    [routerLink]="'/admin/pedidos/producciones/' + pedido.id_produccion + '/pedidos/' + pedido.id_pedido"
                   >
                     Ver detalle
                   </ion-button>

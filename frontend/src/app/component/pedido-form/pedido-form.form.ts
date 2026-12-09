@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
+import { Location } from '@angular/common';
 import {
   IonButton,
   IonCard,
@@ -41,6 +42,7 @@ export class PedidoFormForm {
   private clientesService = inject(ClientesService);
   private productosService = inject(ProductosService);
   private errorService = inject(ErrorService);
+  private locationService = inject(Location);
 
   public pedidoInicial = input<PedidoInput>({
     id_cliente: 0,
@@ -178,7 +180,7 @@ export class PedidoFormForm {
     });
   }
 
-  public cancelarFormulario(): void {
-    this.cancelar.emit();
+  public cancelarFormulario() {
+    this.locationService.back();
   }
 }

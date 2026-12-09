@@ -75,6 +75,11 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
     pedidos: [],
     limpiar: async () => {
       for (const id_pedido of datos.pedidos) {
+        // delete solo borra pedidos INGRESADO, asi que se deja asi antes de borrar
+        await myPool.query(
+          "UPDATE pedidos SET estado = 'INGRESADO' WHERE id_pedido = $1",
+          [id_pedido],
+        );
         await pagosRepository.delete(id_pedido, 1);
         await pedidosRepository.delete(id_pedido);
       }
@@ -103,6 +108,17 @@ export function inputPedido(datos: DatosDePrueba): PedidoInput {
       { id_producto: datos.id_producto2, cantidad: 2 },
     ],
   };
+}
+
+// Deja un pedido en el estado que pide el test, sin pasar por los triggers de produccion
+export async function ponerEstado(
+  id_pedido: number,
+  estado: string,
+): Promise<void> {
+  await myPool.query(
+    "UPDATE pedidos SET estado = $2::estado_pedido WHERE id_pedido = $1",
+    [id_pedido, estado],
+  );
 }
 
 export async function crearPedidoDePrueba(

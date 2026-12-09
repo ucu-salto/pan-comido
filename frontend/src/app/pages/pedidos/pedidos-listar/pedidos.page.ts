@@ -15,6 +15,7 @@ import {
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { RouterLink } from '@angular/router';
 import type { Pedido } from '../../../models/pedidos-models';
+import { ClientesService } from '../../../services/api/services/api/clientes.service';
 
 @Component({
   selector: 'app-pedidos',
@@ -37,6 +38,7 @@ import type { Pedido } from '../../../models/pedidos-models';
 })
 export class PedidosPage {
   private pedidosService = inject(PedidosService);
+  private clientesService = inject(ClientesService);
 
   public filtroVista = signal<'hoy' | 'futuros'>('hoy');
 
@@ -46,6 +48,16 @@ export class PedidosPage {
       return pedidos;
     },
   });
+
+  public clientesResource = resource({
+    loader: async () => await this.clientesService.getAll(),
+  });
+
+  public nombreCliente(id_cliente: number): string {
+    const cliente = this.clientesResource.value()?.find((cliente) => cliente.id_cliente === id_cliente);
+
+    return cliente?.nombre ?? `Cliente #${id_cliente}`;
+  }
 
   public pedidosDelDia = computed(() => {
     const hoy = new Date();
@@ -114,7 +126,7 @@ export class PedidosPage {
   }
 
   public estadoPedido(pedido: Pedido): string {
-    return pedido.fecha_entregado ? 'ENTREGADO' : 'ELABORACIÓN';
+    return pedido.fecha_entregado ? 'ENTREGADO' : pedido.estado;
   }
 
   public estadoPago(pedido: Pedido): string {
@@ -122,5 +134,10 @@ export class PedidosPage {
       return 'Pago';
     }
     return 'No pago';
+  }
+
+  // Recarga PedidosDetalle cada vez que se vuelve a entrar
+  ionViewWillEnter() {
+    this.pedidosResource.reload();
   }
 }
