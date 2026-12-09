@@ -1,5 +1,5 @@
+import { Location } from '@angular/common';
 import { Component, computed, inject, input, resource } from '@angular/core';
-import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
@@ -17,7 +17,7 @@ export class ClientesEditarPage {
 
   private clienteService = inject(ClientesService);
   private errorService = inject(ErrorService);
-  private router = inject(Router);
+  private location = inject(Location);
 
   private clienteVacio: Cliente = {
     id_cliente: 0,
@@ -48,13 +48,13 @@ export class ClientesEditarPage {
         NOTIFICATION_TYPES.INFO,
         'Cliente actualizado correctamente',
       );
-      this.router.navigate(['/admin/clientes']);
+      this.location.back();
     } catch (error) {
       this.errorService.addErrorFromError(error as Error);
     }
   }
 
   public handleCancelar(): void {
-    this.router.navigate(['/admin/clientes']);
+    this.location.back();
   }
 }

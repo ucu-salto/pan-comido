@@ -10,6 +10,10 @@ import { pagosRepository } from "../../src/repositories/pagos-repository.ts";
 import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
 import { produccionesRepository } from "../../src/repositories/producciones-repository.ts";
 import { build, type TestContext } from "../helper.js";
+import {
+  crearPedidoDePrueba as crearPedidoConProductos,
+  prepararDatos,
+} from "../pedidos-helper.ts";
 
 type PedidoDePrueba = {
   id_pedido: number;
@@ -130,6 +134,51 @@ test("POST /pagos/:id_pedido crea el siguiente pago", async (t) => {
   assert.equal(pago.metodo_pago, entrada.metodo_pago);
   assert.equal(pago.id_usuario, entrada.id_usuario);
   assert.ok(pago.fecha);
+});
+
+test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t) => {
+  const app = await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const pedido = await crearPedidoConProductos(datos);
+  datos.pedidos.push(pedido.id_pedido);
+  const entrada: PagoInput = {
+    importe: 20,
+    metodo_pago: "EFECTIVO",
+    id_usuario: datos.id_cliente,
+  };
+
+  const creado = await app.inject({
+    method: "POST",
+    url: `/pagos/${pedido.id_pedido}`,
+    payload: entrada,
+  });
+  assert.equal(creado.statusCode, 201);
+  assert.equal(
+    (await pedidosRepository.getById(pedido.id_pedido))?.saldo,
+    50,
+  );
+
+  const actualizado = await app.inject({
+    method: "PUT",
+    url: `/pagos/${pedido.id_pedido}/1`,
+    payload: { ...entrada, importe: 30 },
+  });
+  assert.equal(actualizado.statusCode, 200);
+  assert.equal(
+    (await pedidosRepository.getById(pedido.id_pedido))?.saldo,
+    40,
+  );
+
+  const eliminado = await app.inject({
+    method: "DELETE",
+    url: `/pagos/${pedido.id_pedido}/1`,
+  });
+  assert.equal(eliminado.statusCode, 204);
+  assert.equal(
+    (await pedidosRepository.getById(pedido.id_pedido))?.saldo,
+    70,
+  );
 });
 
 test("POST /pagos/:id_pedido valida el usuario registrante", async (t) => {

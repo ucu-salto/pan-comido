@@ -85,6 +85,93 @@ class PagosRepository {
     return mapearPago(resultado.rows[0]);
   }
 
+  async createByCliente(
+    id_cliente: number,
+    datos: PagoInput,
+    contexto: Pick<Pago, "fecha" | "id_usuario">,
+  ): Promise<Pago[]> {
+    const client = await myPool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      const pedidosRes = await client.query<{
+        id_pedido: number | string;
+        saldo: number | string;
+      }>(
+        `SELECT id_pedido, saldo
+         FROM pedidos
+         WHERE id_cliente = $1 AND saldo > 0
+         ORDER BY id_pedido ASC
+         FOR UPDATE`,
+        [id_cliente],
+      );
+
+      const pedidosPendientes = pedidosRes.rows.map((row) => ({
+        id_pedido: Number(row.id_pedido),
+        saldo: Number(row.saldo),
+      }));
+
+      const deudaTotal = pedidosPendientes.reduce(
+        (acc, pedido) => acc + pedido.saldo,
+        0,
+      );
+
+      if (pedidosPendientes.length === 0) {
+        throw new Error("El cliente no tiene pedidos con saldo pendiente");
+      }
+
+      if (datos.importe > deudaTotal) {
+        throw new Error(
+          `El importe (${datos.importe}) supera el saldo pendiente total (${deudaTotal})`,
+        );
+      }
+
+      let montoRestante = Number(datos.importe);
+      const pagosCreados: Pago[] = [];
+
+      for (const pedido of pedidosPendientes) {
+        if (montoRestante <= 0) break;
+
+        const montoAplicado = Math.min(montoRestante, pedido.saldo);
+
+        const numRes = await client.query<{ siguiente: number | string }>(
+          `SELECT COALESCE(MAX(numero_pago), 0) + 1 AS siguiente
+           FROM pagos
+           WHERE id_pedido = $1`,
+          [pedido.id_pedido],
+        );
+        const numeroPago = Number(numRes.rows[0].siguiente);
+
+        const pagoRes = await client.query<PagoRow>(
+          `INSERT INTO pagos
+           (id_pedido, numero_pago, importe, fecha, metodo_pago, id_usuario)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           RETURNING id_pedido, numero_pago, importe, fecha, metodo_pago, id_usuario`,
+          [
+            pedido.id_pedido,
+            numeroPago,
+            montoAplicado,
+            contexto.fecha,
+            datos.metodo_pago,
+            contexto.id_usuario,
+          ],
+        );
+
+        pagosCreados.push(mapearPago(pagoRes.rows[0]));
+        montoRestante = Number((montoRestante - montoAplicado).toFixed(2));
+      }
+
+      await client.query("COMMIT");
+      return pagosCreados;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async update(
     id_pedido: number,
     numero_pago: number,

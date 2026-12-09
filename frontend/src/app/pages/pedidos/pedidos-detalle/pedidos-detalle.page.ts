@@ -21,6 +21,7 @@ import { ClientesService } from '../../../services/api/services/api/clientes.ser
 import { ProductosService } from '../../../services/api/productos.service';
 import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ProduccionesService } from '../../../services/api/producciones.service';
 
 @Component({
   selector: 'app-pedidos-detalle',
@@ -50,13 +51,25 @@ export class PedidosDetallePage {
   private clientesService = inject(ClientesService);
   private productosService = inject(ProductosService);
   private loc = inject(Location);
+  private produccionesService = inject(ProduccionesService);
 
   public id_pedido = input.required<number>();
+  public id_produccion = input.required<number>();
 
   public pedidoResource = resource({
-    params: () => this.id_pedido(),
-    loader: async ({ params: id_pedido }) => {
-      return await this.pedidosService.getById(id_pedido);
+    params: () => ({
+      id_produccion: this.id_produccion(),
+      id_pedido: this.id_pedido(),
+    }),
+    loader: async ({ params }) => {
+      return await this.pedidosService.getByIdProduccion(params.id_produccion, params.id_pedido);
+    },
+  });
+
+  public produccionResource = resource({
+    params: () => this.id_produccion(),
+    loader: async ({ params: id_produccion }) => {
+      return await this.produccionesService.getById(id_produccion);
     },
   });
 
@@ -69,9 +82,10 @@ export class PedidosDetallePage {
   });
 
   public pedido = computed(() => this.pedidoResource.value() ?? null);
+  public produccion = computed(() => this.produccionResource.value() ?? null);
 
-  public totalPagado(importe: number, saldo: number): number {
-    return importe - saldo;
+  public totalPagado(): number {
+    return this.importeTotal() - (this.pedido()?.saldo ?? 0);
   }
 
   public formatearFecha(fecha: string | null): string {
@@ -95,6 +109,26 @@ export class PedidosDetallePage {
     const producto = this.productosResource.value()?.find((producto) => producto.id_producto === id_producto);
 
     return producto?.nombre ?? `Producto #${id_producto}`;
+  }
+
+  public importeTotal = computed(
+    () => this.pedido()?.productos.reduce((total, producto) => total + Number(producto.importe), 0) ?? 0,
+  );
+
+  public async marcarProductoListo(id_producto: number) {
+    const pedidoActual = this.pedido();
+
+    if (!pedidoActual) {
+      return;
+    }
+
+    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, true);
+
+    await this.pedidoResource.reload();
+  }
+
+  public saldoPendiente(): number {
+    return this.pedido()?.saldo ?? 0;
   }
 
   public volver() {

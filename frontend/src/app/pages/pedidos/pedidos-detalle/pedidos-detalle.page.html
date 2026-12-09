@@ -44,13 +44,20 @@
         @for (producto of pedido.productos; track producto.id_producto) {
         <ion-item>
           <ion-label>
-            <h2>{{nombreProducto(producto.id_producto)}}</h2>
+            <h2>{{ nombreProducto(producto.id_producto) }}</h2>
             <p>Cantidad: {{ producto.cantidad }}</p>
-            <p>Peso unitario: {{ producto.peso_unitario }} g</p>
             <p>Precio unitario: ${{ producto.precio_unitario }}</p>
           </ion-label>
 
-          <ion-text> ${{ producto.importe }} </ion-text>
+          <ion-text slot="end"> ${{ producto.importe }} </ion-text>
+
+          @if (producto.pronto) {
+          <ion-text slot="end" color="success">Listo</ion-text>
+          } @else if (produccion()?.abierta === false) {
+          <ion-button slot="end" color="success" (click)="marcarProductoListo(producto.id_producto)">
+            Marcar como listo
+          </ion-button>
+          }
         </ion-item>
         }
       </ion-list>
@@ -66,17 +73,17 @@
       <ion-list>
         <ion-item>
           <ion-label>Importe total</ion-label>
-          <ion-text>${{ pedido.importe }}</ion-text>
+          <ion-text>$ {{ importeTotal() }}</ion-text>
         </ion-item>
 
         <ion-item>
           <ion-label>Total pagado</ion-label>
-          <ion-text> ${{ totalPagado(pedido.importe, pedido.saldo) }} </ion-text>
+          <ion-text> ${{ totalPagado() }} </ion-text>
         </ion-item>
 
         <ion-item>
           <ion-label>Saldo pendiente</ion-label>
-          <ion-text color="danger">${{ pedido.saldo }}</ion-text>
+          <ion-text color="danger">${{ saldoPendiente() }}</ion-text>
         </ion-item>
       </ion-list>
     </ion-card-content>
