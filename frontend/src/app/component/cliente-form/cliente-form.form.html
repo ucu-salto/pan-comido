@@ -76,16 +76,16 @@
       </ion-col>
     </ion-row>
 
-    <ion-row class="ion-margin-top ion-justify-content-end">
-      <ion-col size="6" size-md="3">
-        <ion-button expand="block" color="medium" type="button" (click)="onCancel()">
+    <ion-row class="ion-margin-top">
+      <ion-col size="6">
+        <ion-button expand="block" color="danger" type="button" (click)="onCancel()">
           Cancelar
         </ion-button>
       </ion-col>
-      <ion-col size="6" size-md="3">
+      <ion-col size="6">
         <ion-button
           expand="block"
-          color="success"
+          color="primary"
           type="submit"
           [disabled]="clienteForm().invalid()"
         >
