@@ -27,11 +27,10 @@ export default fp(async (fastify) => {
     },
   );
 
-  // Devuelve una función que verifica que el usuario tenga alguno de los roles.
-  // Se usa después de authenticate, por ejemplo:
-  // onRequest: [fastify.authenticate, fastify.verificarRol(["ADMIN"])]
-  fastify.decorate("verificarRol", function (roles: Rol[]) {
+  // Devuelve un preHandler que verifica el token y que el usuario
+  fastify.decorate("tieneRol", function (...roles: Rol[]) {
     return async function (request: FastifyRequest, reply: FastifyReply) {
+      await request.jwtVerify();
       if (!roles.includes(request.user.rol)) {
         return reply.forbidden("No tenés permiso para esta acción");
       }
@@ -42,8 +41,8 @@ export default fp(async (fastify) => {
 declare module "fastify" {
   interface FastifyInstance {
     authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>;
-    verificarRol(
-      roles: Rol[],
+    tieneRol(
+      ...roles: Rol[]
     ): (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
