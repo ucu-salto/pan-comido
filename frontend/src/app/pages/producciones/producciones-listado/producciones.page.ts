@@ -3,17 +3,16 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { Produccion } from '../../../models/produccion.model';
-import { AlertController, IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { AlertController, IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent } from '@ionic/angular';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { environment } from '../../../../environments/environment';
-
 
 @Component({
   selector: 'app-get-all',
   templateUrl: './producciones.page.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, RouterLink, IonContent, IonTitle, IonHeader, IonToolbar, IonCardTitle, IonCard, IonCardContent, IonButton, IonButtons, IonCardHeader],
+  imports: [CommonModule, RouterLink, IonContent, IonCardTitle, IonCard, IonCardContent, IonButton, IonCardHeader],
 })
 export class ListarProducciones implements OnInit {
   private produccionesService = inject(ProduccionesService)
