@@ -16,4 +16,10 @@ export const pedidosRoutes: Routes = [
     path: 'crear',
     loadComponent: () => import('../pages/pedidos/pedidos-crear/pedidos-crear.page').then((m) => m.PedidosCrearPage),
   },
+  {
+    title: 'Detalle del pedido',
+    path: ':id_pedido/detalle',
+    loadComponent: () =>
+      import('../pages/pedidos/pedidos-detalle/pedidos-detalle.page').then((m) => m.PedidosDetallePage),
+  },
 ];
