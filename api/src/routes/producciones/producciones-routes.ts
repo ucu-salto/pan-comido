@@ -3,8 +3,10 @@ import {
   Type,
 } from "@fastify/type-provider-typebox";
 import {
+  ProduccionIngredienteSchema,
   ProduccionInputSchema,
   ProduccionParamsSchema,
+  ProduccionProductoSchema,
   ProduccionSchema,
   ProduccionUpdateSchema,
 } from "../../models/produccion-model.ts";
@@ -38,6 +40,42 @@ const producciones: FastifyPluginAsyncTypebox = async (
       );
       if (!produccion) return reply.notFound("Producción no encontrada");
       return produccion;
+    },
+  });
+
+  fastify.get("/:id_produccion/productos", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Listar los productos pedidos para una producción",
+      params: ProduccionParamsSchema,
+      response: { 200: Type.Array(ProduccionProductoSchema) },
+    },
+    handler: async function (request, reply) {
+      const produccion = await produccionesRepository.getById(
+        request.params.id_produccion,
+      );
+      if (!produccion) return reply.notFound("Producción no encontrada");
+      return await produccionesRepository.getProductos(
+        request.params.id_produccion,
+      );
+    },
+  });
+
+  fastify.get("/:id_produccion/ingredientes", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Listar los ingredientes necesarios para una producción",
+      params: ProduccionParamsSchema,
+      response: { 200: Type.Array(ProduccionIngredienteSchema) },
+    },
+    handler: async function (request, reply) {
+      const produccion = await produccionesRepository.getById(
+        request.params.id_produccion,
+      );
+      if (!produccion) return reply.notFound("Producción no encontrada");
+      return await produccionesRepository.getIngredientes(
+        request.params.id_produccion,
+      );
     },
   });
 
