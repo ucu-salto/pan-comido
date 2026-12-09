@@ -1,14 +1,3 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Producciones</ion-title>
-    <ion-buttons slot="end">
-      <ion-button color="primary" routerLink="/admin/producciones/crear">
-        + Crear
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content class="ion-padding">
   @for (prod of produccionesResource.value() || []; track prod.id_produccion) {
     <ion-card>
@@ -45,7 +34,7 @@
             (click)="Eliminar(prod)">
 
             
- 
+
             Eliminar
           </ion-button>
         </div>
@@ -54,5 +43,14 @@
   } @empty {
     <p>Todavia no se han registrado producciones.</p>
   }
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-button size="auto" expand = "block" color="success" routerLink="/admin/producciones/crear">
+      <ion-icon name="add" style="min-width: auto; width: auto; --padding-start: 14px; --padding-end: 14px;" class="ion-margin-end"></ion-icon>
+      +       
+      Crear
+    </ion-button>
+  </ion-fab>
+
 </ion-content>
+
 
