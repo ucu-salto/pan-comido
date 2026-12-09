@@ -1,117 +1,214 @@
 import assert from "node:assert/strict";
-import sensible from "@fastify/sensible";
-import Fastify from "fastify";
+import { randomBytes } from "node:crypto";
 import { test } from "node:test";
-import type { TestContext } from "../helper.js";
+import type { ClienteInput } from "../../src/models/clientes-model.ts";
+import type { PedidoInput } from "../../src/models/pedido-model.ts";
 import type { Pago, PagoInput } from "../../src/models/pagos-model.ts";
-import pagosRoutes from "../../src/routes/pagos/pagos-routes.ts";
+import type { ProduccionInput } from "../../src/models/produccion-model.ts";
+import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
 import { pagosRepository } from "../../src/repositories/pagos-repository.ts";
+import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
+import { produccionesRepository } from "../../src/repositories/producciones-repository.ts";
+import { build, type TestContext } from "../helper.js";
 
-async function buildPagosApp(t: TestContext) {
-  const app = Fastify();
-  app.register(sensible);
-  app.register(pagosRoutes, { prefix: "/pagos" });
-  await app.ready();
-  t.after(() => app.close());
-  return app;
-}
-
-const pagoEjemplo: Pago = {
-  id_pedido: 23,
-  numero_pago: 1,
-  importe: 50,
-  fecha: "2026-12-04T12:00:00.000Z",
-  metodo_pago: "DEBITO",
-  id_usuario: 7,
+type PedidoDePrueba = {
+  id_pedido: number;
+  id_usuario: number;
 };
 
-test("get/pagos/:id_pedido no requiere autenticación", async (t) => {
-  const originalGetById = pagosRepository.getById;
-  pagosRepository.getById = async () => pagoEjemplo;
-  t.after(() => {
-    pagosRepository.getById = originalGetById;
+async function crearPedidoDePrueba(t: TestContext): Promise<PedidoDePrueba> {
+  const aleatorio = randomBytes(10).toString("hex");
+  const clienteDatos: ClienteInput = {
+    username: aleatorio,
+    nombre: aleatorio,
+    email: `${aleatorio}@test.com`,
+    telefono: randomBytes(8).toString("hex"),
+  };
+  const cliente = await clientesRepository.create(clienteDatos);
+
+  const produccionDatos: ProduccionInput = {
+    fecha: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+  };
+  const produccion = await produccionesRepository.create(produccionDatos);
+
+  const pedidoDatos: PedidoInput = {
+    id_cliente: cliente.id_cliente,
+    id_produccion: produccion.id_produccion,
+    fecha_entrega: new Date(Date.now() + 86_400_000).toISOString(),
+    productos: [{ id_producto: 1, cantidad: 1 }],
+  };
+  const pedido = await pedidosRepository.create(pedidoDatos);
+
+  t.after(async () => {
+    const pagos = await pagosRepository.getByOrder(pedido.id_pedido);
+    for (const pago of pagos) {
+      await pagosRepository.delete(pago.id_pedido, pago.numero_pago);
+    }
+    await pedidosRepository.delete(pedido.id_pedido);
+    await produccionesRepository.delete(produccion.id_produccion);
+    await clientesRepository.delete(cliente.id_cliente);
   });
 
-  const app = await buildPagosApp(t);
-  const res = await app.inject({ url: `/pagos/${pagoEjemplo.id_pedido}` });
+  return { id_pedido: pedido.id_pedido, id_usuario: cliente.id_cliente };
+}
 
-  assert.equal(res.statusCode, 200);
-  assert.deepStrictEqual(JSON.parse(res.payload), [pagoEjemplo]);
-});
-
-test("get/pagos/:id_pedido devuelve 404 si no hay pagos", async (t) => {
-  const originalGetById = pagosRepository.getById;
-  pagosRepository.getById = async () => null;
-  t.after(() => {
-    pagosRepository.getById = originalGetById;
-  });
-
-  const app = await buildPagosApp(t);
-  const res = await app.inject({ url: `/pagos/${pagoEjemplo.id_pedido}` });
-
-  assert.equal(res.statusCode, 404);
-});
-
-test("post/pagos/:id_pedido", async (t) => {
-  const pagosPrevios: Pago[] = [pagoEjemplo];
-  const datosPago: PagoInput = {
+async function crearPagoDePrueba(pedido: PedidoDePrueba): Promise<Pago> {
+  const pagos = await pagosRepository.getByOrder(pedido.id_pedido);
+  const numero_pago =
+    pagos.reduce((maximo, pago) => Math.max(maximo, pago.numero_pago), 0) + 1;
+  const datos: PagoInput = {
     importe: 25,
-    metodo_pago: "CREDITO",
-    id_usuario: 7,
+    metodo_pago: "DEBITO",
+    id_usuario: pedido.id_usuario,
   };
-  const originalGetAll = pagosRepository.getAll;
-  const originalCreate = pagosRepository.create;
-  let datosRecibidos: PagoInput | undefined;
-  let contextoRecibido:
-    | Pick<Pago, "id_pedido" | "numero_pago" | "fecha" | "id_usuario">
-    | undefined;
+  return pagosRepository.create(datos, {
+    id_pedido: pedido.id_pedido,
+    numero_pago,
+    fecha: new Date().toISOString(),
+    id_usuario: pedido.id_usuario,
+  });
+}
 
-  pagosRepository.getAll = async () => pagosPrevios;
-  pagosRepository.create = async (datos, contexto) => {
-    datosRecibidos = datos;
-    contextoRecibido = contexto;
-    return { ...datos, ...contexto };
-  };
-  t.after(() => {
-    pagosRepository.getAll = originalGetAll;
-    pagosRepository.create = originalCreate;
+test("GET /pagos y GET /pagos/:id_pedido listan los pagos del repositorio", async (t) => {
+  const app = await build(t);
+  const pedido = await crearPedidoDePrueba(t);
+  const pagoCreado = await crearPagoDePrueba(pedido);
+
+  const todos = await app.inject({ url: "/pagos" });
+  const delPedido = await app.inject({ url: `/pagos/${pedido.id_pedido}` });
+  const pagosTotales: Pago[] = JSON.parse(todos.payload);
+
+  assert.equal(todos.statusCode, 200);
+  assert.equal(delPedido.statusCode, 200);
+  assert.ok(
+    pagosTotales.some(
+      (pago) =>
+        pago.id_pedido === pagoCreado.id_pedido &&
+        pago.numero_pago === pagoCreado.numero_pago,
+    ),
+  );
+  assert.deepStrictEqual(JSON.parse(delPedido.payload), [pagoCreado]);
+});
+
+test("GET /pagos/:id_pedido/:numero_pago encuentra y rechaza pagos inexistentes", async (t) => {
+  const app = await build(t);
+  const pedido = await crearPedidoDePrueba(t);
+  const pago = await crearPagoDePrueba(pedido);
+
+  const encontrado = await app.inject({
+    url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+  });
+  const inexistente = await app.inject({
+    url: `/pagos/${pago.id_pedido}/2000000000`,
   });
 
-  const app = await buildPagosApp(t);
+  assert.equal(encontrado.statusCode, 200);
+  assert.deepStrictEqual(JSON.parse(encontrado.payload), pago);
+  assert.equal(inexistente.statusCode, 404);
+});
+
+test("POST /pagos/:id_pedido crea el siguiente pago", async (t) => {
+  const app = await build(t);
+  const pedido = await crearPedidoDePrueba(t);
+  const entrada: PagoInput = {
+    importe: 35,
+    metodo_pago: "CREDITO",
+    id_usuario: pedido.id_usuario,
+  };
+
   const res = await app.inject({
     method: "POST",
-    url: `/pagos/${pagoEjemplo.id_pedido}`,
-    payload: datosPago,
+    url: `/pagos/${pedido.id_pedido}`,
+    payload: entrada,
   });
-  const pagoCreado: Pago = JSON.parse(res.payload);
+  const pago: Pago = JSON.parse(res.payload);
 
   assert.equal(res.statusCode, 201);
-  assert.deepStrictEqual(datosRecibidos, datosPago);
-  assert.equal(contextoRecibido?.id_pedido, pagoEjemplo.id_pedido);
-  assert.equal(contextoRecibido?.numero_pago, 2);
-  assert.equal(contextoRecibido?.id_usuario, pagoEjemplo.id_usuario);
-  assert.ok(contextoRecibido?.fecha);
-  assert.deepStrictEqual(pagoCreado, { ...datosPago, ...contextoRecibido });
+  assert.equal(pago.id_pedido, pedido.id_pedido);
+  assert.equal(pago.numero_pago, 1);
+  assert.equal(pago.importe, entrada.importe);
+  assert.equal(pago.metodo_pago, entrada.metodo_pago);
+  assert.equal(pago.id_usuario, entrada.id_usuario);
+  assert.ok(pago.fecha);
 });
 
-test("post/pagos/:id_pedido requiere id_usuario", async (t) => {
-  const originalCreate = pagosRepository.create;
-  let seCreoPago = false;
-  pagosRepository.create = async (datos, contexto) => {
-    seCreoPago = true;
-    return { ...datos, ...contexto };
-  };
-  t.after(() => {
-    pagosRepository.create = originalCreate;
-  });
+test("POST /pagos/:id_pedido valida el usuario registrante", async (t) => {
+  const app = await build(t);
+  const pedido = await crearPedidoDePrueba(t);
 
-  const app = await buildPagosApp(t);
   const res = await app.inject({
     method: "POST",
-    url: `/pagos/${pagoEjemplo.id_pedido}`,
+    url: `/pagos/${pedido.id_pedido}`,
     payload: { importe: 25, metodo_pago: "EFECTIVO" },
   });
 
   assert.equal(res.statusCode, 400);
-  assert.equal(seCreoPago, false);
+});
+
+test("PUT /pagos/:id_pedido/:numero_pago modifica y rechaza pagos inexistentes", async (t) => {
+  const app = await build(t);
+  const pedido = await crearPedidoDePrueba(t);
+  const pago = await crearPagoDePrueba(pedido);
+  const entrada: PagoInput = {
+    importe: 40,
+    metodo_pago: "CREDITO",
+    id_usuario: pedido.id_usuario,
+  };
+
+  const actualizado = await app.inject({
+    method: "PUT",
+    url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+    payload: entrada,
+  });
+  const inexistente = await app.inject({
+    method: "PUT",
+    url: `/pagos/${pago.id_pedido}/2000000000`,
+    payload: entrada,
+  });
+
+  assert.equal(actualizado.statusCode, 200);
+  assert.equal(JSON.parse(actualizado.payload).importe, entrada.importe);
+  assert.equal(JSON.parse(actualizado.payload).metodo_pago, entrada.metodo_pago);
+  assert.equal(inexistente.statusCode, 404);
+});
+
+test("PATCH /pagos/:id_pedido/:numero_pago edita y rechaza pagos inexistentes", async (t) => {
+  const app = await build(t);
+  const pedido = await crearPedidoDePrueba(t);
+  const pago = await crearPagoDePrueba(pedido);
+  const importe = 45;
+
+  const actualizado = await app.inject({
+    method: "PATCH",
+    url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+    payload: { importe },
+  });
+  const inexistente = await app.inject({
+    method: "PATCH",
+    url: `/pagos/${pago.id_pedido}/2000000000`,
+    payload: { importe },
+  });
+
+  assert.equal(actualizado.statusCode, 200);
+  assert.equal(JSON.parse(actualizado.payload).importe, importe);
+  assert.equal(JSON.parse(actualizado.payload).metodo_pago, pago.metodo_pago);
+  assert.equal(inexistente.statusCode, 404);
+});
+
+test("DELETE /pagos/:id_pedido/:numero_pago elimina y rechaza pagos inexistentes", async (t) => {
+  const app = await build(t);
+  const pedido = await crearPedidoDePrueba(t);
+  const pago = await crearPagoDePrueba(pedido);
+
+  const eliminado = await app.inject({
+    method: "DELETE",
+    url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+  });
+  const inexistente = await app.inject({
+    method: "DELETE",
+    url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+  });
+
+  assert.equal(eliminado.statusCode, 204);
+  assert.equal(inexistente.statusCode, 404);
 });
