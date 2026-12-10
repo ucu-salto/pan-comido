@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular/ion-content';
-import { IonTitle } from '@ionic/angular';
+import { AlertController, IonButton, IonCard, IonCardContent, IonTitle } from '@ionic/angular';
 import { UsuariosService } from '../../../services/api/usuarios.service';
 import { Usuario, UsuarioInput } from '../../../models/usuarios-models';
 import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.form';
@@ -12,13 +12,14 @@ import { NOTIFICATION_TYPES } from '../../../models/notifications';
   selector: 'app-usuarios-editar',
   templateUrl: './usuarios-editar.page.html',
   styleUrls: ['./usuarios-editar.page.scss'],
-  imports: [IonContent, IonTitle, UsuarioFormForm],
+  imports: [IonContent, IonTitle, IonButton, IonCard, IonCardContent, UsuarioFormForm],
 })
 export class UsuariosEditarPage {
   public id_usuario = input.required<number>();
   private usuariosService = inject(UsuariosService);
   private router = inject(Router);
   private errorService = inject(ErrorService);
+  private alertController = inject(AlertController);
 
   private usuarioResource = resource({
     params: () => {
@@ -51,6 +52,41 @@ export class UsuariosEditarPage {
       await this.router.navigate(['/admin/usuarios']);
     } catch (error: any) {
       this.errorService.addErrorFromError(error);
+    }
+  }
+
+  // Desactiva o reactiva al usuario. No borra nada: conserva su información e historial.
+  public async confirmarCambioEstado(usuario: Usuario): Promise<void> {
+    const desactivar = usuario.activo;
+    const accion = desactivar ? 'desactivar' : 'activar';
+    const alert = await this.alertController.create({
+      header: desactivar ? 'Confirmar desactivación' : 'Confirmar activación',
+      message: desactivar
+        ? `¿Querés desactivar a ${usuario.username}? No va a poder acceder al sistema, pero se conserva su información y su historial.`
+        : `¿Querés activar a ${usuario.username}? Va a poder volver a acceder al sistema.`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: desactivar ? 'Desactivar' : 'Activar', role: 'confirm' },
+      ],
+    });
+
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'confirm') {
+      return;
+    }
+
+    try {
+      await this.usuariosService.updateStatus(usuario.id_usuario, !desactivar);
+      this.usuarioResource.reload();
+    } catch (error) {
+      console.error(`Error al ${accion} el usuario:`, error);
+      const errorAlert = await this.alertController.create({
+        header: `No se pudo ${accion}`,
+        message: 'No se realizaron cambios',
+        buttons: ['Aceptar'],
+      });
+      await errorAlert.present();
     }
   }
 

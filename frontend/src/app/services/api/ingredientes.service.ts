@@ -7,10 +7,7 @@ import { firstValueFrom } from 'rxjs';
 @Service()
 export class IngredientesService implements BaseApi<Ingrediente> {
   private http = inject(HttpClient);
-  private url = 'http://localhost:3000/Ingredientes'; 
-  // no se que paso aca, esto ya lo habia arreglado en un merge pero lo volviste para atras
-  // en la api colocaste con mayuscula Ingredientes, si consultas en la url con minuscula
-  // nunca va a encontrar elementos, lo arreglo pero no lo pongas con minuscula denuevo plz
+  private url = 'http://localhost:3000/Ingredientes'; // no toques mas esto por favor
 
   getAll(): Promise<Ingrediente[]> {
     return firstValueFrom(this.http.get<Ingrediente[]>(this.url));
