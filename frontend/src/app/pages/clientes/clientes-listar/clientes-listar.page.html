@@ -3,7 +3,8 @@
     <ion-row class="ion-justify-content-end">
       <ion-col size="auto">
         <ion-button fill="solid" color="success" routerLink="crear">
-          + Crear
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Crear
         </ion-button>
       </ion-col>
     </ion-row>
@@ -23,22 +24,40 @@
               <p><strong>Saldo:</strong> ${{ cliente.saldo }}</p>
 
               <ion-row class="ion-margin-top">
-                <ion-col size="6">
+                <ion-col size="12" size-sm="6">
                   <ion-button
                     expand="block"
+                    size="small"
                     color="primary"
                     [routerLink]="[cliente.id_cliente, 'editar']"
                   >
+                    <ion-icon slot="start" name="create-outline"></ion-icon>
                     Editar
                   </ion-button>
                 </ion-col>
-                <ion-col size="6">
+
+                <ion-col size="12" size-sm="6">
                   <ion-button
                     expand="block"
+                    size="small"
                     color="danger"
                     (click)="handleEliminar(cliente.id_cliente)"
                   >
+                    <ion-icon slot="start" name="trash-outline"></ion-icon>
                     Eliminar
+                  </ion-button>
+                </ion-col>
+
+                <ion-col size="12">
+                  <ion-button
+                    expand="block"
+                    size="small"
+                    fill="outline"
+                    color="primary"
+                    [routerLink]="[cliente.id_cliente]"
+                  >
+                    <ion-icon slot="start" name="eye-outline"></ion-icon>
+                    Ver
                   </ion-button>
                 </ion-col>
               </ion-row>
