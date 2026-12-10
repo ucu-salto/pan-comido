@@ -9,6 +9,27 @@ type RefreshDecodificado = {
 };
 
 class AuthRepository {
+  // Igual que usernameLogin, pero busca al cliente por su teléfono.
+  // clientes.id_cliente es el mismo id que usuarios.id_usuario.
+  async telefonoLogin(
+    telefono: string,
+    password: string,
+  ): Promise<Usuario | null> {
+    const res = await myPool.query(
+      `SELECT u.* FROM usuarios u
+       JOIN clientes cl ON cl.id_cliente = u.id_usuario
+       JOIN credenciales c ON c.id_usuario = u.id_usuario
+       WHERE cl.telefono = $1
+         AND u.activo
+         AND c.password_hash = crypt($2, c.password_hash)`,
+      [telefono, password],
+    );
+    if (res.rows.length === 0) {
+      return null;
+    }
+    return res.rows[0];
+  }
+
   async usernameLogin(
     username: string,
     password: string,
