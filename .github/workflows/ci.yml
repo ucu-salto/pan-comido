@@ -22,3 +22,49 @@ jobs:
             --redact \
             --verbose \
             --no-banner
+  api-tests:
+    name: API · tests (Postgres 18)
+    runs-on: ubuntu-latest
+    env:                         # valores DE PRUEBA, no reales
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: pancomido
+      PGPORT: "5432"
+      FRONT_URL: http://localhost:4200
+      FASTIFY_SECRET: solo-para-ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Crear .env de CI
+        run: |
+          cat > .env <<EOF
+          PGHOST=$PGHOST
+          PGUSER=$PGUSER
+          PGPASSWORD=$PGPASSWORD
+          PGDATABASE=$PGDATABASE
+          PGPORT=$PGPORT
+          FRONT_URL=$FRONT_URL
+          FASTIFY_SECRET=$FASTIFY_SECRET
+          EOF
+      - name: Levantar Postgres 18 con los scripts del repo
+        run: docker compose up -d --wait database
+
+      - name: Instalar Node 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: api
+        run: npm ci
+
+      - name: Ejecutar tests
+        working-directory: api
+        run: npm test
+
+      - name: Logs de la base (si falló)
+        if: failure()
+        run: docker compose logs database
