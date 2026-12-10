@@ -1,21 +1,81 @@
 <ion-content class="ion-padding">
-  @if (cliente(); as c) {
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>{{ c.nombre }}</ion-card-title>
-        <ion-card-subtitle>@{{ c.username }}</ion-card-subtitle>
-      </ion-card-header>
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-md="8" offset-md="2">
+        @if (cliente(); as c) {
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>{{ c.nombre }}</ion-card-title>
+              <ion-card-subtitle>@{{ c.username }}</ion-card-subtitle>
+            </ion-card-header>
 
-      <ion-card-content>
-        <p><strong>ID:</strong> {{ c.id_cliente }}</p>
-        <p><strong>Nombre:</strong> {{ c.nombre }}</p>
-        <p><strong>Username:</strong> {{ c.username }}</p>
-        <p><strong>Email:</strong> {{ c.email }}</p>
-        <p><strong>Teléfono:</strong> {{ c.telefono }}</p>
-        <p><strong>Saldo:</strong> {{ c.saldo }}</p>
+            <ion-card-content>
+              <p><strong>ID:</strong> {{ c.id_cliente }}</p>
+              <p><strong>Email:</strong> {{ c.email }}</p>
+              <p><strong>Teléfono:</strong> {{ c.telefono }}</p>
+              <p><strong>Saldo:</strong> ${{ c.saldo }}</p>
+              <p>
+                <strong>Último pedido no cancelado:</strong>
+                {{ c.ultimo_pedido ? (c.ultimo_pedido | date: 'dd/MM/yyyy HH:mm') : 'Sin pedidos' }}
+              </p>
+              <p>
+                <strong>Último pago:</strong>
+                {{ c.ultimo_pago ? (c.ultimo_pago | date: 'dd/MM/yyyy HH:mm') : 'Sin pagos' }}
+              </p>
 
-        <ion-button color="light" (click)="volver()">Volver</ion-button>
-      </ion-card-content>
-    </ion-card>
-  }
+              <ion-row class="ion-margin-top">
+                <ion-col size="6">
+                  <ion-button expand="block" color="medium" (click)="volver()">
+                    <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+                    Volver
+                  </ion-button>
+                </ion-col>
+
+                <ion-col size="6">
+                  <ion-button
+                    expand="block"
+                    color="primary"
+                    [routerLink]="['/admin/clientes', c.id_cliente, 'editar']"
+                  >
+                    <ion-icon slot="start" name="create-outline"></ion-icon>
+                    Editar
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card class="ion-margin-top">
+            <ion-card-header>
+              <ion-card-title>Pedidos del cliente</ion-card-title>
+            </ion-card-header>
+
+            <ion-card-content>
+              @for (pedido of pedidos(); track pedido.id_pedido) {
+                <ion-row class="ion-margin-bottom">
+                  <ion-col size="12">
+                    <p><strong>Pedido #{{ pedido.id_pedido }}</strong></p>
+                  </ion-col>
+
+                  <ion-col size="12" size-sm="6">
+                    <p><strong>Estado:</strong> {{ pedido.estado }}</p>
+                    <p><strong>Importe:</strong> ${{ pedido.importe }}</p>
+                  </ion-col>
+
+                  <ion-col size="12" size-sm="6" class="ion-text-sm-end">
+                    <p><strong>Fecha del pedido:</strong> {{ pedido.fecha_creacion | date:'dd/MM/yyyy' }}</p>
+                    <p><strong>Fecha de entrega:</strong> {{ pedido.fecha_entrega | date:'dd/MM/yyyy' }}</p>
+                  </ion-col>
+                </ion-row>
+              } @empty {
+                <p>Este cliente no tiene pedidos realizados.</p>
+              }
+            </ion-card-content>
+          </ion-card>
+        } @else {
+          <p>Cargando cliente...</p>
+        }
+      </ion-col>
+    </ion-row>
+  </ion-grid>
 </ion-content>

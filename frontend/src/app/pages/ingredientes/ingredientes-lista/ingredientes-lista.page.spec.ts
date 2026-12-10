@@ -1,8 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { IngredientesListaPage } from './ingredientes-lista.page';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
+
+import { IngredientesListaPage } from './ingredientes-lista.page';
 
 describe('IngredientesListaPage', () => {
   let component: IngredientesListaPage;
@@ -39,7 +41,9 @@ describe('IngredientesListaPage', () => {
     const botonCrear = fixture.nativeElement.querySelector('ion-button[href="/admin/ingredientes/crear"]');
 
     expect(botonCrear).toBeTruthy();
-    expect(botonCrear.textContent).toContain('Nuevo');
+    expect(botonCrear.textContent).toContain('Crear');
+    expect(botonCrear.getAttribute('color')).toBe('success');
+    expect(botonCrear.closest('ion-row').classList).toContain('ion-justify-content-end');
   });
 
   it('muestra una card por cada ingrediente con su nombre como título', async () => {

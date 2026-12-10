@@ -12,7 +12,10 @@
         <ion-card>
           <ion-card-header>
             <ion-card-title>{{usuario.nombre}}</ion-card-title>
-            <ion-card-subtitle>ID: {{ usuario.id_usuario }}</ion-card-subtitle>
+            <ion-card-subtitle
+              >ID: {{ usuario.id_usuario }} ·
+              {{ usuario.activo ? 'Activo' : 'Desactivado' }}</ion-card-subtitle
+            >
           </ion-card-header>
 
           <ion-card-content>

@@ -61,3 +61,15 @@ test("POST /ingredientes con nombre vacio devuelve 400", async (t) => {
 
   assert.strictEqual(res.statusCode, 400);
 });
+
+test("POST /ingredientes con nombre de solo espacios devuelve 400", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/Ingredientes",
+    payload: { nombre: "   " },
+  });
+
+  assert.strictEqual(res.statusCode, 400);
+});

@@ -3,8 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { ProduccionInput } from '../../../models/produccion.model';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
-import { ProduccionFormComponent } from '../../../component/producciones-form/produccion-form.component';
+import { IonButton, IonContent, IonToolbar,  } from '@ionic/angular';
+
 
 
 @Component({
@@ -12,26 +12,37 @@ import { ProduccionFormComponent } from '../../../component/producciones-form/pr
   templateUrl: 'crear-producciones.page.html',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [ProduccionFormComponent, FormsModule, RouterLink, IonTitle, IonHeader, IonToolbar, IonContent],
+  imports: [ FormsModule, RouterLink, IonContent, IonToolbar, IonButton,  ],
 })
 export class Crear {
   private produccionesService = inject(ProduccionesService);
   private router = inject(Router);
 
-  datosGenericos: ProduccionInput = {
-    fecha: new Date().toISOString().split('T')[0],
-    numero: 1,
-    inicio: 0,
-    abierta: true,
+    datosGenericos: ProduccionInput = {
+    fecha: '', // Empieza vacío para obligar a elegir una fecha (o dejalo con la de hoy si preferís)
   };
 
-  async Guardar(datos: ProduccionInput) 
-  {
+  onFechaInput(event: any) {
+    this.datosGenericos.fecha = event.detail.value ?? '';
+  }
+
+  async Guardar(datos: ProduccionInput) {
+    if (!datos.fecha || datos.fecha.trim() === '') {
+      return;
+    }
+
+    try {
       await this.produccionesService.create(datos);
       this.router.navigate(['/admin/producciones']);
+    } catch (err) {
+      console.error('Error al guardar producción:', err);
+    }
   }
-  Cancelar()
+
+    Cancelar()
   {
     this.router.navigate(["/admin/producciones"]);
   }
+
 }
+

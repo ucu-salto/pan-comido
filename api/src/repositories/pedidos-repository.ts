@@ -134,6 +134,31 @@ export const pedidosRepository = {
     return armarPedido(pedido.rows[0], lineas.rows);
   },
 
+  async getByIdCliente(id_cliente: number): Promise<Pedido[]> {
+    const pedidos = await myPool.query(
+      `SELECT *
+       FROM pedidos
+       WHERE id_cliente = $1
+       AND fecha_creacion >= NOW() - INTERVAL '30 days'
+       ORDER BY fecha_creacion DESC`,
+      [id_cliente],
+    );
+
+    const ids = pedidos.rows.map((p) => p.id_pedido);
+
+    const lineas = await myPool.query(
+      "SELECT * FROM pedido_productos WHERE id_pedido = ANY($1)",
+      [ids],
+    );
+
+    return pedidos.rows.map((p) =>
+      armarPedido(
+        p,
+        lineas.rows.filter((l) => l.id_pedido === p.id_pedido),
+      ),
+    );
+  },
+
   async create(datos: PedidoInput): Promise<Pedido> {
     const client = await myPool.connect();
     let id_pedido: number;

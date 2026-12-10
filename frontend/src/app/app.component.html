@@ -17,8 +17,10 @@
                 button
                 routerLink="/admin/productos"
                 routerLinkActive="selected"
+                #rlaProductos="routerLinkActive"
                 detail="false"
               >
+                <ion-icon slot="start" name="pricetags-outline" [color]="rlaProductos.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
                 <ion-label>Productos</ion-label>
               </ion-item>
 
@@ -26,8 +28,10 @@
                 button
                 routerLink="/admin/usuarios"
                 routerLinkActive="selected"
+                #rlaUsuarios="routerLinkActive"
                 detail="false"
               >
+                <ion-icon slot="start" name="people-outline" [color]="rlaUsuarios.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
                 <ion-label>Usuarios</ion-label>
               </ion-item>
 
@@ -35,8 +39,10 @@
                 button
                 routerLink="/admin/ingredientes"
                 routerLinkActive="selected"
+                #rlaIngredientes="routerLinkActive"
                 detail="false"
               >
+                <ion-icon slot="start" name="restaurant-outline" [color]="rlaIngredientes.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
                 <ion-label>Ingredientes</ion-label>
               </ion-item>
 
@@ -44,8 +50,10 @@
                 button
                 routerLink="/admin/clientes"
                 routerLinkActive="selected"
+                #rlaClientes="routerLinkActive"
                 detail="false"
               >
+                <ion-icon slot="start" name="person-outline" [color]="rlaClientes.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
                 <ion-label>Clientes</ion-label>
               </ion-item>
 
@@ -53,8 +61,10 @@
                 button
                 routerLink="/admin/deudores"
                 routerLinkActive="selected"
+                #rlaDeudores="routerLinkActive"
                 detail="false"
               >
+                <ion-icon slot="start" name="wallet-outline" [color]="rlaDeudores.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
                 <ion-label>Deudores</ion-label>
               </ion-item>
 
@@ -62,8 +72,10 @@
                 button
                 routerLink="/admin/producciones"
                 routerLinkActive="selected"
+                #rlaProducciones="routerLinkActive"
                 detail="false"
               >
+                <ion-icon slot="start" name="server-outline" [color]="rlaProducciones.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
                 <ion-label>Producciones</ion-label>
               </ion-item>
 
@@ -71,8 +83,10 @@
                 button
                 routerLink="/admin/pedidos"
                 routerLinkActive="selected"
+                #rlaPedidos="routerLinkActive"
                 detail="false"
               >
+                <ion-icon slot="start" name="receipt-outline" [color]="rlaPedidos.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
                 <ion-label>Pedidos</ion-label>
               </ion-item>
 
@@ -81,9 +95,15 @@
           </ion-list>
 
           <div class="sidebar-bottom">
+            @if (nombreUsuario()) {
+              <ion-item lines="none" class="usuario-actual">
+                <ion-label>{{ nombreUsuario() }}</ion-label>
+                <ion-icon name="person-circle-outline" slot="end" aria-hidden="true"></ion-icon>
+              </ion-item>
+            }
             <ion-menu-toggle autoHide="false">
               @if (estaLogueado()) {
-                <ion-item button detail="false" (click)="logout()">
+                <ion-item button detail="false" class="cerrar-sesion" (click)="logout()">
                   <ion-label>Cerrar Sesión</ion-label>
                   <ion-icon name="log-out-outline" slot="end"></ion-icon>
                 </ion-item>

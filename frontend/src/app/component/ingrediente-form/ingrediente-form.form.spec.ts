@@ -3,18 +3,18 @@ import { TestBed } from '@angular/core/testing';
 
 import type { IngredienteInput } from '../../models/ingredientes.model';
 
-import { IngredienteFormForm } from './ingrediente-form.form';
+import { IngredienteFormComponent } from './ingrediente-form.form';
 
-describe('IngredienteFormForm', () => {
-  let component: IngredienteFormForm;
-  let fixture: ComponentFixture<IngredienteFormForm>;
+describe('IngredienteFormComponent', () => {
+  let component: IngredienteFormComponent;
+  let fixture: ComponentFixture<IngredienteFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [IngredienteFormForm],
+      imports: [IngredienteFormComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(IngredienteFormForm);
+    fixture = TestBed.createComponent(IngredienteFormComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('ingredienteInicial', { nombre: 'harina' });
     fixture.detectChanges();
@@ -63,5 +63,34 @@ describe('IngredienteFormForm', () => {
     botones.find((b) => b.textContent?.includes('Cancelar'))?.click();
 
     expect(cancelado).toBe(true);
+  });
+
+  it('el campo usa todos los tamaños de ion-col', () => {
+    const col: HTMLElement = fixture.nativeElement.querySelector('ion-input').closest('ion-col');
+
+    expect(col.getAttribute('size')).toBe('12');
+    for (const tamaño of ['size-sm', 'size-md', 'size-lg', 'size-xl']) {
+      expect(col.hasAttribute(tamaño)).toBe(true);
+    }
+  });
+
+  it('marca el campo como inválido y tocado para que Ionic lo pinte de rojo', () => {
+    component.ingredienteForm.nombre().value.set('');
+    component.ingredienteForm.nombre().markAsTouched();
+    fixture.detectChanges();
+
+    const ionInput: HTMLElement = fixture.nativeElement.querySelector('ion-input');
+    expect(ionInput.classList).toContain('ion-invalid');
+    expect(ionInput.classList).toContain('ion-touched');
+  });
+
+  it('mientras guarda deshabilita el botón Guardar', () => {
+    fixture.componentRef.setInput('guardando', true);
+    fixture.detectChanges();
+
+    const botones: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('ion-button'));
+    const guardar = botones.find((b) => b.getAttribute('type') === 'submit') as HTMLElement & { disabled: boolean };
+    expect(guardar.disabled).toBe(true);
+    expect(guardar.textContent).toContain('Guardando...');
   });
 });

@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import type { Usuario } from '../../models/usuarios-models';
+
 export interface LoginInput {
   username: string;
   password: string;
@@ -11,6 +13,13 @@ export interface LoginInput {
 // El refresh token viaja en una cookie httpOnly que maneja el navegador.
 export interface TokenResponse {
   token: string;
+}
+
+// Lo que viaja adentro del access token (lo arma la API al hacer login)
+export interface UsuarioToken {
+  id_usuario: number;
+  username: string;
+  rol: Usuario['rol'];
 }
 
 @Service()
@@ -27,11 +36,28 @@ export class AuthService {
     return localStorage.getItem('access_token');
   }
 
+  // Lee los datos del usuario logueado desde el access token.
+  // Devuelve null si no hay sesión o el token no se puede leer.
+  public getUsuario(): UsuarioToken | null {
+    const token = this.getToken();
+    if (!token) {
+      return null;
+    }
+    try {
+      // El token es header.payload.firma; el payload está en base64url
+      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(payload)) as UsuarioToken;
+    } catch {
+      return null;
+    }
+  }
+
   public async login(credenciales: LoginInput) {
     const respuesta = await firstValueFrom(
       this.httpClient.post<TokenResponse>(`${this.baseUrl}/login/username`, credenciales, { withCredentials: true }),
     );
     localStorage.setItem('access_token', respuesta.token);
+    localStorage.setItem('username', credenciales.username);
   }
 
   public refresh() {
@@ -51,6 +77,7 @@ export class AuthService {
 
   public async logout() {
     localStorage.removeItem('access_token');
+    localStorage.removeItem('username');
     // La cookie con el refresh token la manda el navegador
     await firstValueFrom(this.httpClient.post<void>(`${this.baseUrl}/logout`, {}, { withCredentials: true }));
   }

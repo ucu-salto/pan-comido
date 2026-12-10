@@ -21,6 +21,10 @@ export class PedidosService {
     const url = `${environment.apiUrl}/producciones/${id_produccion}/pedidos/${id_pedido}`;
     return firstValueFrom(this.httpClient.get<Pedido>(url));
   }
+  async getByIdCliente(id_cliente: number): Promise<Pedido[]> {
+    const url = `${environment.apiUrl}/clientes/${id_cliente}/pedidos`;
+    return firstValueFrom(this.httpClient.get<Pedido[]>(url));
+  }
   async create(entity: PedidoInput): Promise<Pedido> {
     const url = `${this.baseUrl}`;
     return firstValueFrom(this.httpClient.post<Pedido>(url, entity));
@@ -33,6 +37,10 @@ export class PedidosService {
     const url = `${this.baseUrl}/${id}`;
     await firstValueFrom(this.httpClient.delete(url));
     return true;
+  }
+  async cambiarEstado(id: number, estado: Pedido['estado']): Promise<Pedido> {
+    const url = `${this.baseUrl}/${id}/estado`;
+    return firstValueFrom(this.httpClient.patch<Pedido>(url, { estado }));
   }
   public async marcarProducto(
     id_produccion: number,

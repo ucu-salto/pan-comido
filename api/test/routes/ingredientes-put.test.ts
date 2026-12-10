@@ -4,6 +4,7 @@ import { build } from "../helper.js";
 import {
   crearIngredienteDePrueba,
   datosAleatorios,
+  ID_FUERA_DE_RANGO,
   ID_INEXISTENTE,
 } from "../ingredientes-helper.ts";
 import { ingredientesRepository } from "../../src/repositories/ingredientes-repository.ts";
@@ -95,6 +96,33 @@ test("PUT /ingredientes/:id_ingrediente con texto como id devuelve 400", async (
   const res = await app.inject({
     method: "PUT",
     url: "/Ingredientes/abc",
+    payload: datosAleatorios(),
+  });
+
+  assert.strictEqual(res.statusCode, 400);
+});
+
+test("PUT /ingredientes/:id_ingrediente con nombre de solo espacios devuelve 400", async (t) => {
+  const app = await build(t);
+  const creado = await crearIngredienteDePrueba(t);
+
+  const res = await app.inject({
+    method: "PUT",
+    url: "/Ingredientes/" + creado.id_ingrediente,
+    payload: { nombre: "   " },
+  });
+  const enBase = await ingredientesRepository.getById(creado.id_ingrediente);
+
+  assert.strictEqual(res.statusCode, 400);
+  assert.deepStrictEqual(enBase, creado);
+});
+
+test("PUT /ingredientes/:id_ingrediente fuera del rango de int4 devuelve 400", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({
+    method: "PUT",
+    url: "/Ingredientes/" + ID_FUERA_DE_RANGO,
     payload: datosAleatorios(),
   });
 

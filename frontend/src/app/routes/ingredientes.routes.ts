@@ -4,12 +4,16 @@ export const ingredientesRoutes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('../pages/ingredientes/ingredientes-lista/ingredientes-lista.page').then((m) => m.IngredientesListaPage),
+      import('../pages/ingredientes/ingredientes-lista/ingredientes-lista.page').then(
+        (m) => m.IngredientesListaPage,
+      ),
   },
   {
     path: 'crear',
     loadComponent: () =>
-      import('../pages/ingredientes/ingredientes-crear/ingredientes-crear.page').then((m) => m.IngredientesCrearPage),
+      import('../pages/ingredientes/ingredientes-crear/ingredientes-crear.page').then(
+        (m) => m.IngredientesCrearPage,
+      ),
   },
   {
     path: ':id_ingrediente/editar',
@@ -21,6 +25,8 @@ export const ingredientesRoutes: Routes = [
   {
     path: ':id_ingrediente',
     loadComponent: () =>
-      import('../pages/ingredientes/ingredientes-ver/ingredientes-ver.page').then((m) => m.IngredientesVerPage),
+      import('../pages/ingredientes/ingredientes-ver/ingredientes-ver.page').then(
+        (m) => m.IngredientesVerPage,
+      ),
   },
 ];
