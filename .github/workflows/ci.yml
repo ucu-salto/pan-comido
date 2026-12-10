@@ -25,7 +25,7 @@ jobs:
   api-tests:
     name: API · tests (Postgres 18)
     runs-on: ubuntu-latest
-    env:                         # valores DE PRUEBA, no reales
+    env: # valores DE PRUEBA, no reales
       PGHOST: localhost
       PGUSER: postgres
       PGPASSWORD: postgres
@@ -70,17 +70,45 @@ jobs:
         run: docker compose logs database
 
   api-build:
-      name: API · compilación TypeScript
-      runs-on: ubuntu-latest
-      steps:
-        - uses: actions/checkout@v6
-        - uses: actions/setup-node@v6
-          with:
-            node-version: "22"
-            cache: npm
-            cache-dependency-path: api/package-lock.json
-        - working-directory: api
-          run: npm ci
-        - name: Compilar
-          working-directory: api
-          run: npm run build:ts
+    name: API · compilación TypeScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - working-directory: api
+        run: npm ci
+      - name: Compilar
+        working-directory: api
+        run: npm run build:ts
+
+  api-docker:
+    name: API · imagen Docker + smoke test
+    runs-on: ubuntu-latest
+    needs: [secretos, api-tests, api-build] # solo si los 3 anteriores pasan
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Construir imagen
+        run: docker build -f api/Dockerfile -t pancomido-api:ci .
+
+      - name: Smoke test (¿arranca y responde?)
+        run: |
+          docker run -d --name api -p 3000:3000 \
+            -e FASTIFY_SECRET=solo-para-ci \
+            -e FRONT_URL=http://localhost:4200 \
+            pancomido-api:ci
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:3000/; then
+              echo ""; echo "✅ La API respondió en el intento $i"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "❌ La API no respondió en 15 s. Logs del contenedor:"
+          docker logs api
+          exit 1
