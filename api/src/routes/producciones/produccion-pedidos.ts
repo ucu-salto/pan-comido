@@ -3,6 +3,9 @@ import {
   Type,
 } from "@fastify/type-provider-typebox";
 import { pedidosRepository } from "../../repositories/pedidos-repository.ts";
+import { ProduccionPedidoProductoSchema } from "../../models/produccion-pedido-model.ts";
+import { produccionesRepository } from "../../repositories/producciones-repository.ts";
+import { produccionPedidosRepository } from "../../repositories/produccion-pedidos-repository.ts";
 
 const producciones_pedidos: FastifyPluginAsyncTypebox = async (
   fastify,
@@ -25,6 +28,32 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
       }
 
       return pedido;
+    },
+  });
+
+  fastify.get("/:id_produccion/pedidos-productos", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Listar los productos de cada pedido de una producción",
+      params: Type.Object({
+        id_produccion: Type.Integer(),
+      }),
+      response: {
+        200: Type.Array(ProduccionPedidoProductoSchema),
+      },
+    },
+    handler: async function (request, reply) {
+      const produccion = await produccionesRepository.getById(
+        request.params.id_produccion,
+      );
+
+      if (!produccion) {
+        return reply.notFound("Producción no encontrada");
+      }
+
+      return await produccionPedidosRepository.getPedidosProductos(
+        request.params.id_produccion,
+      );
     },
   });
 
