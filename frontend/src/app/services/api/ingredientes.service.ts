@@ -1,8 +1,10 @@
-import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Ingrediente, IngredienteInput } from '../../models/ingredientes.model';
-import { BaseApi } from './base-api';
+import { Service, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+
+import type { Ingrediente, IngredienteInput } from '../../models/ingredientes.model';
+
+import type { BaseApi } from './base-api';
 
 @Service()
 export class IngredientesService implements BaseApi<Ingrediente> {

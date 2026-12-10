@@ -9,6 +9,10 @@ import {
 } from "../../models/ingredientes-models.ts";
 import { ingredientesRepository } from "../../repositories/ingredientes-repository.ts";
 
+// La URL no depende del nombre de la carpeta (Ingredientes o ingredientes):
+// autoPrefix reemplaza el prefijo que @fastify/autoload arma con la carpeta.
+export const autoPrefix = "/Ingredientes";
+
 const ingredientes: FastifyPluginAsyncTypebox = async (
   fastify,
   opts,

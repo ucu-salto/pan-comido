@@ -1,36 +1,29 @@
 <ion-content class="ion-padding">
-
   @if (ingredienteResource.error()) {
 
-    <ion-text color="danger">
-      <p>No se encontró el ingrediente.</p>
-    </ion-text>
+  <ion-text color="danger">
+    <p>No se encontró el ingrediente.</p>
+  </ion-text>
 
   } @else if (ingredienteResource.value(); as ingrediente) {
 
-    <!-- Todos los datos del ingrediente -->
-    <ion-card>
+  <!-- Todos los datos del ingrediente -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle> ID: {{ ingrediente.id_ingrediente }} </ion-card-subtitle>
 
-      <ion-card-header>
-        <ion-card-subtitle>
-          ID: {{ ingrediente.id_ingrediente }}
-        </ion-card-subtitle>
+      <ion-card-title> {{ ingrediente.nombre }} </ion-card-title>
+    </ion-card-header>
 
-        <ion-card-title>
-          {{ ingrediente.nombre }}
-        </ion-card-title>
-      </ion-card-header>
-
-      <ion-card-content>
-        <p><strong>ID:</strong> {{ ingrediente.id_ingrediente }}</p>
-        <p><strong>Nombre:</strong> {{ ingrediente.nombre }}</p>
-      </ion-card-content>
-
-    </ion-card>
+    <ion-card-content>
+      <p><strong>ID:</strong> {{ ingrediente.id_ingrediente }}</p>
+      <p><strong>Nombre:</strong> {{ ingrediente.nombre }}</p>
+    </ion-card-content>
+  </ion-card>
 
   } @else {
 
-    <p>Cargando ingrediente...</p>
+  <p>Cargando ingrediente...</p>
 
   }
 
@@ -38,5 +31,4 @@
     <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
     Volver
   </ion-button>
-
 </ion-content>

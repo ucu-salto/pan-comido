@@ -7,6 +7,8 @@ import type {
 import { ingredientesRepository } from "../src/repositories/ingredientes-repository.ts";
 
 export const ID_INEXISTENTE = 999999999;
+// mayor que el maximo de int4 (2147483647)
+export const ID_FUERA_DE_RANGO = 3000000000;
 
 export function datosAleatorios(): IngredienteInput {
   const aleatorio: string = randomBytes(10).toString("hex");

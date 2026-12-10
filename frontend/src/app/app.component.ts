@@ -18,7 +18,18 @@ import {
   IonRouterOutlet
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logInOutline, logOutOutline, personCircleOutline } from 'ionicons/icons';
+import {
+  logInOutline,
+  logOutOutline,
+  peopleOutline,
+  personCircleOutline,
+  personOutline,
+  pricetagsOutline,
+  receiptOutline,
+  restaurantOutline,
+  serverOutline,
+  walletOutline,
+} from 'ionicons/icons';
 
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
 import { AuthService } from './services/api/auth.service';
@@ -74,7 +85,18 @@ export class AppComponent {
   public titulo = signal('Pan Comido');
 
   constructor() {
-    addIcons({ logInOutline, logOutOutline, personCircleOutline });
+    addIcons({
+      logInOutline,
+      logOutOutline,
+      personCircleOutline,
+      pricetagsOutline,
+      peopleOutline,
+      personOutline,
+      walletOutline,
+      restaurantOutline,
+      serverOutline,
+      receiptOutline,
+    });
     this.router.events.subscribe(() => {
       this.enLogin.set(this.router.url.startsWith('/login'));
       this.titulo.set(this.tituloSeccion(this.router.url));

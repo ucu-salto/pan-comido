@@ -9,6 +9,7 @@ import {
 import type { Usuario } from "../../models/usuarios-models.ts";
 import { authRepository } from "../../repositories/auth-repository.ts";
 import { usuariosRepository } from "../../repositories/usuarios-repo.ts";
+import { TelefonoLoginInput } from "../../models/auth-model.ts";
 
 const DURACION_ACCESS = "2h";
 const DURACION_REFRESH = "7d";
@@ -87,6 +88,27 @@ const auth: FastifyPluginAsyncTypebox = async (
       const usuario = await authRepository.usernameLogin(username, password);
       if (!usuario) {
         return reply.unauthorized("Usuario o contraseña incorrectos");
+      }
+      await guardarRefreshToken(reply, crearRefreshToken(usuario));
+      return { token: crearAccessToken(usuario) };
+    },
+  });
+
+  // Login del cliente: mismo resultado que /login/username
+  fastify.post("/login/telefono", {
+    schema: {
+      tags: ["auth"],
+      summary: "Iniciar sesión con teléfono (cliente)",
+      body: TelefonoLoginInput,
+      response: {
+        200: TokenResponse,
+      },
+    },
+    handler: async function (request, reply) {
+      const { telefono, password } = request.body;
+      const usuario = await authRepository.telefonoLogin(telefono, password);
+      if (!usuario) {
+        return reply.unauthorized("Teléfono o contraseña incorrectos");
       }
       await guardarRefreshToken(reply, crearRefreshToken(usuario));
       return { token: crearAccessToken(usuario) };

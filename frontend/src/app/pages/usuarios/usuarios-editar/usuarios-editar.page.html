@@ -5,5 +5,16 @@
     (guardar)="this.handleGuardar($event)"
     (cancelar)="cancelarUsuario()"
   ></app-usuario-form>
+  <ion-card>
+    <ion-card-content>
+      <p>Estado: <strong>{{ usuario.activo ? 'Activo' : 'Desactivado' }}</strong></p>
+      <ion-button
+        expand="block"
+        [color]="usuario.activo ? 'warning' : 'success'"
+        (click)="confirmarCambioEstado(usuario)"
+        >{{ usuario.activo ? 'Desactivar usuario' : 'Activar usuario' }}</ion-button
+      >
+    </ion-card-content>
+  </ion-card>
   }
 </ion-content>
