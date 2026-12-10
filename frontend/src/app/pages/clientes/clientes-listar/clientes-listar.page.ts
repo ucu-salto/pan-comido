@@ -1,5 +1,4 @@
 import { Component, inject, resource } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
@@ -25,7 +24,6 @@ import { ErrorService } from '../../../services/notification/error.service';
   templateUrl: './clientes-listar.page.html',
   styleUrls: ['./clientes-listar.page.scss'],
   imports: [
-    DatePipe,
     IonContent,
     IonGrid,
     IonRow,
