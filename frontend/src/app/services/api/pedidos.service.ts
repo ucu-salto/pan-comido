@@ -38,9 +38,8 @@ export class PedidosService {
     await firstValueFrom(this.httpClient.delete(url));
     return true;
   }
-  async cambiarEstado(id: number, estado: Pedido['estado']): Promise<Pedido> {
-    const url = `${this.baseUrl}/${id}/estado`;
-    return firstValueFrom(this.httpClient.patch<Pedido>(url, { estado }));
+  public async cambiarEstado(id_pedido: number, estado: string): Promise<Pedido> {
+    return await firstValueFrom(this.httpClient.patch<Pedido>(`${this.baseUrl}/${id_pedido}/estado`, { estado }));
   }
   public async marcarProducto(
     id_produccion: number,

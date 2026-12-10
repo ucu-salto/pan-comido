@@ -17,6 +17,8 @@ import {
   IonRow,
   IonCol,
   IonButton,
+  IonSelect,
+  IonSelectOption,
 } from '@ionic/angular';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { ProductosService } from '../../../services/api/productos.service';
@@ -45,6 +47,8 @@ import { ProduccionesService } from '../../../services/api/producciones.service'
     IonCol,
     IonButton,
     RouterLink,
+    IonSelect,
+    IonSelectOption,
   ],
 })
 export class PedidosDetallePage {
@@ -117,16 +121,20 @@ export class PedidosDetallePage {
     () => this.pedido()?.productos.reduce((total, producto) => total + Number(producto.importe), 0) ?? 0,
   );
 
-  public async marcarProductoListo(id_producto: number) {
+  public saldoPendiente(): number {
+    return this.pedido()?.saldo ?? 0;
+  }
+
+  public async cambiarEstadoProducto(id_producto: number, pronto: boolean) {
     const pedidoActual = this.pedido();
 
     if (!pedidoActual) {
       return;
     }
 
-    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, true);
+    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, pronto);
 
-    await this.pedidoResource.reload();
+    this.pedidoResource.reload();
   }
 
   // HU-C10: se cancela un pedido INGRESADO (antes de que empiece la elaboración) a pedido del cliente.
@@ -164,8 +172,9 @@ export class PedidosDetallePage {
     }
   }
 
-  public saldoPendiente(): number {
-    return this.pedido()?.saldo ?? 0;
+  public async volverAElaboracion(id_pedido: number) {
+    await this.pedidosService.cambiarEstado(id_pedido, 'ELABORACION');
+    this.pedidoResource.reload();
   }
 
   public volver() {
