@@ -27,6 +27,40 @@ class AuthRepository {
     return res.rows[0];
   }
 
+  // El usuario cambia su propia contraseña.
+  async cambiarPassword(
+    id_usuario: number,
+    password_actual: string,
+    password_nueva: string,
+  ): Promise<boolean> {
+    const client = await myPool.connect();
+    try {
+      await client.query("BEGIN");
+      const res = await client.query(
+        `UPDATE credenciales
+         SET password_hash = crypt($3, gen_salt('bf')),
+             fecha_actualizacion = now()
+         WHERE id_usuario = $1
+           AND password_hash = crypt($2, password_hash)`,
+        [id_usuario, password_actual, password_nueva],
+      );
+      if (res.rowCount === 0) {
+        await client.query("ROLLBACK");
+        return false;
+      }
+      await client.query(`DELETE FROM refresh_tokens WHERE id_usuario = $1`, [
+        id_usuario,
+      ]);
+      await client.query("COMMIT");
+      return true;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   // Guarda el refresh token (JWT) en la base: el jti es la clave
   // y del token guardamos solo el hash.
   async addRefreshToken(
