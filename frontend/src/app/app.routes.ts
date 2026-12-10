@@ -43,13 +43,16 @@ export const routes: Routes = [
       import('./pages/deudores/deudores-listar/deudores-listar.page').then((m) => m.DeudoresListarPage),
   },
   {
+    path: 'clientes/:id_cliente/pedidos',
+    loadComponent: () => import('./pages/mis-pedidos/mis-pedidos.page').then((m) => m.MisPedidosPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
   },
   {
     path: '**',
-    loadComponent: () =>
-      import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
+    loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
   },
 ];
