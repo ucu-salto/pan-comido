@@ -1,0 +1,10 @@
+name: CI pan-comido
+
+on:
+  pull_request: # cada PR hacia main
+    branches: [main]
+  workflow_call: # deploy.yml lo va a llamar
+  workflow_dispatch: # botón "Run workflow"
+
+jobs:
+  # acá van los 4 jobs
