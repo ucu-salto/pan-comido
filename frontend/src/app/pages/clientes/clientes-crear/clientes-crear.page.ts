@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { IonContent } from '@ionic/angular';
+import { Router } from '@angular/router';
+import { AlertController, IonContent } from '@ionic/angular';
 import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
@@ -15,6 +16,8 @@ import { ErrorService } from '../../../services/notification/error.service';
 export class ClientesCrearPage {
   private clienteService = inject(ClientesService);
   private errorService = inject(ErrorService);
+  private router = inject(Router);
+  private alertController = inject(AlertController);
   private location = inject(Location);
 
   public clienteVacio: Cliente = {
@@ -30,8 +33,15 @@ export class ClientesCrearPage {
 
   public async handleGuardar(nuevoCliente: Cliente): Promise<void> {
     try {
-      await this.clienteService.create(nuevoCliente);
-      this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Cliente creado correctamente');
+      const clienteCreado = await this.clienteService.create(nuevoCliente);
+      const alert = await this.alertController.create({
+        header: 'Cliente creado',
+        message: `PIN inicial: ${clienteCreado.pin_inicial}`,
+        buttons: ['Entendido'],
+      });
+      await alert.present();
+      await alert.onDidDismiss();
+      // this.router.navigate(['/admin/clientes']);
       this.location.back();
     } catch (error) {
       this.errorService.addErrorFromError(error as Error);
