@@ -3,12 +3,14 @@ import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import type { Cliente, ClienteInput } from "../../src/models/clientes-model.ts";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
+import { usuariosRepository } from "../../src/repositories/usuarios-repo.ts";
 import { build, type TestContext } from "../helper.js";
 import {
   crearPedidoDePrueba,
   ponerEstado,
   prepararDatos,
 } from "../pedidos-helper.ts";
+import { datosAleatorios } from "../usuarios-helper.ts";
 
 function datosCliente(): ClienteInput {
   const username = randomBytes(10).toString("hex");
@@ -95,6 +97,51 @@ test("POST /clientes crea un cliente", async (t) => {
   assert.equal(cliente.email, entrada.email);
   assert.equal(cliente.telefono, entrada.telefono);
   assert.equal(cliente.rol, "CLIENTE");
+});
+
+test("POST /clientes rechaza un username que ya pertenece a otro usuario", async (t) => {
+  const app = await build(t);
+  const usuario = await usuariosRepository.create(datosAleatorios());
+  t.after(async () => {
+    await usuariosRepository.delete(usuario.id_usuario);
+  });
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    payload: { ...datosCliente(), username: usuario.username },
+  });
+
+  assert.equal(res.statusCode, 409);
+});
+
+test("POST /clientes rechaza un email que ya pertenece a otro usuario", async (t) => {
+  const app = await build(t);
+  const usuario = await usuariosRepository.create(datosAleatorios());
+  t.after(async () => {
+    await usuariosRepository.delete(usuario.id_usuario);
+  });
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    payload: { ...datosCliente(), email: usuario.email },
+  });
+
+  assert.equal(res.statusCode, 409);
+});
+
+test("POST /clientes rechaza un teléfono que ya pertenece a otro cliente", async (t) => {
+  const app = await build(t);
+  const cliente = await crearCliente(t);
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    payload: { ...datosCliente(), telefono: cliente.telefono },
+  });
+
+  assert.equal(res.statusCode, 409);
 });
 
 test("PUT /clientes/:id_cliente modifica y rechaza clientes inexistentes", async (t) => {
