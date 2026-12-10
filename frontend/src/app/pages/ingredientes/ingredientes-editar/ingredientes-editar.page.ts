@@ -1,15 +1,16 @@
 import { Component, inject, input, numberAttribute, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent, IonText } from '@ionic/angular';
+
+import { IngredienteFormComponent } from '../../../component/ingrediente-form/ingrediente-form.form';
+import type { IngredienteInput } from '../../../models/ingredientes.model';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
-import { IngredienteInput } from '../../../models/ingredientes.model';
-import { IngredienteFormForm } from '../../../component/ingrediente-form/ingrediente-form.form';
 
 @Component({
   selector: 'app-ingredientes-editar',
   templateUrl: './ingredientes-editar.page.html',
   styleUrls: ['./ingredientes-editar.page.scss'],
-  imports: [IonContent, IonText, IngredienteFormForm],
+  imports: [IonContent, IonText, IngredienteFormComponent],
 })
 export class IngredientesEditarPage {
   // viene de la ruta :id_ingrediente

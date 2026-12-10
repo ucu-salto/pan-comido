@@ -1,15 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
+
+import { IngredienteFormComponent } from '../../../component/ingrediente-form/ingrediente-form.form';
+import type { IngredienteInput } from '../../../models/ingredientes.model';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
-import { IngredienteInput } from '../../../models/ingredientes.model';
-import { IngredienteFormForm } from '../../../component/ingrediente-form/ingrediente-form.form';
 
 @Component({
   selector: 'app-ingredientes-crear',
   templateUrl: './ingredientes-crear.page.html',
   styleUrls: ['./ingredientes-crear.page.scss'],
-  imports: [IonContent, IngredienteFormForm],
+  imports: [IonContent, IngredienteFormComponent],
 })
 export class IngredientesCrearPage {
   private ingredientesService = inject(IngredientesService);

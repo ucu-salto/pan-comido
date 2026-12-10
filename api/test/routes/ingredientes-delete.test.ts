@@ -4,6 +4,7 @@ import { build } from "../helper.js";
 import {
   crearIngredienteDePrueba,
   datosAleatorios,
+  ID_FUERA_DE_RANGO,
   ID_INEXISTENTE,
 } from "../ingredientes-helper.ts";
 import { ingredientesRepository } from "../../src/repositories/ingredientes-repository.ts";
@@ -107,6 +108,17 @@ test("DELETE /ingredientes/:id_ingrediente con texto como id devuelve 400", asyn
   const res = await app.inject({
     method: "DELETE",
     url: "/ingredientes/abc",
+  });
+
+  assert.strictEqual(res.statusCode, 400);
+});
+
+test("DELETE /ingredientes/:id_ingrediente fuera del rango de int4 devuelve 400", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({
+    method: "DELETE",
+    url: "/ingredientes/" + ID_FUERA_DE_RANGO,
   });
 
   assert.strictEqual(res.statusCode, 400);

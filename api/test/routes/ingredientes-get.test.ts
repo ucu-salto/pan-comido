@@ -3,6 +3,7 @@ import assert from "node:assert";
 import { build } from "../helper.js";
 import {
   crearIngredienteDePrueba,
+  ID_FUERA_DE_RANGO,
   ID_INEXISTENTE,
 } from "../ingredientes-helper.ts";
 import type { Ingrediente } from "../../src/models/ingredientes-models.ts";
@@ -87,6 +88,22 @@ test("GET /ingredientes/:id_ingrediente con texto devuelve 400", async (t) => {
   const app = await build(t);
 
   const res = await app.inject({ url: "/ingredientes/abc" });
+
+  assert.strictEqual(res.statusCode, 400);
+});
+
+test("GET /ingredientes/:id_ingrediente fuera del rango de int4 devuelve 400", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({ url: "/ingredientes/" + ID_FUERA_DE_RANGO });
+
+  assert.strictEqual(res.statusCode, 400);
+});
+
+test("GET /ingredientes/:id_ingrediente con 0 devuelve 400", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({ url: "/ingredientes/0" });
 
   assert.strictEqual(res.statusCode, 400);
 });
