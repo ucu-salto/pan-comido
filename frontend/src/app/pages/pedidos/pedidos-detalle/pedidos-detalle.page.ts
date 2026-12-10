@@ -129,10 +129,10 @@ export class PedidosDetallePage {
     await this.pedidoResource.reload();
   }
 
-  // HU-C11: el admin cancela un pedido en ELABORACION a pedido del cliente.
+  // HU-C10: se cancela un pedido INGRESADO (antes de que empiece la elaboración) a pedido del cliente.
   public async confirmarCancelacion(): Promise<void> {
     const pedidoActual = this.pedido();
-    if (!pedidoActual || pedidoActual.estado !== 'ELABORACION') {
+    if (!pedidoActual || pedidoActual.estado !== 'INGRESADO') {
       return;
     }
 
@@ -157,7 +157,7 @@ export class PedidosDetallePage {
       console.error('Error al cancelar el pedido:', error);
       const errorAlert = await this.alertController.create({
         header: 'No se pudo cancelar',
-        message: 'El pedido ya no está en elaboración. No se realizaron cambios',
+        message: 'El pedido ya no está en estado Ingresado. No se realizaron cambios',
         buttons: ['Aceptar'],
       });
       await errorAlert.present();
