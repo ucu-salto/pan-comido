@@ -228,13 +228,43 @@ export const pedidosRepository = {
     }
   },
 
-  // Cambia el estado. Al pasar a ENTREGADO guarda la fecha, al salir de ENTREGADO la borra.
+  // Cambia el estado del pedido. Al pasar a ENTREGADO guarda la fecha, al salir de ENTREGADO la borra.
   // La ruta ya chequeo que el pedido existe y que el cambio esta permitido.
+  // Si vuelve a ELABORACION, todos sus productos quedan como no prontos.
   async cambiarEstado(id_pedido: number, estado: string): Promise<Pedido> {
-    await myPool.query(
-      "UPDATE pedidos SET estado = $2::estado_pedido, fecha_entregado = CASE WHEN $2::estado_pedido = 'ENTREGADO' THEN now() ELSE NULL END WHERE id_pedido = $1",
-      [id_pedido, estado],
-    );
+    const client = await myPool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      await client.query(
+        `UPDATE pedidos
+         SET estado = $2::estado_pedido,
+             fecha_entregado = CASE
+               WHEN $2::estado_pedido = 'ENTREGADO' THEN now()
+               ELSE NULL
+             END
+         WHERE id_pedido = $1`,
+        [id_pedido, estado],
+      );
+
+      if (estado === "ELABORACION") {
+        await client.query(
+          `UPDATE pedido_productos
+           SET pronto = false
+           WHERE id_pedido = $1`,
+          [id_pedido],
+        );
+      }
+
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+
     return (await pedidosRepository.getById(id_pedido))!;
   },
 
