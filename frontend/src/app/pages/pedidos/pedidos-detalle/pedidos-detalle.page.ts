@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import {
+  AlertController,
   IonContent,
   IonTitle,
   IonText,
@@ -52,6 +53,7 @@ export class PedidosDetallePage {
   private productosService = inject(ProductosService);
   private loc = inject(Location);
   private produccionesService = inject(ProduccionesService);
+  private alertController = inject(AlertController);
 
   public id_pedido = input.required<number>();
   public id_produccion = input.required<number>();
@@ -125,6 +127,41 @@ export class PedidosDetallePage {
     await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, true);
 
     await this.pedidoResource.reload();
+  }
+
+  // HU-C11: el admin cancela un pedido en ELABORACION a pedido del cliente.
+  public async confirmarCancelacion(): Promise<void> {
+    const pedidoActual = this.pedido();
+    if (!pedidoActual || pedidoActual.estado !== 'ELABORACION') {
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Cancelar pedido',
+      message: `¿Querés cancelar el pedido #${pedidoActual.id_pedido}? Se anula el encargo del cliente.`,
+      buttons: [
+        { text: 'Volver', role: 'cancel' },
+        { text: 'Cancelar pedido', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'destructive') {
+      return;
+    }
+
+    try {
+      await this.pedidosService.cambiarEstado(pedidoActual.id_pedido, 'CANCELADO');
+      this.pedidoResource.reload();
+    } catch (error) {
+      console.error('Error al cancelar el pedido:', error);
+      const errorAlert = await this.alertController.create({
+        header: 'No se pudo cancelar',
+        message: 'El pedido ya no está en elaboración. No se realizaron cambios',
+        buttons: ['Aceptar'],
+      });
+      await errorAlert.present();
+    }
   }
 
   public saldoPendiente(): number {
