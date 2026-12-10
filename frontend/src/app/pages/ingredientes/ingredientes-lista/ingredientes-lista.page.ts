@@ -77,7 +77,7 @@ export class IngredientesListaPage {
       console.error('Error al eliminar el ingrediente:', error);
       const errorAlert = await this.alertController.create({
         header: 'No se pudo eliminar',
-        message: 'El ingrediente se usa en uno o más productos. No se realizaron cambios',
+        message: 'No se pudo eliminar el ingrediente. Puede que se esté usando en uno o más productos. No se realizaron cambios',
         buttons: ['Aceptar'],
       });
       await errorAlert.present();

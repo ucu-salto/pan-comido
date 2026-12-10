@@ -1,7 +1,5 @@
 <ion-content class="ion-padding">
 
-  <ion-title>Editar ingrediente</ion-title>
-
   @if (ingredienteResource.error()) {
 
     <ion-text color="danger">
@@ -11,8 +9,10 @@
   } @else if (ingredienteResource.value(); as ingrediente) {
 
     <app-ingrediente-form
+      titulo="Editar ingrediente"
       [ingredienteInicial]="ingrediente"
       [mensajeError]="errorGuardado()"
+      [guardando]="guardando()"
       (guardar)="guardarCambios($event)"
       (cancelar)="volverAlListado()"
     ></app-ingrediente-form>
