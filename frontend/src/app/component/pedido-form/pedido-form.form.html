@@ -5,40 +5,58 @@
         <ion-card-content>
           <ion-grid>
             <ion-row>
-              <ion-col size="12" size-md="7">
-                <ion-col><strong>Cliente</strong></ion-col>
-                <ion-select
-                  label-placement="floating"
-                  fill="outline"
-                  placeholder="Seleccionar cliente"
-                  [formField]="pedidoForm.id_cliente"
-                >
-                  @for (cliente of clientesResource.value() ?? []; track cliente.id_cliente) {
-                  <ion-select-option [value]="cliente.id_cliente"> {{ cliente.nombre }} </ion-select-option>
-                  }
-                </ion-select>
+              <ion-col size="12" size-md="5">
+                <strong>Cliente</strong>
 
-                <p>Si no está, se crea rápido: (ver como implementar desp)</p>
                 <ion-grid>
-                  <ion-row>
-                    <ion-col size="12" size-md="6">
-                      <ion-input fill="outline" placeholder="Nombre del cliente"></ion-input>
+                  <ion-row class="ion-align-items-center">
+                    <ion-col>
+                      <ion-input
+                        fill="outline"
+                        placeholder="Buscar cliente..."
+                        id="cliente_pedido"
+                        [value]="busquedaCliente()"
+                        (ionInput)="actualizarBusquedaCliente($event.detail.value)"
+                      ></ion-input>
                     </ion-col>
-                    <ion-col size="12" size-md="4">
-                      <ion-button expand="block" color="primary">Crear</ion-button>
+
+                    <ion-col size="auto">
+                      <ion-button color="primary" [routerLink]="'/admin/clientes/crear'"> + </ion-button>
                     </ion-col>
                   </ion-row>
                 </ion-grid>
+
+                @if (busquedaCliente().trim() && pedidoModel().id_cliente === 0) {
+                <ion-list>
+                  @for (cliente of clientesCoincidentes(); track cliente.id_cliente) {
+                  <ion-item button (click)="seleccionarCliente(cliente.id_cliente, cliente.nombre)">
+                    <ion-label>{{ cliente.nombre }}</ion-label>
+                  </ion-item>
+                  } @if (clientesCoincidentes().length === 0) {
+                  <ion-item>
+                    <ion-label color="medium">No se encontraron clientes</ion-label>
+                  </ion-item>
+                  }
+                </ion-list>
+                }
               </ion-col>
 
               <ion-col size="12" size-md="5">
-                <ion-col><strong>Fecha y hora de entrega</strong></ion-col>
-                <ion-input
-                  type="datetime-local"
-                  label-placement="floating"
-                  fill="outline"
-                  [formField]="pedidoForm.fecha_entrega"
-                ></ion-input>
+                <strong>Fecha y hora de entrega</strong>
+
+                <ion-grid>
+                  <ion-row>
+                    <ion-col>
+                      <ion-input
+                        type="datetime-local"
+                        fill="outline"
+                        id="fecha_hora_entrega_pedido"
+                        [min]="fechaMinima"
+                        [formField]="pedidoForm.fecha_entrega"
+                      ></ion-input>
+                    </ion-col>
+                  </ion-row>
+                </ion-grid>
               </ion-col>
             </ion-row>
           </ion-grid>
@@ -47,72 +65,54 @@
 
       <ion-card>
         <ion-card-content>
+          <ion-card-title>Productos</ion-card-title>
+
           <ion-grid>
             <ion-row>
-              <ion-col size="12"></ion-col>
-              <ion-card-title class="ion-text-end">Productos</ion-card-title>
-            </ion-row>
-
-            <ion-row>
-              <ion-col size="12" size-md="4">
-                <ion-col size="4"><strong>Producto</strong></ion-col>
-                <ion-select
-                  label-placement="floating"
-                  fill="outline"
-                  placeholder="Seleccionar producto"
-                  [value]="productoSeleccionado()"
-                  (ionChange)="actualizarProductoSeleccionado($event.detail.value)"
-                >
-                  @for (producto of productosResource.value() ?? []; track producto.id_producto) { @if (producto.activo)
-                  {
-                  <ion-select-option [value]="producto.id_producto">
-                    {{ producto.nombre }} (${{ producto.precio_unitario }})
-                  </ion-select-option>
-                  } }
-                </ion-select>
-              </ion-col>
-
-              <ion-col size="12" size-md="4">
-                <ion-col size="3"><strong>Cantidad</strong></ion-col>
-                <ion-input
-                  type="number"
-                  label-placement="floating"
-                  fill="outline"
-                  min="1"
-                  placeholder="Ingresar cantidad"
-                  [value]="cantidadSeleccionada()"
-                  (ionInput)="actualizarCantidadSeleccionada($event.detail.value)"
-                ></ion-input>
-              </ion-col>
-
-              <ion-col size="12" size-md="4">
-                <ion-button expand="block" color="primary" (click)="agregarProducto()">+ Agregar</ion-button>
-              </ion-col>
-
-              <ion-col size="3"><strong>Producto</strong></ion-col>
-              <ion-col size="2"><strong>Cant.</strong></ion-col>
-              <ion-col size="3"><strong>Precio unit.</strong></ion-col>
+              <ion-col size="5"><strong>Producto</strong></ion-col>
+              <ion-col size="2"><strong>Precio</strong></ion-col>
+              <ion-col size="3"><strong>Cantidad</strong></ion-col>
               <ion-col size="2"><strong>Subtotal</strong></ion-col>
-              <ion-col size="2"></ion-col>
             </ion-row>
 
-            @for (linea of pedidoModel().productos; track linea.id_producto) {
-            <ion-row>
-              <ion-col size="3">{{ nombreProducto(linea.id_producto) }}</ion-col>
-              <ion-col size="2">{{ linea.cantidad }}</ion-col>
-              <ion-col size="3">${{ precioProducto(linea.id_producto) }}</ion-col>
-              <ion-col size="2">${{ precioProducto(linea.id_producto) * linea.cantidad }}</ion-col>
-              <ion-col size="2">
-                <ion-button expand="block" color="primary" (click)="quitarProducto(linea.id_producto)"
-                  >Quitar</ion-button
-                >
+            @for (producto of productosResource.value() ?? []; track producto.id_producto) { @if (producto.activo) {
+            <ion-row class="ion-align-items-center">
+              <ion-col size="5"> {{ producto.nombre }} </ion-col>
+
+              <ion-col size="2"> ${{ producto.precio_unitario }} </ion-col>
+
+              <ion-col size="3">
+                <div class="ion-align-items-center" style="display: flex; gap: 4px">
+                  <ion-button
+                    size="small"
+                    fill="clear"
+                    color="danger"
+                    (click)="cambiarCantidad(producto.id_producto, -1)"
+                    [disabled]="cantidadProducto(producto.id_producto) === 0"
+                  >
+                    −
+                  </ion-button>
+
+                  {{ cantidadProducto(producto.id_producto) }}
+
+                  <ion-button
+                    size="small"
+                    fill="clear"
+                    color="primary"
+                    (click)="cambiarCantidad(producto.id_producto, 1)"
+                  >
+                    +
+                  </ion-button>
+                </div>
               </ion-col>
+
+              <ion-col size="2"> ${{ producto.precio_unitario * cantidadProducto(producto.id_producto) }} </ion-col>
             </ion-row>
-            }
+            } }
 
             <ion-row>
-              <ion-col size="8"></ion-col>
-              <ion-col size="2"><strong>Total estimado</strong></ion-col>
+              <ion-col size="7"></ion-col>
+              <ion-col size="3"><strong>Total</strong></ion-col>
               <ion-col size="2"><strong>${{ totalEstimado() }}</strong></ion-col>
             </ion-row>
           </ion-grid>
@@ -127,6 +127,7 @@
                 <strong>Observaciones</strong>
                 <ion-textarea
                   label-placement="floating"
+                  id="observaciones_pedido"
                   fill="outline"
                   rows="4"
                   placeholder="Ej: sin semillas / entrega por mostrador / etc."

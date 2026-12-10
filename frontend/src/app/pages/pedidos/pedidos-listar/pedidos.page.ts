@@ -11,6 +11,7 @@ import {
   IonGrid,
   IonRow,
   IonText,
+  IonIcon,
 } from '@ionic/angular';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { RouterLink } from '@angular/router';
@@ -34,6 +35,7 @@ import { ClientesService } from '../../../services/api/services/api/clientes.ser
     IonButton,
     RouterLink,
     IonText,
+    IonIcon,
   ],
 })
 export class PedidosPage {
