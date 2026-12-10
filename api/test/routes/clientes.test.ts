@@ -4,6 +4,11 @@ import { test } from "node:test";
 import type { Cliente, ClienteInput } from "../../src/models/clientes-model.ts";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
 import { build, type TestContext } from "../helper.js";
+import {
+  crearPedidoDePrueba,
+  ponerEstado,
+  prepararDatos,
+} from "../pedidos-helper.ts";
 
 function datosCliente(): ClienteInput {
   const username = randomBytes(10).toString("hex");
@@ -41,12 +46,32 @@ test("GET /clientes/:id_cliente encuentra y rechaza clientes inexistentes", asyn
   const app = await build(t);
   const cliente = await crearCliente(t);
 
-  const encontrado = await app.inject({ url: `/clientes/${cliente.id_cliente}` });
+  const encontrado = await app.inject({
+    url: `/clientes/${cliente.id_cliente}`,
+  });
   const inexistente = await app.inject({ url: "/clientes/2000000000" });
 
   assert.equal(encontrado.statusCode, 200);
   assert.deepStrictEqual(JSON.parse(encontrado.payload), cliente);
   assert.equal(inexistente.statusCode, 404);
+});
+
+test("ultimo_pedido refleja el pedido mas reciente no cancelado", async (t) => {
+  await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const pedido = await crearPedidoDePrueba(datos);
+
+  let cliente = await clientesRepository.getById(datos.id_cliente);
+  assert.ok(cliente?.ultimo_pedido);
+  assert.equal(
+    new Date(cliente.ultimo_pedido).toISOString(),
+    pedido.fecha_creacion,
+  );
+
+  await ponerEstado(pedido.id_pedido, "CANCELADO");
+  cliente = await clientesRepository.getById(datos.id_cliente);
+  assert.equal(cliente?.ultimo_pedido, null);
 });
 
 test("POST /clientes crea un cliente", async (t) => {
@@ -128,7 +153,9 @@ test("DELETE /clientes/:id_cliente desactiva y rechaza clientes inexistentes", a
     method: "DELETE",
     url: "/clientes/2000000000",
   });
-  const clienteDesactivado = await clientesRepository.getById(cliente.id_cliente);
+  const clienteDesactivado = await clientesRepository.getById(
+    cliente.id_cliente,
+  );
 
   assert.equal(eliminado.statusCode, 204);
   assert.equal(inexistente.statusCode, 404);

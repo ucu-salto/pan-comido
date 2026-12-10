@@ -14,6 +14,14 @@
               <p><strong>Email:</strong> {{ c.email }}</p>
               <p><strong>Teléfono:</strong> {{ c.telefono }}</p>
               <p><strong>Saldo:</strong> ${{ c.saldo }}</p>
+              <p>
+                <strong>Último pedido no cancelado:</strong>
+                {{ c.ultimo_pedido ? (c.ultimo_pedido | date: 'dd/MM/yyyy HH:mm') : 'Sin pedidos' }}
+              </p>
+              <p>
+                <strong>Último pago:</strong>
+                {{ c.ultimo_pago ? (c.ultimo_pago | date: 'dd/MM/yyyy HH:mm') : 'Sin pagos' }}
+              </p>
 
               <ion-row class="ion-margin-top">
                 <ion-col size="6">
