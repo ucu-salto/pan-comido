@@ -1,0 +1,90 @@
+import {
+  type FastifyPluginAsyncTypebox,
+  Type,
+} from "@fastify/type-provider-typebox";
+import { pedidosRepository } from "../../repositories/pedidos-repository.ts";
+import { ProduccionPedidoProductoSchema } from "../../models/produccion-pedido-model.ts";
+import { produccionesRepository } from "../../repositories/producciones-repository.ts";
+import { produccionPedidosRepository } from "../../repositories/produccion-pedidos-repository.ts";
+
+const producciones_pedidos: FastifyPluginAsyncTypebox = async (
+  fastify,
+  opts,
+): Promise<void> => {
+  fastify.get("/:id_produccion/pedidos/:id_pedido", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Obtener el detalle de un pedido de una producción",
+      params: Type.Object({
+        id_produccion: Type.Integer(),
+        id_pedido: Type.Integer(),
+      }),
+    },
+    handler: async function (request, reply) {
+      const pedido = await pedidosRepository.getById(request.params.id_pedido);
+
+      if (!pedido || pedido.id_produccion !== request.params.id_produccion) {
+        return reply.notFound("Pedido no encontrado en la producción");
+      }
+
+      return pedido;
+    },
+  });
+
+  fastify.get("/:id_produccion/pedidos-productos", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Listar los productos de cada pedido de una producción",
+      params: Type.Object({
+        id_produccion: Type.Integer(),
+      }),
+      response: {
+        200: Type.Array(ProduccionPedidoProductoSchema),
+      },
+    },
+    handler: async function (request, reply) {
+      const produccion = await produccionesRepository.getById(
+        request.params.id_produccion,
+      );
+
+      if (!produccion) {
+        return reply.notFound("Producción no encontrada");
+      }
+
+      return await produccionPedidosRepository.getPedidosProductos(
+        request.params.id_produccion,
+      );
+    },
+  });
+
+  fastify.patch("/:id_produccion/pedidos/:id_pedido/productos", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Marcar un producto del pedido como listo",
+      params: Type.Object({
+        id_produccion: Type.Integer(),
+        id_pedido: Type.Integer(),
+      }),
+      body: Type.Object({
+        id_producto: Type.Integer(),
+        pronto: Type.Boolean(),
+      }),
+    },
+    handler: async function (request, reply) {
+      const actualizado = await pedidosRepository.marcarProducto(
+        request.params.id_produccion,
+        request.params.id_pedido,
+        request.body.id_producto,
+        request.body.pronto,
+      );
+
+      if (!actualizado) {
+        return reply.notFound("No se encontró el producto en el pedido");
+      }
+
+      return reply.send({ actualizado });
+    },
+  });
+};
+
+export default producciones_pedidos;

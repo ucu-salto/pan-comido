@@ -7,8 +7,14 @@ import {
   IonCardHeader,
   IonCardSubtitle,
   IonCardTitle,
+  IonCol,
   IonContent,
+  IonGrid,
+  IonIcon,
+  IonRow,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { addOutline, createOutline, eyeOutline, trashOutline } from 'ionicons/icons';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
 import { ErrorService } from '../../../services/notification/error.service';
@@ -19,18 +25,26 @@ import { ErrorService } from '../../../services/notification/error.service';
   styleUrls: ['./clientes-listar.page.scss'],
   imports: [
     IonContent,
+    IonGrid,
+    IonRow,
+    IonCol,
     IonCard,
     IonCardHeader,
     IonCardTitle,
     IonCardSubtitle,
     IonCardContent,
     IonButton,
+    IonIcon,
     RouterLink,
   ],
 })
 export class ClientesListarPage {
   private clientesService = inject(ClientesService);
   private errorService = inject(ErrorService);
+
+  constructor() {
+    addIcons({ addOutline, eyeOutline, createOutline, trashOutline });
+  }
 
   public clientesResource = resource({
     loader: async (): Promise<Cliente[]> => {

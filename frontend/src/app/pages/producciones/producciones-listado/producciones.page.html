@@ -1,56 +1,68 @@
 <ion-content class="ion-padding">
-  @for (prod of produccionesResource.value() || []; track prod.id_produccion) {
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title [routerLink]="['/admin/producciones', prod.id_produccion]" style="cursor: pointer;">
-          Producción #{{ prod.numero }}
-        </ion-card-title>
-      </ion-card-header>
-
-      <ion-card-content>
-        <p><strong>Fecha:</strong> {{ prod.fecha | date:'dd/MM/yyyy' }}</p>
-        <p><strong>Inicio:</strong> {{ prod.inicio }}</p>
-        <p><strong>Estado:</strong> {{!prod.fecha_inicio ? 'Abierta' : 'Cerrada'}}</p>
-
-        <div class="ion-margin-top">
-          <ion-button
-            size="small"
-            color="light"
-            [routerLink]="['/admin/producciones', prod.id_produccion]">
-            Ver
-          </ion-button>
-
-          <ion-button
-            size="small"
-            color="primary"
-            [routerLink]="['/admin/producciones', prod.id_produccion, 'editar']">
-            Editar
-          </ion-button>
-
-          <ion-button
-            size="small"
-            color="danger"
-
-            (click)="Eliminar(prod)">
-
-            
-
-            Eliminar
-          </ion-button>
-        </div>
-      </ion-card-content>
-    </ion-card>
-  } @empty {
-    <p>Todavia no se han registrado producciones.</p>
-  }
-    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-button size="auto" expand = "block" color="success" routerLink="/admin/producciones/crear">
-      <ion-icon name="add" style="min-width: auto; width: auto; --padding-start: 14px; --padding-end: 14px;" class="ion-margin-end"></ion-icon>
-      +       
-      Crear
+  <div class="header-actions">
+    <ion-button color="success" routerLink="/admin/producciones/crear">
+      + CREAR
     </ion-button>
-  </ion-fab>
+  </div>
+
+  <ion-grid>
+    <ion-row>
+      @for (prod of producciones; track prod.id_produccion; let i=$index) {
+        <ion-col size="12" size-md="6" size-lg="3" size-xl="4">
+          <ion-card class="produccion-card">
+            <ion-card-header>
+              <ion-card-title>Producción #{{ producciones.length - i }}</ion-card-title>
+              <ion-card-subtitle>
+                {{ obtenerEstado(prod) }}
+              </ion-card-subtitle>
+            </ion-card-header>
+
+            <ion-card-content>
+              <p><strong>Fecha Programada:</strong> {{ prod.fecha | date:'dd/MM/yyyy' }}</p>
+              <p>
+                <strong>Inicio:</strong> 
+                {{ prod.fecha_inicio ? (prod.fecha_inicio | date:'HH:mm') + ' hs' : 'Sin iniciar' }}
+              </p>
+
+              <div class="card-buttons">
+                <ion-button color="primary" size="small" [routerLink]="['/admin/producciones', prod.id_produccion]">
+                  👀VER
+                </ion-button>
+
+                @if (!prod.fecha_inicio) {
+                  <ion-button color="success" size="small" (click)="iniciar(prod)">
+                  🏃‍♀️‍➡️INICIAR
+                </ion-button>
+                }
+
+
+                <ion-button color="danger" size="small" (click)="Eliminar(prod.id_produccion)">
+                  🗑️ELIMINAR
+                </ion-button>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      } @empty {
+        <ion-col size="12">
+          <p class="ion-text-center">No hay producciones registradas.</p>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
+
+    <ion-alert
+    [isOpen]="mostrarAvisoError"
+    header="No se puede eliminar"
+    message="Esta producción tiene pedidos asociados y no puede ser eliminada."
+    [buttons]="['Entendido']"
+    (didDismiss)="mostrarAvisoError = false">
+  </ion-alert>
 
 </ion-content>
+
+
+
+
 
 

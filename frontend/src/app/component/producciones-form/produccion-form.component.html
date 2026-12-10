@@ -18,22 +18,7 @@
     </ion-col>
 
 
-    <ion-col size="12" size-sm="6" size-md="4" size-lg="4" size-xl="3">
-    <ion-input
-        label="Inicio"
-        labelPlacement="floating"
-        fill="outline"
-        type="number"
-        [formField]="produccionForm.inicio"
-        (ionBlur)="produccionForm.inicio().markAsTouched()"
-        >
-    </ion-input>
-    @if (produccionForm.inicio().touched() && produccionForm.inicio().invalid()) {
-        <small style="color: var(--ion-color-danger); display: block; margin-top: 4px;">
-          {{ produccionForm.inicio().errors()[0]?.message }}
-        </small>
-      }
-    </ion-col>
+    
 
     <ion-col size="12" size-sm="6" size-md="12" size-lg="12" size-xl="3" class="ion-align-self-center">
       <ion-toggle [checked]="modelo().abierta"
@@ -57,4 +42,5 @@
     </ion-col>
   </ion-row>
 </ion-grid>
+
 

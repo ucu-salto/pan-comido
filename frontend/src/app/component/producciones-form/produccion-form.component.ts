@@ -68,24 +68,34 @@ export class ProduccionFormComponent {
         numero: datos.numero ?? 1,
         inicio: datos.inicio ?? 0,
         abierta: datos.abierta ?? !datos.fecha_inicio,
+
+        
       });
     });
   }
 
     Guardar() {
+      if (this.produccionForm().invalid())
+      {
+        this.produccionForm().markAsTouched();
+        return;
+      }
     const estaAbierta = Boolean(this.modelo().abierta);
-
+    const ahora = new Date().toISOString();
     this.guardar.emit({
       fecha: this.modelo().fecha,
       numero: Number(this.modelo().numero),
       inicio: Number(this.modelo().inicio),
-      fecha_inicio: estaAbierta ? null : new Date().toISOString(),
+      fecha_inicio: estaAbierta ? null : ahora,
+      fecha_fin: estaAbierta ? null : ahora,
     });
   }
+
 
 
   Cancelar() {
     this.cancelar.emit();
   }
 }
+
 
