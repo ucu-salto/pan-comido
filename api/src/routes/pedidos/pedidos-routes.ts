@@ -169,12 +169,8 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
       if (!pedido) {
         return reply.notFound("Pedido no encontrado");
       }
-      if (!["ELABORACION", "LISTO"].includes(pedido.estado)) {
-        return reply.conflict(
-          "Solo se marcan productos de un pedido en ELABORACION o LISTO",
-        );
-      }
       const existe = await pedidosRepository.marcarProducto(
+        pedido.id_produccion,
         id,
         id_producto,
         request.body.pronto,
@@ -187,7 +183,9 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
   });
 };
 
-export default pedidos; // import { type FastifyPluginAsync } from "fastify";
+export default pedidos;
+
+// import { type FastifyPluginAsync } from "fastify";
 // import type { PedidoInput } from "../../models/pedido-model.ts";
 // import { pedidosRepository } from "../../repositories/pedidos-repository.ts";
 
