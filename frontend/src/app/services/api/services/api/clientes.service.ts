@@ -9,6 +9,8 @@ export interface Cliente {
   email: string;
   telefono: string;
   saldo: number;
+  ultimo_pedido: string | null;
+  ultimo_pago: string | null;
 }
 
 export type ClienteCreateBody = {

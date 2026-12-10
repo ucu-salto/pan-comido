@@ -24,6 +24,8 @@ export class ClientesCrearPage {
     email: '',
     telefono: '',
     saldo: 0,
+    ultimo_pedido: null,
+    ultimo_pago: null,
   };
 
   public async handleGuardar(nuevoCliente: Cliente): Promise<void> {
