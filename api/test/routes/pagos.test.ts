@@ -136,6 +136,40 @@ test("POST /pagos/:id_pedido crea el siguiente pago", async (t) => {
   assert.ok(pago.fecha);
 });
 
+test("ultimo_pago conserva la fecha maxima y retrocede al eliminar el pago mas reciente", async (t) => {
+  const app = await build(t);
+  const pedido = await crearPedidoDePrueba(t);
+  const datosPago: PagoInput = {
+    importe: 10,
+    metodo_pago: "EFECTIVO",
+    id_usuario: pedido.id_usuario,
+  };
+  const pagoAnterior = await pagosRepository.create(datosPago, {
+    id_pedido: pedido.id_pedido,
+    numero_pago: 1,
+    fecha: "2025-01-01T10:00:00.000Z",
+    id_usuario: pedido.id_usuario,
+  });
+  const pagoReciente = await pagosRepository.create(datosPago, {
+    id_pedido: pedido.id_pedido,
+    numero_pago: 2,
+    fecha: "2025-01-02T10:00:00.000Z",
+    id_usuario: pedido.id_usuario,
+  });
+
+  let cliente = await clientesRepository.getById(pedido.id_usuario);
+  assert.ok(cliente?.ultimo_pago);
+  assert.equal(new Date(cliente.ultimo_pago).toISOString(), pagoReciente.fecha);
+
+  await pagosRepository.delete(
+    pagoReciente.id_pedido,
+    pagoReciente.numero_pago,
+  );
+  cliente = await clientesRepository.getById(pedido.id_usuario);
+  assert.ok(cliente?.ultimo_pago);
+  assert.equal(new Date(cliente.ultimo_pago).toISOString(), pagoAnterior.fecha);
+});
+
 test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
@@ -154,10 +188,7 @@ test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t
     payload: entrada,
   });
   assert.equal(creado.statusCode, 201);
-  assert.equal(
-    (await pedidosRepository.getById(pedido.id_pedido))?.saldo,
-    50,
-  );
+  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 50);
 
   const actualizado = await app.inject({
     method: "PUT",
@@ -165,20 +196,14 @@ test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t
     payload: { ...entrada, importe: 30 },
   });
   assert.equal(actualizado.statusCode, 200);
-  assert.equal(
-    (await pedidosRepository.getById(pedido.id_pedido))?.saldo,
-    40,
-  );
+  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 40);
 
   const eliminado = await app.inject({
     method: "DELETE",
     url: `/pagos/${pedido.id_pedido}/1`,
   });
   assert.equal(eliminado.statusCode, 204);
-  assert.equal(
-    (await pedidosRepository.getById(pedido.id_pedido))?.saldo,
-    70,
-  );
+  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 70);
 });
 
 test("POST /pagos/:id_pedido valida el usuario registrante", async (t) => {
@@ -217,7 +242,10 @@ test("PUT /pagos/:id_pedido/:numero_pago modifica y rechaza pagos inexistentes",
 
   assert.equal(actualizado.statusCode, 200);
   assert.equal(JSON.parse(actualizado.payload).importe, entrada.importe);
-  assert.equal(JSON.parse(actualizado.payload).metodo_pago, entrada.metodo_pago);
+  assert.equal(
+    JSON.parse(actualizado.payload).metodo_pago,
+    entrada.metodo_pago,
+  );
   assert.equal(inexistente.statusCode, 404);
 });
 
