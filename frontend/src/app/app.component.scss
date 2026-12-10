@@ -56,14 +56,14 @@
 }
 
 ion-menu.app-sidebar {
-  --width: 180px;
-  width: 180px;
-  min-width: 180px;
+  --width: 210px;
+  width: 210px;
+  min-width: 210px;
 }
 
 ion-split-pane {
-  --side-width: 180px;
-  --side-max-width: 180px;
+  --side-width: 210px;
+  --side-max-width: 210px;
 }
 
 ion-menu::part(container) {
@@ -125,6 +125,13 @@ ion-menu ion-content {
 
   ion-item:hover {
     --background: var(--dark-secondary);
+  }
+
+  ion-item.usuario-actual,
+  ion-item.cerrar-sesion {
+    --background: var(--mustard);
+    --color: var(--dark);
+    font-weight: 700;
   }
 
   ion-icon {
