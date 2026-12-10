@@ -68,3 +68,19 @@ jobs:
       - name: Logs de la base (si falló)
         if: failure()
         run: docker compose logs database
+
+  api-build:
+      name: API · compilación TypeScript
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v6
+        - uses: actions/setup-node@v6
+          with:
+            node-version: "22"
+            cache: npm
+            cache-dependency-path: api/package-lock.json
+        - working-directory: api
+          run: npm ci
+        - name: Compilar
+          working-directory: api
+          run: npm run build:ts
