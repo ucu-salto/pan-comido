@@ -8,7 +8,10 @@ import {
   IonCardHeader,
   IonCardSubtitle,
   IonCardTitle,
+  IonCol,
   IonContent,
+  IonGrid,
+  IonRow,
 } from '@ionic/angular';
 import { Pago, PagosService } from '../../../services/api/services/api/pagos.service';
 
@@ -18,6 +21,9 @@ import { Pago, PagosService } from '../../../services/api/services/api/pagos.ser
   styleUrls: ['./pagos-listar.page.scss'],
   imports: [
     IonContent,
+    IonGrid,
+    IonRow,
+    IonCol,
     IonCard,
     IonCardHeader,
     IonCardTitle,
