@@ -8,3 +8,17 @@ on:
 
 jobs:
   # acá van los 4 jobs
+  secretos:
+    name: Seguridad · secretos en el código
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Buscar secretos con gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            dir /repo \
+            --config /repo/.gitleaks.toml \
+            --redact \
+            --verbose \
+            --no-banner
