@@ -9,7 +9,7 @@ export const routes: Routes = [
   },
   {
     path: 'home',
-    canActivate: [verificarRol(['ADMIN', 'PANADERO', 'RECEPCION'])],
+    canActivate: [verificarRol(['ADMIN', 'PANADERO', 'RECEPCION', 'CLIENTE'])],
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
@@ -24,12 +24,12 @@ export const routes: Routes = [
   },
   {
     path: 'admin/ingredientes',
-    canActivate: [verificarRol(['ADMIN', 'PANADERO'])],
+    canActivate: [verificarRol(['ADMIN'])],
     loadChildren: () => import('./routes/ingredientes.routes').then((m) => m.ingredientesRoutes),
   },
   {
     path: 'admin/clientes',
-    canActivate: [verificarRol(['ADMIN', 'RECEPCION'])],
+    canActivate: [verificarRol(['ADMIN'])],
     loadChildren: () => import('./routes/clientes.routes').then((m) => m.clientesRoutes),
   },
   {
@@ -39,28 +39,34 @@ export const routes: Routes = [
   },
   {
     path: 'admin/pedidos',
-    canActivate: [verificarRol(['ADMIN', 'RECEPCION', 'PANADERO'])],
+    // Cada página de pedidos tiene sus roles en pedidos.routes.ts
+    canActivate: [verificarRol(['ADMIN', 'RECEPCION', 'CLIENTE'])],
     loadChildren: () => import('./routes/pedidos.routes').then((m) => m.pedidosRoutes),
   },
   {
     path: 'admin/pagos',
-    canActivate: [verificarRol(['ADMIN', 'RECEPCION'])],
+    canActivate: [verificarRol(['ADMIN'])],
     loadChildren: () => import('./routes/pagos.routes').then((m) => m.pagosRoutes),
   },
   {
     path: 'admin/deudores',
-    canActivate: [verificarRol(['ADMIN', 'RECEPCION'])],
+    canActivate: [verificarRol(['ADMIN'])],
     loadComponent: () =>
       import('./pages/deudores/deudores-listar/deudores-listar.page').then((m) => m.DeudoresListarPage),
   },
   {
     path: 'clientes/:id_cliente/pedidos',
+    canActivate: [verificarRol(['ADMIN', 'CLIENTE'])],
     loadComponent: () => import('./pages/mis-pedidos/mis-pedidos.page').then((m) => m.MisPedidosPage),
   },
   {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
+  },
+  {
+    path: 'not-found',
+    loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
   },
   {
     path: '**',
