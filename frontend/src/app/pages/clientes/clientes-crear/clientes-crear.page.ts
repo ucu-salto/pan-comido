@@ -1,5 +1,5 @@
+import { Location } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { ClienteFormComponent } from '../../../component/cliente-form/cliente-form.form';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
@@ -15,7 +15,7 @@ import { ErrorService } from '../../../services/notification/error.service';
 export class ClientesCrearPage {
   private clienteService = inject(ClientesService);
   private errorService = inject(ErrorService);
-  private router = inject(Router);
+  private location = inject(Location);
 
   public clienteVacio: Cliente = {
     id_cliente: 0,
@@ -32,13 +32,13 @@ export class ClientesCrearPage {
     try {
       await this.clienteService.create(nuevoCliente);
       this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Cliente creado correctamente');
-      this.router.navigate(['/admin/clientes']);
+      this.location.back();
     } catch (error) {
       this.errorService.addErrorFromError(error as Error);
     }
   }
 
   public handleCancelar(): void {
-    this.router.navigate(['/admin/clientes']);
+    this.location.back();
   }
 }
