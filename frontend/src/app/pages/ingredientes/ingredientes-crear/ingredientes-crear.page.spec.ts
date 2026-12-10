@@ -1,7 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { IngredientesCrearPage } from './ingredientes-crear.page';
+
 import { IngredientesService } from '../../../services/api/ingredientes.service';
+
+import { IngredientesCrearPage } from './ingredientes-crear.page';
 
 describe('IngredientesCrearPage', () => {
   let component: IngredientesCrearPage;

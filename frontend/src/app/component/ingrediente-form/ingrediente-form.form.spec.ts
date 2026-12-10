@@ -3,18 +3,18 @@ import { TestBed } from '@angular/core/testing';
 
 import type { IngredienteInput } from '../../models/ingredientes.model';
 
-import { IngredienteFormForm } from './ingrediente-form.form';
+import { IngredienteFormComponent } from './ingrediente-form.form';
 
-describe('IngredienteFormForm', () => {
-  let component: IngredienteFormForm;
-  let fixture: ComponentFixture<IngredienteFormForm>;
+describe('IngredienteFormComponent', () => {
+  let component: IngredienteFormComponent;
+  let fixture: ComponentFixture<IngredienteFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [IngredienteFormForm],
+      imports: [IngredienteFormComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(IngredienteFormForm);
+    fixture = TestBed.createComponent(IngredienteFormComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('ingredienteInicial', { nombre: 'harina' });
     fixture.detectChanges();

@@ -16,8 +16,9 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addOutline, createOutline, eyeOutline, trashOutline } from 'ionicons/icons';
-import { IngredientesService } from '../../../services/api/ingredientes.service';
+
 import type { Ingrediente } from '../../../models/ingredientes.model';
+import { IngredientesService } from '../../../services/api/ingredientes.service';
 
 @Component({
   selector: 'app-ingredientes-lista',
@@ -50,7 +51,7 @@ export class IngredientesListaPage {
   }
 
   // Ionic guarda la página en memoria: al volver de crear o editar se recarga la lista
-  ionViewWillEnter() {
+  ionViewWillEnter(): void {
     this.ingredientesResource.reload();
   }
 
@@ -77,7 +78,8 @@ export class IngredientesListaPage {
       console.error('Error al eliminar el ingrediente:', error);
       const errorAlert = await this.alertController.create({
         header: 'No se pudo eliminar',
-        message: 'No se pudo eliminar el ingrediente. Puede que se esté usando en uno o más productos. No se realizaron cambios',
+        message:
+          'No se pudo eliminar el ingrediente. Puede que se esté usando en uno o más productos. No se realizaron cambios',
         buttons: ['Aceptar'],
       });
       await errorAlert.present();

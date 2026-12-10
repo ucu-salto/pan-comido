@@ -34,7 +34,7 @@ import type { IngredienteInput } from '../../models/ingredientes.model';
     IonText,
   ],
 })
-export class IngredienteFormForm {
+export class IngredienteFormComponent {
   public titulo = input('Ingrediente');
   public ingredienteInicial = input.required<IngredienteInput>();
   public mensajeError = input<string | null>(null);
