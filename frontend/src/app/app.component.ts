@@ -119,9 +119,13 @@ export class AppComponent {
     if (!usuario) {
       return [];
     }
-    return OPCIONES_MENU.filter((opcion) => opcion.roles.includes(usuario.rol)).map((opcion) => ({
+    const opciones = OPCIONES_MENU.filter((opcion) => opcion.roles.includes(usuario.rol));
+    return opciones.map((opcion) => ({
       ...opcion,
       url: opcion.url.replace(':id_usuario', String(usuario.id_usuario)),
+      // Si otra opción del menú está "adentro" de esta (ej: /admin/pedidos y /admin/pedidos/crear),
+      // esta solo se marca con la url exacta, así no quedan las dos marcadas
+      exacta: opciones.some((otra) => otra.url.startsWith(opcion.url + '/')),
     }));
   });
 

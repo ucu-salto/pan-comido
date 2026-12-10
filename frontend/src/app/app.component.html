@@ -18,6 +18,7 @@
                   button
                   [routerLink]="opcion.url"
                   routerLinkActive="selected"
+                  [routerLinkActiveOptions]="{ exact: opcion.exacta }"
                   #rla="routerLinkActive"
                   detail="false"
                 >
