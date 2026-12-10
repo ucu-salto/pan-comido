@@ -67,4 +67,34 @@ describe('IngredientesEditarPage', () => {
     expect(actualizados).toEqual([]);
     expect(rutas).toEqual([['/admin/ingredientes']]);
   });
+
+  it('con doble clic guarda los cambios una sola vez', async () => {
+    await Promise.all([
+      component.guardarCambios({ nombre: 'harina 000' }),
+      component.guardarCambios({ nombre: 'harina 000' }),
+    ]);
+
+    expect(actualizados).toEqual([{ id: 1, datos: { nombre: 'harina 000' } }]);
+  });
+
+  it('si la API falla muestra el error y permite volver a guardar', async () => {
+    const service = TestBed.inject(IngredientesService);
+    service.update = async () => {
+      throw new Error('falló');
+    };
+
+    await component.guardarCambios({ nombre: 'harina 000' });
+
+    expect(component.errorGuardado()).toContain('No se pudo guardar');
+    expect(component.guardando()).toBe(false);
+    expect(rutas).toEqual([]);
+  });
+
+  it('pasa un solo título al formulario', async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('ion-title')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ion-card-title').textContent).toContain('Editar ingrediente');
+  });
 });

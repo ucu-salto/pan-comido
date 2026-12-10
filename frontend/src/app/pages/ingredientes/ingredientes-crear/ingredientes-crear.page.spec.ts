@@ -61,4 +61,31 @@ describe('IngredientesCrearPage', () => {
     expect(creados).toEqual([]);
     expect(rutas).toEqual([['/admin/ingredientes']]);
   });
+
+  it('con doble clic crea el ingrediente una sola vez', async () => {
+    await Promise.all([
+      component.crearIngrediente({ nombre: 'harina' }),
+      component.crearIngrediente({ nombre: 'harina' }),
+    ]);
+
+    expect(creados).toEqual([{ nombre: 'harina' }]);
+  });
+
+  it('si la API falla muestra el error y permite volver a guardar', async () => {
+    const service = TestBed.inject(IngredientesService);
+    service.create = async () => {
+      throw new Error('falló');
+    };
+
+    await component.crearIngrediente({ nombre: 'harina' });
+
+    expect(component.errorGuardado()).toContain('No se pudo crear');
+    expect(component.guardando()).toBe(false);
+    expect(rutas).toEqual([]);
+  });
+
+  it('pasa un solo título al formulario', () => {
+    expect(fixture.nativeElement.querySelector('ion-title')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ion-card-title').textContent).toContain('Nuevo ingrediente');
+  });
 });
