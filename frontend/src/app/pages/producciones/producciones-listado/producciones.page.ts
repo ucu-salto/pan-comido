@@ -1,63 +1,114 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit} from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { httpResource } from '@angular/common/http';
-import { Produccion } from '../../../models/produccion.model';
-import { AlertController, IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent } from '@ionic/angular';
+import { IonContent, IonButton, IonGrid, IonRow, IonCol, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { playOutline, trashOutline, addOutline } from 'ionicons/icons';
 import { ProduccionesService } from '../../../services/api/producciones.service';
-import { environment } from '../../../../environments/environment';
+import { Produccion } from '../../../models/produccion.model';
+import { IonAlert, AlertController } from '@ionic/angular';
 
 @Component({
-  selector: 'app-get-all',
+  selector: 'app-producciones',
   templateUrl: './producciones.page.html',
+  styleUrl: './producciones.page.scss',
   standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, RouterLink, IonContent, IonCardTitle, IonCard, IonCardContent, IonButton, IonCardHeader],
+  imports: [
+    CommonModule, RouterLink,
+    IonContent, IonButton,
+    IonGrid,
+    IonRow,
+    IonCol,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardSubtitle,
+    IonCardContent, IonAlert
+]
 })
-export class ListarProducciones implements OnInit {
-  private produccionesService = inject(ProduccionesService)
+export class ListarProducciones implements OnInit{
+  private produccionesService = inject(ProduccionesService);
+  private cdref = inject(ChangeDetectorRef)
   private alertController = inject(AlertController);
-  produccionesResource = httpResource<Produccion[]>(
-    () => environment.apiUrl + '/producciones'
-  );
+  producciones: any[] = [];
 
-  // Recarga la lista automáticamente cada vez que vuelves de Crear o Editar
-  ngOnInit(): void
-  {
-    this.produccionesResource.reload();
+  constructor() {
+    addIcons({ playOutline, trashOutline, addOutline });
   }
-  ionViewWillEnter(): void
-  {
-    this.produccionesResource.reload();
-  }
-  async Eliminar(prod: Produccion): Promise<void>
-  {
-    const alerta = await this.alertController.create({
-      header: 'Confirmar eliminación',
-      message: `¿Querés borrar la producción #${prod.numero}? Esta acción no se puede deshacer.`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        { text: 'Borrar', role: 'destructive' },
-      ],
-    });
-    await alerta.present();
-    const { role } = await alerta.onDidDismiss();
-    if (role !== 'destructive') {
-      return;
-    }
 
+  ngOnInit(){
+    this.cargarProducciones();
+  }
+
+  ionViewWillEnter() {
+    this.cargarProducciones();
+  }
+
+    async cargarProducciones() {
     try {
-      await this.produccionesService.delete(prod.id_produccion);
-      this.produccionesResource.reload();
-    } catch {
-      const alertaError = await this.alertController.create({
-        header: 'No se pudo borrar',
-        message: 'Puede que la producción esté asociada a pedidos.',
-        buttons: ['Aceptar'],
-      });
-      await alertaError.present();
+      this.producciones = await this.produccionesService.getAll();
+      this.cdref.detectChanges();
+    } catch (err) {
+      console.error('Error al cargar:', err);
     }
   }
-}
 
+  async iniciar(prod: Produccion) {
+    try {
+      await this.produccionesService.iniciar(prod);
+      await this.cargarProducciones();
+    } catch (err) {
+      console.error('Error al iniciar producción:', err);
+    }
+  }
+
+  mostrarAvisoError = false;
+
+  async Eliminar(id: number) {
+    try {
+      await this.produccionesService.delete(id);
+      await this.cargarProducciones();
+    } catch (err) {
+      console.error('Error al eliminar:', err);
+      this.mostrarAvisoError = true;
+      this.cdref.detectChanges();
+    }
+  }
+    obtenerEstado(prod: Produccion): 'Abierta' | 'Programada' | 'En curso' | 'Cerrada' {
+    if (!prod.fecha_inicio) {
+      return 'Abierta';
+    }
+
+    const ahora = new Date();
+    const ahoraLocal = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000);
+    const inicio = new Date(prod.fecha_inicio);
+
+    // Si todavía no llegó el día/hora programada de inicio:
+    if (ahoraLocal < inicio) {
+      return 'Programada';
+    }
+
+    // Si ya pasó el día/hora de fin:
+    if (prod.fecha_fin) {
+      const fin = new Date(prod.fecha_fin);
+      if (ahoraLocal >= fin) {
+        return 'Cerrada';
+      }
+    }
+
+    return 'En curso';
+  }
+
+
+  async mostrarAlertaNoEliminable() {
+    const alert = await this.alertController.create({
+      header: 'No se puede eliminar',
+      message: 'Esta producción tiene pedidos asociados y no puede ser eliminada.',
+      buttons: ['Entendido'],
+    });
+    await alert.present();
+  }
+
+
+}
 

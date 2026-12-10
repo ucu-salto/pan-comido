@@ -97,6 +97,35 @@ class AuthRepository {
     );
     return res.rowCount !== null && res.rowCount > 0;
   }
+
+  // El admin restablece la contraseña de un usuario:
+  // se crea o se reemplaza en credenciales y se borran todos sus refresh tokens.
+  async restablecerPassword(
+    id_usuario: number,
+    password: string,
+  ): Promise<void> {
+    const client = await myPool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(
+        `INSERT INTO credenciales (id_usuario, password_hash)
+         VALUES ($1, crypt($2, gen_salt('bf')))
+         ON CONFLICT (id_usuario) DO UPDATE
+         SET password_hash = EXCLUDED.password_hash,
+             fecha_actualizacion = now()`,
+        [id_usuario, password],
+      );
+      await client.query(`DELETE FROM refresh_tokens WHERE id_usuario = $1`, [
+        id_usuario,
+      ]);
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
 }
 
 export const authRepository = new AuthRepository();

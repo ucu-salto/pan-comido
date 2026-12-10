@@ -1,17 +1,32 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Nueva Producción</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content class="ion-padding">
-  <app-produccion-form
+  <h2>Nueva Producción</h2>
 
-    [datosIniciales]="datosGenericos"
-    (guardar)="Guardar($event)"
-    (cancelar)="Cancelar()">
+  <ion-item>
+    <ion-label position="stacked">Fecha *</ion-label>
+    <ion-input 
+      type="date" 
+      [value]="datosGenericos.fecha"
+      (ionInput)="onFechaInput($event)">
+    </ion-input>
+  </ion-item>
 
+  @if (!datosGenericos.fecha) {
+    <p style="color: var(--ion-color-danger); padding-left: 16px; font-size: 0.85rem;">
+      La fecha es obligatoria.
+    </p>
+  }
 
-  </app-produccion-form>
+  <div class="ion-margin-top">
+    <ion-button 
+      type="button" 
+      color="primary" 
+      [disabled]="!datosGenericos.fecha"
+      (click)="Guardar(datosGenericos)">
+      GUARDAR
+    </ion-button>
+
+    <ion-button type="button" color="medium" (click)="Cancelar()">
+      CANCELAR
+    </ion-button>
+  </div>
 </ion-content>
-

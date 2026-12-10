@@ -24,3 +24,10 @@ export const TokenResponse = Type.Object({
 });
 
 export type TokenResponse = Type.Static<typeof TokenResponse>;
+
+// Contraseña nueva que escribe el admin: solo números, mínimo 4 dígitos
+export const PasswordInput = Type.Object({
+  password: Type.String({ pattern: "^[0-9]{4,}$" }),
+});
+
+export type PasswordInput = Type.Static<typeof PasswordInput>;
