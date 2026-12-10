@@ -6,6 +6,8 @@ import {
   UsuarioInput,
   UsuarioParams,
 } from "../../models/usuarios-models.ts";
+import { PasswordInput } from "../../models/auth-model.ts";
+import { authRepository } from "../../repositories/auth-repository.ts";
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 
 const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
@@ -96,6 +98,24 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         return reply.notFound("Usuario no encontrado");
       }
       return reply.code(200).send();
+    },
+  });
+
+  // Restablecer la contraseña de un usuario (la escribe el admin)
+  fastify.put("/:id_usuario/password", {
+    schema: {
+      tags: ["usuarios"],
+      params: UsuarioParams,
+      body: PasswordInput,
+    },
+    handler: async function (request, reply) {
+      const id = request.params.id_usuario;
+      const usuario = await usuariosRepository.getById(id);
+      if (!usuario) {
+        return reply.notFound("Usuario no encontrado");
+      }
+      await authRepository.restablecerPassword(id, request.body.password);
+      return reply.code(204).send();
     },
   });
 
