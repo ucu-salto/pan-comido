@@ -131,6 +131,20 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
       return reply.code(204).send();
     },
   });
+
+  // Revocar todas las sesiones de un usuario (borra sus refresh tokens)
+  fastify.delete("/:id_usuario/sesiones", {
+    schema: { tags: ["usuarios"], params: UsuarioParams },
+    handler: async function (request, reply) {
+      const id = request.params.id_usuario;
+      const usuario = await usuariosRepository.getById(id);
+      if (!usuario) {
+        return reply.notFound("Usuario no encontrado");
+      }
+      await usuariosRepository.revocarSesiones(id);
+      return reply.code(204).send();
+    },
+  });
 };
 
 export default usuarios;
