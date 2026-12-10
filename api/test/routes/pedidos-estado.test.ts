@@ -102,13 +102,27 @@ test("PATCH /pedidos/:id/estado vuelve un ENTREGADO a LISTO y borra la fecha", a
   assert.strictEqual(vuelto.fecha_entregado, null);
 });
 
-test("PATCH /pedidos/:id/estado no cancela un pedido INGRESADO (devuelve 409)", async (t) => {
+test("PATCH /pedidos/:id/estado cancela un pedido INGRESADO", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
   const pedido = await crearPedidoDePrueba(datos);
 
   const res = await patchEstado(app, pedido.id_pedido, "CANCELADO");
+  const enBase = await pedidosRepository.getById(pedido.id_pedido);
+
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(JSON.parse(res.payload).estado, "CANCELADO");
+  assert.strictEqual(enBase?.estado, "CANCELADO");
+});
+
+test("PATCH /pedidos/:id/estado no entrega un pedido INGRESADO (devuelve 409)", async (t) => {
+  const app = await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const pedido = await crearPedidoDePrueba(datos);
+
+  const res = await patchEstado(app, pedido.id_pedido, "ENTREGADO");
   const enBase = await pedidosRepository.getById(pedido.id_pedido);
 
   assert.strictEqual(res.statusCode, 409);

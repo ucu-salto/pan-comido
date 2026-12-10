@@ -10,6 +10,7 @@ stateDiagram-v2
     [*] --> Ingresado: Registro de pedido (Local o WhatsApp)
     Ingresado --> Elaboración: Inicio de producción en planta
     Ingresado --> [*]: Se elimina el pedido completamente
+    Ingresado --> Cancelado: Recepcionista o admin cancela el pedido
 
     Elaboración --> Listo: Todos los productos están marcados como listos
     Elaboración --> Cancelado: Admin cancela el pedido
