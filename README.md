@@ -1,5 +1,7 @@
 # pan-comido
 
+[![CI pan-comido](https://github.com/ucu-salto/pan-comido/actions/workflows/ci.yml/badge.svg)](https://github.com/ucu-salto/pan-comido/actions/workflows/ci.yml)
+
 Retos UCU - Pan Comido.
 
 Roles:
@@ -26,8 +28,8 @@ npm run gen-prods
 - Las fechas que ya tienen al menos una producción se omiten, así que se puede ejecutar varias veces sin duplicar.
 - Si se eliminan las producciones de un día dentro del rango, la próxima ejecución vuelve a crear la producción de ese día.
 
-
 ## Verificacion de funcionamiento del Chatbot
+
 ´´´bash 1
 cd api
 npm install
