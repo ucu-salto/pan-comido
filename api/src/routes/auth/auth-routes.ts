@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import type { FastifyReply } from "fastify";
-import { LoginInput, TokenResponse } from "../../models/auth-model.ts";
+import {
+  CambiarPasswordInput,
+  LoginInput,
+  TokenResponse,
+} from "../../models/auth-model.ts";
 import type { Usuario } from "../../models/usuarios-models.ts";
 import { authRepository } from "../../repositories/auth-repository.ts";
 import { usuariosRepository } from "../../repositories/usuarios-repo.ts";
@@ -135,6 +139,33 @@ const auth: FastifyPluginAsyncTypebox = async (
         }
       }
       reply.clearCookie("refreshToken", { path: refreshPath });
+      return reply.code(204).send();
+    },
+  });
+
+  // El usuario sale del token, no de la URL.
+  fastify.put("/password", {
+    schema: {
+      tags: ["auth"],
+      summary: "Cambiar mi propia contraseña",
+      security: [{ bearerAuth: [] }],
+      body: CambiarPasswordInput,
+    },
+    preHandler: fastify.authenticate,
+    handler: async function (request, reply) {
+      const { password_actual, password_nueva, password_repetida } =
+        request.body;
+      if (password_nueva !== password_repetida) {
+        return reply.badRequest("Las contraseñas nuevas no coinciden");
+      }
+      const cambiada = await authRepository.cambiarPassword(
+        request.user.id_usuario,
+        password_actual,
+        password_nueva,
+      );
+      if (!cambiada) {
+        return reply.badRequest("La contraseña actual es incorrecta");
+      }
       return reply.code(204).send();
     },
   });

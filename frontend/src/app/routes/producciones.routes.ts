@@ -18,7 +18,6 @@ export const produccionesRoutes: Routes = [
   },
   {
     path: ':id_produccion',
-
     loadComponent: () =>
       import('../pages/producciones/producciones-ver/producciones-ver.component').then((m) => m.VerProducciones),
   },

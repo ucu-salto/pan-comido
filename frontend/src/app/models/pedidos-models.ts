@@ -8,7 +8,7 @@ export interface Pedido {
   fecha_entrega: string;
   fecha_entregado: string | null;
   productos: PedidoProducto[];
-  estado: 'INGRESADO' | 'ELABORACIÓN' | 'LISTO' | 'ENTREGADO' | 'CANCELADO';
+  estado: 'INGRESADO' | 'ELABORACION' | 'LISTO' | 'ENTREGADO' | 'CANCELADO';
 }
 
 export interface PedidoProducto {
