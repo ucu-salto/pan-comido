@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonApp,
@@ -22,19 +23,6 @@ import { logInOutline, logOutOutline } from 'ionicons/icons';
 
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
 import { AuthService } from './services/api/auth.service';
-
-// Título que se muestra en la barra de arriba según la sección
-const TITULOS_SECCION: Record<string, string> = {
-  home: 'Inicio',
-  productos: 'Productos',
-  usuarios: 'Usuarios',
-  ingredientes: 'Ingredientes',
-  clientes: 'Clientes',
-  deudores: 'Deudores',
-  producciones: 'Producciones',
-  pedidos: 'Pedidos',
-  pagos: 'Pagos',
-};
 
 @Component({
   selector: 'app-root',
@@ -67,25 +55,15 @@ export class AppComponent {
   private router = inject(Router);
   private authService = inject(AuthService);
 
-  // En el login no se muestran el menú ni la barra de arriba
   public enLogin = signal(false);
 
-  // Título de la sección en la que está el usuario
-  public titulo = signal('Pan Comido');
+  public title = inject(Title);
 
   constructor() {
     addIcons({ logInOutline, logOutOutline });
     this.router.events.subscribe(() => {
       this.enLogin.set(this.router.url.startsWith('/login'));
-      this.titulo.set(this.tituloSeccion(this.router.url));
     });
-  }
-
-  // Toma la sección de la URL (ej: /admin/productos/crear -> productos)
-  private tituloSeccion(url: string): string {
-    const partes = url.split(/[/?#]/).filter((parte) => parte !== '');
-    const seccion = partes[0] === 'admin' ? partes[1] : partes[0];
-    return TITULOS_SECCION[seccion] ?? 'Pan Comido';
   }
 
   public estaLogueado(): boolean {
