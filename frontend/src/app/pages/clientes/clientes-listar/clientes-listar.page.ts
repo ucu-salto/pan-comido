@@ -58,12 +58,12 @@ export class ClientesListarPage {
     this.clientesResource.reload();
   }
 
-  public async handleEliminar(id_cliente: number): Promise<void> {
+  public async handleDesactivar(id_cliente: number): Promise<void> {
     try {
       await this.clientesService.delete(id_cliente);
       this.errorService.addNotification(
         NOTIFICATION_TYPES.INFO,
-        'Cliente eliminado correctamente',
+        'Cliente desactivado correctamente',
       );
       this.clientesResource.reload();
     } catch (error) {
