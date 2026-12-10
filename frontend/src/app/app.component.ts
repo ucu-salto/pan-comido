@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonApp,
@@ -19,6 +19,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  addCircleOutline,
   logInOutline,
   logOutOutline,
   peopleOutline,
@@ -32,7 +33,32 @@ import {
 } from 'ionicons/icons';
 
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
+import type { Usuario } from './models/usuarios-models';
 import { AuthService } from './services/api/auth.service';
+
+type Rol = Usuario['rol'];
+
+// Una opción del menú y los roles que la ven
+interface OpcionMenu {
+  titulo: string;
+  url: string;
+  icono: string;
+  roles: Rol[];
+}
+
+// Opciones del menú según el rol.
+// En la url, :id_usuario se cambia por el id del usuario logueado.
+const OPCIONES_MENU: OpcionMenu[] = [
+  { titulo: 'Productos', url: '/admin/productos', icono: 'pricetags-outline', roles: ['ADMIN'] },
+  { titulo: 'Usuarios', url: '/admin/usuarios', icono: 'people-outline', roles: ['ADMIN'] },
+  { titulo: 'Ingredientes', url: '/admin/ingredientes', icono: 'restaurant-outline', roles: ['ADMIN'] },
+  { titulo: 'Clientes', url: '/admin/clientes', icono: 'person-outline', roles: ['ADMIN'] },
+  { titulo: 'Deudores', url: '/admin/deudores', icono: 'wallet-outline', roles: ['ADMIN'] },
+  { titulo: 'Producciones', url: '/admin/producciones', icono: 'server-outline', roles: ['ADMIN', 'PANADERO'] },
+  { titulo: 'Pedidos', url: '/admin/pedidos', icono: 'receipt-outline', roles: ['ADMIN', 'RECEPCION'] },
+  { titulo: 'Mis pedidos', url: '/clientes/:id_usuario/pedidos', icono: 'receipt-outline', roles: ['CLIENTE'] },
+  { titulo: 'Crear pedido', url: '/admin/pedidos/crear', icono: 'add-circle-outline', roles: ['RECEPCION', 'CLIENTE'] },
+];
 
 // Título que se muestra en la barra de arriba según la sección
 const TITULOS_SECCION: Record<string, string> = {
@@ -84,8 +110,24 @@ export class AppComponent {
   // Título de la sección en la que está el usuario
   public titulo = signal('Pan Comido');
 
+  // Usuario logueado (sale del access token)
+  public usuario = signal(this.authService.getUsuario());
+
+  // Opciones del menú que puede ver el usuario logueado
+  public opcionesMenu = computed(() => {
+    const usuario = this.usuario();
+    if (!usuario) {
+      return [];
+    }
+    return OPCIONES_MENU.filter((opcion) => opcion.roles.includes(usuario.rol)).map((opcion) => ({
+      ...opcion,
+      url: opcion.url.replace(':id_usuario', String(usuario.id_usuario)),
+    }));
+  });
+
   constructor() {
     addIcons({
+      addCircleOutline,
       logInOutline,
       logOutOutline,
       personCircleOutline,
@@ -100,6 +142,7 @@ export class AppComponent {
     this.router.events.subscribe(() => {
       this.enLogin.set(this.router.url.startsWith('/login'));
       this.titulo.set(this.tituloSeccion(this.router.url));
+      this.usuario.set(this.authService.getUsuario());
     });
   }
 
