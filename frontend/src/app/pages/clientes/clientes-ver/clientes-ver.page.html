@@ -44,10 +44,21 @@
 
             <ion-card-content>
               @for (pedido of pedidos(); track pedido.id_pedido) {
-                <div class="ion-margin-bottom">
-                  <p><strong>Pedido #{{ pedido.id_pedido }}</strong></p>
-                  <p><strong>Estado:</strong> {{ pedido.estado }}</p>
-                </div>
+                <ion-row class="ion-margin-bottom">
+                  <ion-col size="12">
+                    <p><strong>Pedido #{{ pedido.id_pedido }}</strong></p>
+                  </ion-col>
+
+                  <ion-col size="12" size-sm="6">
+                    <p><strong>Estado:</strong> {{ pedido.estado }}</p>
+                    <p><strong>Importe:</strong> ${{ pedido.importe }}</p>
+                  </ion-col>
+
+                  <ion-col size="12" size-sm="6" class="ion-text-sm-end">
+                    <p><strong>Fecha del pedido:</strong> {{ pedido.fecha_creacion | date:'dd/MM/yyyy' }}</p>
+                    <p><strong>Fecha de entrega:</strong> {{ pedido.fecha_entrega | date:'dd/MM/yyyy' }}</p>
+                  </ion-col>
+                </ion-row>
               } @empty {
                 <p>Este cliente no tiene pedidos realizados.</p>
               }

@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -27,6 +28,7 @@ import { ClientesService } from '../../../services/api/services/api/clientes.ser
   templateUrl: './clientes-ver.page.html',
   styleUrls: ['./clientes-ver.page.scss'],
   imports: [
+    DatePipe,
     IonContent,
     IonGrid,
     IonRow,
