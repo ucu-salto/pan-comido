@@ -11,7 +11,7 @@ import type { Ingrediente } from "../../src/models/ingredientes-models.ts";
 test("GET /ingredientes devuelve 200 y un array", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ url: "/ingredientes" });
+  const res = await app.inject({ url: "/Ingredientes" });
   const ingredientes = JSON.parse(res.payload);
 
   assert.strictEqual(res.statusCode, 200);
@@ -22,7 +22,7 @@ test("GET /ingredientes incluye al ingrediente recien creado", async (t) => {
   const app = await build(t);
   const creado = await crearIngredienteDePrueba(t);
 
-  const res = await app.inject({ url: "/ingredientes" });
+  const res = await app.inject({ url: "/Ingredientes" });
   const ingredientes: Ingrediente[] = JSON.parse(res.payload);
   const encontrado = ingredientes.find(
     (i) => i.id_ingrediente === creado.id_ingrediente,
@@ -35,7 +35,7 @@ test("GET /ingredientes devuelve los campos del schema", async (t) => {
   const app = await build(t);
   await crearIngredienteDePrueba(t);
 
-  const res = await app.inject({ url: "/ingredientes" });
+  const res = await app.inject({ url: "/Ingredientes" });
   const ingredientes: Ingrediente[] = JSON.parse(res.payload);
 
   assert.deepStrictEqual(Object.keys(ingredientes[0]).sort(), [
@@ -49,7 +49,7 @@ test("GET /ingredientes viene ordenado por id_ingrediente", async (t) => {
   await crearIngredienteDePrueba(t);
   await crearIngredienteDePrueba(t);
 
-  const res = await app.inject({ url: "/ingredientes" });
+  const res = await app.inject({ url: "/Ingredientes" });
   const ingredientes: Ingrediente[] = JSON.parse(res.payload);
 
   for (let i = 1; i < ingredientes.length; i++) {
@@ -65,7 +65,7 @@ test("GET /ingredientes/:id_ingrediente devuelve el ingrediente", async (t) => {
   const creado = await crearIngredienteDePrueba(t);
 
   const res = await app.inject({
-    url: "/ingredientes/" + creado.id_ingrediente,
+    url: "/Ingredientes/" + creado.id_ingrediente,
   });
 
   assert.strictEqual(res.statusCode, 200);
@@ -75,7 +75,7 @@ test("GET /ingredientes/:id_ingrediente devuelve el ingrediente", async (t) => {
 test("GET /ingredientes/:id_ingrediente inexistente devuelve 404", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ url: "/ingredientes/" + ID_INEXISTENTE });
+  const res = await app.inject({ url: "/Ingredientes/" + ID_INEXISTENTE });
 
   assert.strictEqual(res.statusCode, 404);
   assert.strictEqual(
@@ -87,7 +87,7 @@ test("GET /ingredientes/:id_ingrediente inexistente devuelve 404", async (t) => 
 test("GET /ingredientes/:id_ingrediente con texto devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ url: "/ingredientes/abc" });
+  const res = await app.inject({ url: "/Ingredientes/abc" });
 
   assert.strictEqual(res.statusCode, 400);
 });
@@ -95,7 +95,7 @@ test("GET /ingredientes/:id_ingrediente con texto devuelve 400", async (t) => {
 test("GET /ingredientes/:id_ingrediente fuera del rango de int4 devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ url: "/ingredientes/" + ID_FUERA_DE_RANGO });
+  const res = await app.inject({ url: "/Ingredientes/" + ID_FUERA_DE_RANGO });
 
   assert.strictEqual(res.statusCode, 400);
 });
@@ -103,7 +103,7 @@ test("GET /ingredientes/:id_ingrediente fuera del rango de int4 devuelve 400", a
 test("GET /ingredientes/:id_ingrediente con 0 devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ url: "/ingredientes/0" });
+  const res = await app.inject({ url: "/Ingredientes/0" });
 
   assert.strictEqual(res.statusCode, 400);
 });
