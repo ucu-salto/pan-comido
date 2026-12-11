@@ -72,6 +72,10 @@ export class PedidoFormForm {
 
   public productoSeleccionado = signal<number | null>(null);
   public cantidadSeleccionada = signal<number | string>(1);
+  // true cuando el pedido lo hace el propio cliente: no se muestra el buscador de cliente
+  // y se usa el id_cliente que viene en pedidoInicial
+  public ocultarCliente = input(false);
+
   public guardar = output<PedidoInput>();
   public cancelar = output<void>();
 

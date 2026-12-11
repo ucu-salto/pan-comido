@@ -6,3 +6,5 @@ export interface Ingrediente {
 export interface IngredienteInput {
   nombre: string;
 }
+
+// comentario para hacer un commit.

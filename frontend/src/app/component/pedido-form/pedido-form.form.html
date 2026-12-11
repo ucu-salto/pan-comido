@@ -5,6 +5,8 @@
         <ion-card-content>
           <ion-grid>
             <ion-row>
+              <!-- El cliente que hace su propio pedido no elige cliente -->
+              @if (!ocultarCliente()) {
               <ion-col size="12" size-md="5">
                 <strong>Cliente</strong>
 
@@ -40,6 +42,7 @@
                 </ion-list>
                 }
               </ion-col>
+              }
 
               <ion-col size="12" size-md="5">
                 <strong>Fecha y hora de entrega</strong>
