@@ -83,12 +83,17 @@ export const routes: Routes = [
   },
   {
     path: 'clientes/:id_cliente/pedidos',
+    canActivate: [verificarRol(['ADMIN', 'CLIENTE'])],
     loadComponent: () => import('./pages/mis-pedidos/mis-pedidos.page').then((m) => m.MisPedidosPage),
   },
   {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
+  },
+  {
+    path: 'not-found',
+    loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
   },
   {
     path: '**',

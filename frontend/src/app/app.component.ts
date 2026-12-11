@@ -20,6 +20,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  addCircleOutline,
   logInOutline,
   logOutOutline,
   peopleOutline,
@@ -33,6 +34,7 @@ import {
 } from 'ionicons/icons';
 
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
+import type { Usuario } from './models/usuarios-models';
 import { AuthService } from './services/api/auth.service';
 
 @Component({
@@ -70,8 +72,28 @@ export class AppComponent {
 
   public title = inject(Title);
 
+  // Usuario logueado (sale del access token)
+  public usuario = signal(this.authService.getUsuario());
+
+  // Opciones del menú que puede ver el usuario logueado
+  public opcionesMenu = computed(() => {
+    const usuario = this.usuario();
+    if (!usuario) {
+      return [];
+    }
+    const opciones = OPCIONES_MENU.filter((opcion) => opcion.roles.includes(usuario.rol));
+    return opciones.map((opcion) => ({
+      ...opcion,
+      url: opcion.url.replace(':id_usuario', String(usuario.id_usuario)),
+      // Si otra opción del menú está "adentro" de esta (ej: /admin/pedidos y /admin/pedidos/crear),
+      // esta solo se marca con la url exacta, así no quedan las dos marcadas
+      exacta: opciones.some((otra) => otra.url.startsWith(opcion.url + '/')),
+    }));
+  });
+
   constructor() {
     addIcons({
+      addCircleOutline,
       logInOutline,
       logOutOutline,
       personCircleOutline,

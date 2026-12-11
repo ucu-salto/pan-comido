@@ -13,83 +13,19 @@
           <ion-list lines="none" class="menu-list">
 
             <ion-menu-toggle autoHide="false">
-              <ion-item
-                button
-                routerLink="/admin/productos"
-                routerLinkActive="selected"
-                #rlaProductos="routerLinkActive"
-                detail="false"
-              >
-                <ion-icon slot="start" name="pricetags-outline" [color]="rlaProductos.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
-                <ion-label>Productos</ion-label>
-              </ion-item>
-
-              <ion-item
-                button
-                routerLink="/admin/usuarios"
-                routerLinkActive="selected"
-                #rlaUsuarios="routerLinkActive"
-                detail="false"
-              >
-                <ion-icon slot="start" name="people-outline" [color]="rlaUsuarios.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
-                <ion-label>Usuarios</ion-label>
-              </ion-item>
-
-               <ion-item
-                button
-                routerLink="/admin/ingredientes"
-                routerLinkActive="selected"
-                #rlaIngredientes="routerLinkActive"
-                detail="false"
-              >
-                <ion-icon slot="start" name="restaurant-outline" [color]="rlaIngredientes.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
-                <ion-label>Ingredientes</ion-label>
-              </ion-item>
-
-              <ion-item
-                button
-                routerLink="/admin/clientes"
-                routerLinkActive="selected"
-                #rlaClientes="routerLinkActive"
-                detail="false"
-              >
-                <ion-icon slot="start" name="person-outline" [color]="rlaClientes.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
-                <ion-label>Clientes</ion-label>
-              </ion-item>
-
-              <ion-item
-                button
-                routerLink="/admin/deudores"
-                routerLinkActive="selected"
-                #rlaDeudores="routerLinkActive"
-                detail="false"
-              >
-                <ion-icon slot="start" name="wallet-outline" [color]="rlaDeudores.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
-                <ion-label>Deudores</ion-label>
-              </ion-item>
-
-              <ion-item
-                button
-                routerLink="/admin/producciones"
-                routerLinkActive="selected"
-                #rlaProducciones="routerLinkActive"
-                detail="false"
-              >
-                <ion-icon slot="start" name="server-outline" [color]="rlaProducciones.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
-                <ion-label>Producciones</ion-label>
-              </ion-item>
-
-              <ion-item
-                button
-                routerLink="/admin/pedidos"
-                routerLinkActive="selected"
-                #rlaPedidos="routerLinkActive"
-                detail="false"
-              >
-                <ion-icon slot="start" name="receipt-outline" [color]="rlaPedidos.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
-                <ion-label>Pedidos</ion-label>
-              </ion-item>
-
+              @for (opcion of opcionesMenu(); track opcion.url) {
+                <ion-item
+                  button
+                  [routerLink]="opcion.url"
+                  routerLinkActive="selected"
+                  [routerLinkActiveOptions]="{ exact: opcion.exacta }"
+                  #rla="routerLinkActive"
+                  detail="false"
+                >
+                  <ion-icon slot="start" [name]="opcion.icono" [color]="rla.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
+                  <ion-label>{{ opcion.titulo }}</ion-label>
+                </ion-item>
+              }
             </ion-menu-toggle>
 
           </ion-list>
