@@ -100,6 +100,7 @@
                   <ion-button
                     expand="block"
                     color="primary"
+                    [disabled]="pedido.estado === 'ENTREGADO'"
                     [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
                   >
                     Editar
@@ -109,6 +110,12 @@
                 <ion-col size="6">
                   <ion-button expand="block" color="danger">Eliminar</ion-button>
                 </ion-col>
+
+                @if (puedeMarcarListo && pedido.estado === 'LISTO') {
+                <ion-col size="12">
+                  <ion-button expand="block" color="success" (click)="entregarPedido(pedido)">Entregar</ion-button>
+                </ion-col>
+                }
               </ion-row>
             </ion-grid>
           </ion-card-content>

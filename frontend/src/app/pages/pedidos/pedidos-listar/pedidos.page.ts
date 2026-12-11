@@ -16,6 +16,7 @@ import { PedidosService } from '../../../services/api/pedidos.service';
 import { RouterLink } from '@angular/router';
 import type { Pedido } from '../../../models/pedidos-models';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
+import { AuthService } from '../../../services/api/auth.service';
 
 @Component({
   selector: 'app-pedidos',
@@ -39,6 +40,7 @@ import { ClientesService } from '../../../services/api/services/api/clientes.ser
 export class PedidosPage {
   private pedidosService = inject(PedidosService);
   private clientesService = inject(ClientesService);
+  private authService = inject(AuthService);
 
   public filtroVista = signal<'hoy' | 'futuros'>('hoy');
 
@@ -134,6 +136,14 @@ export class PedidosPage {
       return 'Pago';
     }
     return 'No pago';
+  }
+
+  public puedeMarcarListo =
+    this.authService.getUsuario()?.rol === 'ADMIN' || this.authService.getUsuario()?.rol === 'RECEPCION';
+
+  public async entregarPedido(pedido: Pedido): Promise<void> {
+    await this.pedidosService.cambiarEstado(pedido.id_pedido, 'ENTREGADO');
+    this.pedidosResource.reload();
   }
 
   // Recarga PedidosDetalle cada vez que se vuelve a entrar
