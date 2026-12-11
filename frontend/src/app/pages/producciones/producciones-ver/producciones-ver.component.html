@@ -13,11 +13,11 @@
           {{ p.fecha_inicio ? (p.fecha_inicio | date:'dd/MM/yyyy HH:mm') + ' hs' : 'Sin iniciar' }}
         </p>
         <p>
-          <strong>Fecha Fin (estimada):</strong> 
+          <strong>Fecha Fin:</strong> 
           {{ p.fecha_fin ? (p.fecha_fin | date:'dd/MM/yyyy HH:mm') + ' hs' : 'Sin definir' }}
         </p>
         <p><strong>Estado:</strong> {{ obtenerEstado(p) }}</p>
-        <p><strong>Bandejas necesarias:</strong> {{ totalBandejas() }} bandejas</p>
+        <strong>Bandejas necesarias:</strong> {{ totalBandejas() }} {{ totalBandejas() === 1 ? 'bandeja' : 'bandejas' }}
       </ion-card-content>
 
     </ion-card>

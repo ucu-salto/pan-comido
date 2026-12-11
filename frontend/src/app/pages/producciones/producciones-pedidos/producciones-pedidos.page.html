@@ -1,40 +1,69 @@
-<ion-content>
+<ion-content class="ion-padding">
   <ion-title>Detalle de producción</ion-title>
 
-  @if (pedidosProductosResource.value(); as productos) { @if (productos.length > 0) { @for (pedido of pedidos(); track
-  pedido.id_pedido) {
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title> {{ pedido.nombre_cliente }} </ion-card-title>
-    </ion-card-header>
-
+  <!-- Resumen de bandejas -->
+  <ion-card color="light">
     <ion-card-content>
-      <ion-list>
-        @for (producto of pedido.productos; track producto.id_producto) {
-        <ion-item>
-          <ion-label>
-            <h2>{{ producto.nombre_producto }}</h2>
-          </ion-label>
-
-          <ion-text slot="end">
-            {{ producto.cantidad }} {{ producto.cantidad === 1 ? 'unidad' : 'unidades' }}
-          </ion-text>
-
-          @if (producto.pronto) {
-          <ion-text slot="end" color="success"> Listo </ion-text>
-          } @else if (produccionResource.value()?.abierta === false) {
-          <ion-button slot="end" color="success" (click)="marcarProductoListo(pedido.id_pedido, producto.id_producto)">
-            Marcar como listo
-          </ion-button>
-          }
-        </ion-item>
-        }
-      </ion-list>
+      <h2>Progreso de horneado</h2>
+      <p>
+        <strong>Bandejas listas:</strong> {{ bandejasListas() }} de {{ totalBandejas() }}
+      </p>
     </ion-card-content>
   </ion-card>
-  } } @else {
-  <ion-text>No hay pedidos para esta producción</ion-text>
-  } }
 
-  <ion-button expand="block" color="primary" (click)="volver()"> Volver </ion-button>
+  @if (pedidosProductosResource.value(); as productos) {
+    @if (productos.length > 0) {
+      @for (pedido of pedidos(); track pedido.id_pedido) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ pedido.nombre_cliente }}</ion-card-title>
+            <ion-button
+              size="small"
+              fill="outline"
+              [routerLink]="['/admin/pedidos/producciones', id_produccion(), 'pedidos', pedido.id_pedido]">
+              Ver detalle y precios
+            </ion-button>
+          </ion-card-header>
+
+          <ion-card-content>
+            <ion-list>
+              @for (producto of pedido.productos; track producto.id_producto) {
+                <ion-item>
+                  <ion-label>
+                    <h2>{{ producto.nombre_producto }}</h2>
+                  </ion-label>
+
+                  <ion-text slot="end" class="ion-margin-end">
+                    {{ producto.cantidad }} {{ producto.cantidad === 1 ? 'unidad' : 'unidades' }}
+                  </ion-text>
+
+                  @if (producto.pronto) {
+                    <ion-text slot="end" color="success">Listo</ion-text>
+                  } @else {
+                    <ion-button
+                      slot="end"
+                      color="success"
+                      (click)="marcarProductoListo(pedido.id_pedido, producto.id_producto)">
+                      Marcar como listo
+                    </ion-button>
+                  }
+                </ion-item>
+              }
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      }
+    } @else {
+      <ion-text>No hay pedidos para esta producción</ion-text>
+    }
+  }
+
+    @if (!produccionResource.value()?.fecha_fin) {
+    <ion-button expand="block" color="danger" class="ion-margin-top" (click)="confirmarAbortar()">
+      Abortar producción
+    </ion-button>
+  }
+
+  <ion-button expand="block" color="primary" (click)="volver()">Volver</ion-button>
 </ion-content>
+
