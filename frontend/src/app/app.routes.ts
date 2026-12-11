@@ -60,6 +60,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/mis-pedidos/mis-pedidos.page').then((m) => m.MisPedidosPage),
   },
   {
+    path: 'mis-datos',
+    canActivate: [verificarRol(['CLIENTE'])],
+    loadComponent: () => import('./pages/mis-datos/mis-datos.page').then((m) => m.MisDatosPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
