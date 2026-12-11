@@ -58,6 +58,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/mis-pedidos/mis-pedidos.page').then((m) => m.MisPedidosPage),
   },
   {
+    path: 'clientes/:id_cliente/pedidos/crear',
+    canActivate: [verificarRol(['CLIENTE'])],
+    loadComponent: () =>
+      import('./pages/pedidos/pedidos-cliente-crear/pedidos-cliente-crear.page').then((m) => m.PedidosClienteCrearPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

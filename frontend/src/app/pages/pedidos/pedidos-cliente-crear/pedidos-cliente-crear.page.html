@@ -1,0 +1,7 @@
+<ion-content>
+  <app-pedido-form
+    [pedidoInicial]="pedidoVacio"
+    [ocultarCliente]="true"
+    (guardar)="crearPedido($event)"
+  ></app-pedido-form>
+</ion-content>
