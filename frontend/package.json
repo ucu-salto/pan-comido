@@ -33,6 +33,8 @@
     "@capacitor/status-bar": "9.0.2",
     "@ionic/angular": "^9.0.0",
     "ionicons": "^8.1.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

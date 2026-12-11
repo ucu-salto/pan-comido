@@ -53,6 +53,7 @@ export class PedidoFormForm {
   public pedidoInicial = input<PedidoInput>({
     id_cliente: 0,
     fecha_entrega: '',
+    notas: null,
     productos: [],
   });
 
@@ -147,7 +148,7 @@ export class PedidoFormForm {
       id_cliente: 0,
     }));
   }
-
+ 
   public seleccionarCliente(id_cliente: number, nombre: string): void {
     this.pedidoModel.update((pedido) => ({
       ...pedido,
@@ -165,6 +166,13 @@ export class PedidoFormForm {
 
     return `${año}-${mes}-${dia}T00:00`;
   })();
+
+  public actualizarNotas(valor: string | null | undefined): void {
+    this.pedidoModel.update((pedido) => ({
+      ...pedido,
+      notas: valor ?? '',
+    }));
+  }
 
   public enviar(event: SubmitEvent): void {
     event.preventDefault();
@@ -190,6 +198,7 @@ export class PedidoFormForm {
     this.guardar.emit({
       id_cliente: Number(pedido.id_cliente),
       fecha_entrega: fechaEntrega.toISOString(),
+      notas: pedido.notas?.trim() || undefined,
       productos: pedido.productos.map((producto) => ({
         id_producto: Number(producto.id_producto),
         cantidad: Number(producto.cantidad),

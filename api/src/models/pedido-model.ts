@@ -10,7 +10,7 @@ export const PedidoProducto = Type.Object({
   importe: Type.Number(),
   pronto: Type.Boolean(),
 });
-export type PedidoProducto =Type.Static<typeof PedidoProducto>;
+export type PedidoProducto = Type.Static<typeof PedidoProducto>;
 
 export const Pedido = Type.Object({
   id_pedido: Type.Integer(),
@@ -23,9 +23,10 @@ export const Pedido = Type.Object({
   fecha_entregado: Type.Union([Type.Null(), Type.String()]),
   // INGRESADO, ELABORACION, LISTO, ENTREGADO o CANCELADO. Lo cambian los triggers de la base.
   estado: Type.String(),
+  notas: Type.Optional(Type.Union([Type.String(), Type.Null()])),
   productos: Type.Array(PedidoProducto),
 });
-export type Pedido =Type.Static<typeof Pedido>;
+export type Pedido = Type.Static<typeof Pedido>;
 
 export const PedidoInput = Type.Object({
   id_cliente: Type.Integer(),
@@ -33,6 +34,7 @@ export const PedidoInput = Type.Object({
   // Ahora es opcional: un trigger de la base la asigna segun fecha_entrega.
   id_produccion: Type.Optional(Type.Integer()),
   fecha_entrega: Type.String({ minLength: 1 }),
+  notas: Type.Optional(Type.String()),
   productos: Type.Array(
     Type.Object({
       id_producto: Type.Integer(),
@@ -72,42 +74,9 @@ export const PedidoProductoProntoInput = Type.Object({
 // GET /pedidos?estado=&fecha=&id_cliente=   (los tres son opcionales)
 export const PedidoFiltros = Type.Object({
   // Aca si se puede filtrar por INGRESADO
-  estado: Type.Optional(
-    Type.Union([Type.Literal("INGRESADO"), EstadoPedido]),
-  ),
+  estado: Type.Optional(Type.Union([Type.Literal("INGRESADO"), EstadoPedido])),
   fecha: Type.Optional(Type.String({ format: "date" })),
   id_cliente: Type.Optional(Type.Integer()),
+  id_produccion: Type.Optional(Type.Integer()),
 });
 export type PedidoFiltros = Type.Static<typeof PedidoFiltros>;
-
-//IMPLEMENTACION DE agustin anterior
-// export interface PedidoProducto {
-//   id_pedido: number
-//   id_producto: number
-//   cantidad: number
-//   peso_unitario: number
-//   precio_unitario: number
-//   importe: number
-// }
-
-// export interface Pedido {
-//   id_pedido: number
-//   id_cliente: number
-//   id_produccion: number
-//   importe: number
-//   saldo: number
-//   fecha_creacion: Date
-//   fecha_entrega: Date
-//   fecha_entregado: Date | null
-//   productos: PedidoProducto[]
-// }
-
-// export interface PedidoInput {
-//   id_cliente: number
-//   id_produccion: number
-//   fecha_entrega: string
-//   productos: {
-//     id_producto: number
-//     cantidad: number
-//   }[]
-// }

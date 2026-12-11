@@ -1,9 +1,18 @@
 <ion-content class="ion-padding">
+  <!-- Barra superior SOLO para los botones -->
   <div class="header-actions">
-    <ion-button color="success" routerLink="/admin/producciones/crear">
-      + CREAR
+    <ion-button color="tertiary" [routerLink]="['/admin/producciones/monitor']">
+      📺 MODO MONITOR
     </ion-button>
+
+    @if (!esPanadero) {
+      <ion-button color="success" routerLink="/admin/producciones/crear">
+        + CREAR
+      </ion-button>
+    }
   </div>
+
+
 
   <ion-grid>
     <ion-row>
@@ -29,16 +38,22 @@
                   👀VER
                 </ion-button>
 
-                @if (!prod.fecha_inicio) {
-                  <ion-button color="success" size="small" (click)="iniciar(prod)">
+                @if (!prod.fecha_inicio && esDeHoy(prod)) {
+                  <ion-button  color="success" size="small" (click)="iniciar(prod)">
                   🏃‍♀️‍➡️INICIAR
                 </ion-button>
                 }
+                @else if (!prod.fecha_fin && prod.fecha_inicio){
+                  <ion-button color="warning" size="small" [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']">
+                  ANOTAR
+                  </ion-button>
+                }
 
-
+                @if (!esPanadero){
                 <ion-button color="danger" size="small" (click)="Eliminar(prod.id_produccion)">
                   🗑️ELIMINAR
                 </ion-button>
+              }
               </div>
             </ion-card-content>
           </ion-card>

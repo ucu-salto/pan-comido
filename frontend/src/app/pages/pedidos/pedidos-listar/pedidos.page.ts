@@ -11,12 +11,18 @@ import {
   IonGrid,
   IonRow,
   IonText,
+  IonSelect,
+  IonSelectOption,
+  IonInput,
   IonIcon,
 } from '@ionic/angular';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { RouterLink } from '@angular/router';
 import type { Pedido } from '../../../models/pedidos-models';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
+import { AuthService } from '../../../services/api/auth.service';
+import { ProduccionesService } from '../../../services/api/producciones.service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-pedidos',
@@ -35,14 +41,25 @@ import { ClientesService } from '../../../services/api/services/api/clientes.ser
     IonButton,
     RouterLink,
     IonText,
+    IonSelect,
+    IonSelectOption,
+    IonInput,
+    DatePipe,
     IonIcon,
   ],
 })
 export class PedidosPage {
   private pedidosService = inject(PedidosService);
   private clientesService = inject(ClientesService);
+  private authService = inject(AuthService);
+  private produccionesService = inject(ProduccionesService);
 
   public filtroVista = signal<'hoy' | 'futuros'>('hoy');
+
+  public filtroFecha = signal('');
+  public filtroCliente = signal<number | undefined>(undefined);
+  public filtroProduccion = signal<number | undefined>(undefined);
+  public filtroEstado = signal<Pedido['estado'] | undefined>(undefined);
 
   public pedidosResource = resource({
     loader: async () => {
@@ -53,6 +70,10 @@ export class PedidosPage {
 
   public clientesResource = resource({
     loader: async () => await this.clientesService.getAll(),
+  });
+
+  public produccionesResource = resource({
+    loader: async () => await this.produccionesService.getAll(),
   });
 
   public nombreCliente(id_cliente: number): string {
@@ -83,9 +104,49 @@ export class PedidosPage {
     });
   });
 
-  public pedidosVisibles = computed(() =>
-    this.filtroVista() === 'hoy' ? this.pedidosDelDia() : this.pedidosFuturos(),
-  );
+  public pedidosVisibles = computed(() => {
+    const hoy = new Date();
+
+    let pedidos = (this.pedidosResource.value() ?? []).filter((pedido) => {
+      const entrega = new Date(pedido.fecha_entrega);
+
+      if (Number.isNaN(entrega.getTime())) return false;
+
+      if (this.filtroVista() === 'hoy') {
+        return (
+          entrega.getFullYear() === hoy.getFullYear() &&
+          entrega.getMonth() === hoy.getMonth() &&
+          entrega.getDate() === hoy.getDate()
+        );
+      }
+
+      const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
+      return entrega >= manana;
+    });
+
+    const fecha = this.filtroFecha();
+    const cliente = this.filtroCliente();
+    const produccion = this.filtroProduccion();
+    const estado = this.filtroEstado();
+
+    if (fecha) {
+      pedidos = pedidos.filter((pedido) => pedido.fecha_entrega.substring(0, 10) === fecha);
+    }
+
+    if (cliente !== undefined) {
+      pedidos = pedidos.filter((pedido) => pedido.id_cliente === cliente);
+    }
+
+    if (produccion !== undefined) {
+      pedidos = pedidos.filter((pedido) => pedido.id_produccion === produccion);
+    }
+
+    if (estado !== undefined) {
+      pedidos = pedidos.filter((pedido) => pedido.estado === estado);
+    }
+
+    return pedidos;
+  });
 
   public unidadesTotales = computed(() =>
     this.pedidosVisibles().reduce(
@@ -136,6 +197,21 @@ export class PedidosPage {
       return 'Pago';
     }
     return 'No pago';
+  }
+
+  public puedeMarcarListo =
+    this.authService.usuario()?.rol === 'ADMIN' || this.authService.usuario()?.rol === 'RECEPCION';
+
+  public async entregarPedido(pedido: Pedido): Promise<void> {
+    await this.pedidosService.cambiarEstado(pedido.id_pedido, 'ENTREGADO');
+    this.pedidosResource.reload();
+  }
+
+  public limpiarFiltros(): void {
+    this.filtroFecha.set('');
+    this.filtroCliente.set(undefined);
+    this.filtroProduccion.set(undefined);
+    this.filtroEstado.set(undefined);
   }
 
   // Recarga PedidosDetalle cada vez que se vuelve a entrar
