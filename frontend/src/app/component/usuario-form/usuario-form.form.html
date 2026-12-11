@@ -5,7 +5,12 @@
         <ion-row>
           <ion-col size="12" size-md="6">
             <strong>Nombre</strong>
-            <ion-input label-placement="floating" fill="outline" [formField]="usuarioForm.nombre"></ion-input>
+            <ion-input
+              label-placement="floating"
+              fill="outline"
+              id="nombre_usuario"
+              [formField]="usuarioForm.nombre"
+            ></ion-input>
             @if (this.usuarioForm.nombre().errors().length > 0 && this.usuarioForm.nombre().dirty()) {
             {{this.usuarioForm.nombre().errors()[0].message}} }
           </ion-col>
@@ -17,6 +22,7 @@
               label-placement="floating"
               fill="outline"
               placeholder="Nombre de usuario"
+              id="username_usuario"
               [formField]="usuarioForm.username"
             ></ion-input>
             @if (this.usuarioForm.username().errors().length > 0 && this.usuarioForm.username().dirty()) {
@@ -31,6 +37,7 @@
               fill="outline"
               placeholder="Correo electrónico"
               type="email"
+              id="email_usuario"
               [formField]="usuarioForm.email"
             ></ion-input>
             @if (this.usuarioForm.email().errors().length > 0 && this.usuarioForm.email().dirty()) {
@@ -40,24 +47,18 @@
         <ion-row>
           <ion-col size="12" size-md="6">
             <strong>Contraseña</strong>
-            <ion-input label-placement="floating" fill="outline" placeholder="Value"></ion-input>
+            <ion-input label-placement="floating" fill="outline" id="password_usuario" placeholder="Value"></ion-input>
           </ion-col>
         </ion-row>
         <ion-row>
           <ion-col size="12" size-md="6">
             <strong>Rol</strong>
-            <ion-select label-placement="floating" fill="outline" [formField]="usuarioForm.rol">
+            <ion-select label-placement="floating" fill="outline" id="rol_usuario" [formField]="usuarioForm.rol">
               <ion-select-option value="ADMIN">Administrador</ion-select-option>
               <ion-select-option value="CLIENTE">Cliente</ion-select-option>
               <ion-select-option value="RECEPCION">Recepcionista</ion-select-option>
               <ion-select-option value="PANADERO">Panadero</ion-select-option>
             </ion-select>
-          </ion-col>
-        </ion-row>
-        <ion-row>
-          <ion-col size="12" size-md="6">
-            <strong>Nota</strong>
-            <ion-input label-placement="floating" fill="outline" placeholder="Nota"></ion-input>
           </ion-col>
         </ion-row>
         <ion-row>

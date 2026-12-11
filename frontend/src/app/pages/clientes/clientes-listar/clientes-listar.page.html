@@ -22,14 +22,6 @@
               <p><strong>Email:</strong> {{ cliente.email }}</p>
               <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
               <p><strong>Saldo:</strong> ${{ cliente.saldo }}</p>
-              <p>
-                <strong>Último pedido no cancelado:</strong>
-                {{ cliente.ultimo_pedido ? (cliente.ultimo_pedido | date: 'dd/MM/yyyy HH:mm') : 'Sin pedidos' }}
-              </p>
-              <p>
-                <strong>Último pago:</strong>
-                {{ cliente.ultimo_pago ? (cliente.ultimo_pago | date: 'dd/MM/yyyy HH:mm') : 'Sin pagos' }}
-              </p>
 
               <ion-row class="ion-margin-top ion-justify-content-between">
                 <ion-col size="12" size-sm="4" size-md="6">
@@ -49,10 +41,10 @@
                     expand="block"
                     size="small"
                     color="danger"
-                    (click)="handleEliminar(cliente.id_cliente)"
+                    (click)="handleDesactivar(cliente.id_cliente)"
                   >
                     <ion-icon slot="start" name="trash-outline"></ion-icon>
-                    Eliminar
+                    Desactivar
                   </ion-button>
                 </ion-col>
 

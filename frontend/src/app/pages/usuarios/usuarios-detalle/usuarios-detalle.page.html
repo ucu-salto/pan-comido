@@ -1,0 +1,23 @@
+<ion-content>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Detalles del usuario</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (usuarioResource.value(); as u) {
+      <p><strong>ID:</strong> {{ u.id_usuario }}</p>
+      <p><strong>Nombre:</strong> {{ u.nombre }}</p>
+      <p><strong>Username:</strong> {{ u.username }}</p>
+      <p><strong>Email:</strong> {{ u.email }}</p>
+      <p><strong>Rol:</strong> {{ u.rol }}</p>
+      <p><strong>Estado:</strong> {{ u.activo ? 'Activo' : 'Desactivado' }}</p>
+      @if (u.fecha_desactivado) {
+      <p><strong>Fecha de desactivación:</strong> {{ u.fecha_desactivado | date: 'dd/MM/yyyy HH:mm' }}</p>
+      } } @else {
+      <p>No se encontró el usuario</p>
+      }
+
+      <ion-button expand="block" color="danger" (click)="volver()">Volver</ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

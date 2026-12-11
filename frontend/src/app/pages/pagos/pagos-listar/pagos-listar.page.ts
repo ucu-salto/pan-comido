@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { Component, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -38,6 +38,7 @@ export class PagosListarPage {
   public id_pedido = input.required<string>();
 
   private pagosService = inject(PagosService);
+  private location = inject(Location);
 
   public pagosResource = resource({
     params: () => {
@@ -57,5 +58,9 @@ export class PagosListarPage {
   public async handleEliminar(numero_pago: number): Promise<void> {
     await this.pagosService.delete(this.id_pedido(), numero_pago);
     this.pagosResource.reload();
+  }
+
+  public volver(): void {
+    this.location.back();
   }
 }

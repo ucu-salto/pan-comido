@@ -8,7 +8,8 @@ CREATE TABLE pedidos (
     fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, -- Fecha en que se registró.
     fecha_entrega TIMESTAMP NOT NULL,           -- Fecha para la que es el pedido.
     fecha_entregado TIMESTAMP,                   -- Fecha y hora en que pasó a estado Entregado
-    estado estado_pedido DEFAULT 'INGRESADO'
+    estado estado_pedido DEFAULT 'INGRESADO',
+    notas TEXT
 );
 
 CREATE TABLE pedido_productos (

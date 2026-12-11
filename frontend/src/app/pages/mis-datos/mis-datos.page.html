@@ -1,0 +1,25 @@
+<ion-content class="ion-padding">
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-md="8" offset-md="2">
+        @if (clienteResource.isLoading()) {
+        <ion-text>Cargando...</ion-text>
+        } @else if (clienteResource.error()) {
+        <ion-text color="danger">No se pudieron cargar tus datos.</ion-text>
+        } @else if (clienteResource.value(); as cliente) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>{{ cliente.nombre }}</ion-card-title>
+            <ion-card-subtitle>&#64;{{ cliente.username }}</ion-card-subtitle>
+          </ion-card-header>
+
+          <ion-card-content>
+            <p><strong>Email:</strong> {{ cliente.email }}</p>
+            <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+          </ion-card-content>
+        </ion-card>
+        }
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
