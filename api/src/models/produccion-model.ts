@@ -44,6 +44,18 @@ export type ProduccionIngrediente = Static<typeof ProduccionIngredienteSchema>;
 
 export type ProduccionInput = Static<typeof ProduccionInputSchema>;
 
+export const ProduccionFiltroSchema = Type.Union([
+  Type.Literal("hoy"),
+  Type.Literal("pasadas"),
+  Type.Literal("futuras"),
+]);
+
+export const ProduccionQuerySchema = Type.Object({
+  filtro: Type.Optional(ProduccionFiltroSchema),
+});
+
+export type ProduccionFiltro = Static<typeof ProduccionFiltroSchema>;
+
 export const ProduccionParamsSchema = Type.Object({
   id_produccion: Type.Integer(),
 });
