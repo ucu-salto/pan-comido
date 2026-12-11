@@ -1,7 +1,7 @@
-import { DatePipe } from '@angular/common';
-import type { OnInit } from '@angular/core';
+import { DatePipe, Location } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import type { ViewWillEnter } from '@ionic/angular';
 import {
   IonButton,
   IonCard,
@@ -43,9 +43,9 @@ import { ClientesService } from '../../../services/api/services/api/clientes.ser
     RouterLink,
   ],
 })
-export class ClientesVerPage implements OnInit {
+export class ClientesVerPage implements ViewWillEnter {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  private location = inject(Location);
   private clientesService = inject(ClientesService);
   private pedidosService = inject(PedidosService);
 
@@ -56,7 +56,7 @@ export class ClientesVerPage implements OnInit {
     addIcons({ arrowBackOutline, createOutline });
   }
 
-  async ngOnInit() {
+  async ionViewWillEnter() {
     const id = this.route.snapshot.paramMap.get('id_cliente');
     if (id) {
       const data = await this.clientesService.getById(id);
@@ -74,6 +74,6 @@ export class ClientesVerPage implements OnInit {
   }
 
   public volver() {
-    this.router.navigate(['/admin/clientes']);
+    this.location.back();
   }
 }
