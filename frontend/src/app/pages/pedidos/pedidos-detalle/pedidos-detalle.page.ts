@@ -139,8 +139,9 @@ export class PedidosDetallePage {
 
   public async volverAElaboracion(id_pedido: number) {
     await this.pedidosService.cambiarEstado(id_pedido, 'ELABORACION');
-    await this.pedidoResource.reload();
-    
+    this.pedidoResource.reload();
+  }
+
   public async confirmarCancelacion(): Promise<void> {
     const pedidoActual = this.pedido();
     if (!pedidoActual || pedidoActual.estado !== 'INGRESADO') {
@@ -173,10 +174,6 @@ export class PedidosDetallePage {
       });
       await errorAlert.present();
     }
-  }
-
-  public saldoPendiente(): number {
-    return this.pedido()?.saldo ?? 0;
   }
 
   public volver() {
