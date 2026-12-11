@@ -123,15 +123,16 @@
         <ion-card-content>
           <ion-grid>
             <ion-row>
-              <ion-col size="12" size-sm="12" size-md="12" size-lg="12" size-xl="12">
-                <strong>Observaciones</strong>
-                <ion-textarea
+              <ion-col size="12">
+                <strong>Notas</strong>
+                <ion-input
                   label-placement="floating"
-                  id="observaciones_pedido"
                   fill="outline"
-                  rows="4"
+                  id="notas_pedido"
                   placeholder="Ej: sin semillas / entrega por mostrador / etc."
-                ></ion-textarea>
+                  [value]="pedidoModel().notas ?? ''"
+                  (ionInput)="actualizarNotas($event.detail.value)"
+                ></ion-input>
               </ion-col>
             </ion-row>
           </ion-grid>

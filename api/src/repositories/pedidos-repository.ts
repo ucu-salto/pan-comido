@@ -35,6 +35,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
       ? new Date(fila.fecha_entregado).toISOString()
       : null,
     estado: fila.estado,
+    notas: fila.notas,
     productos: lineas.map((l) => ({
       id_producto: l.id_producto,
       cantidad: l.cantidad,
@@ -165,8 +166,13 @@ export const pedidosRepository = {
     try {
       await client.query("BEGIN");
       const res = await client.query(
-        "INSERT INTO pedidos (id_cliente, id_produccion, fecha_entrega) VALUES ($1, $2, $3) RETURNING id_pedido",
-        [datos.id_cliente, datos.id_produccion, datos.fecha_entrega],
+        "INSERT INTO pedidos (id_cliente, id_produccion, fecha_entrega, notas) VALUES ($1, $2, $3, $4) RETURNING id_pedido",
+        [
+          datos.id_cliente,
+          datos.id_produccion,
+          datos.fecha_entrega,
+          datos.notas ?? null,
+        ],
       );
       id_pedido = res.rows[0].id_pedido;
       const total = await insertarLineas(client, id_pedido, datos.productos);
@@ -189,8 +195,14 @@ export const pedidosRepository = {
     try {
       await client.query("BEGIN");
       const res = await client.query(
-        "UPDATE pedidos SET id_cliente = $2, id_produccion = $3, fecha_entrega = $4 WHERE id_pedido = $1",
-        [id_pedido, datos.id_cliente, datos.id_produccion, datos.fecha_entrega],
+        "UPDATE pedidos SET id_cliente = $2, id_produccion = $3, fecha_entrega = $4, notas = $5 WHERE id_pedido = $1",
+        [
+          id_pedido,
+          datos.id_cliente,
+          datos.id_produccion,
+          datos.fecha_entrega,
+          datos.notas ?? null,
+        ],
       );
       if (res.rowCount === 0) {
         await client.query("ROLLBACK");
@@ -369,29 +381,3 @@ export const pedidosRepository = {
     return true;
   },
 };
-// import type { Pedido, PedidoInput } from "../models/pedido-model.ts";
-
-// export const pedidosRepository = {
-//   async getAll(): Promise<Pedido[]> {
-//     throw new Error("No implementado");
-//   },
-
-//   async getById(id_pedido: number): Promise<Pedido | undefined> {
-//     throw new Error("No implementado");
-//   },
-
-//   async create(datos: PedidoInput): Promise<Pedido> {
-//     throw new Error("No implementado");
-//   },
-
-//   async update(
-//     id_pedido: number,
-//     datos: PedidoInput,
-//   ): Promise<Pedido | undefined> {
-//     throw new Error("No implementado");
-//   },
-
-//   async delete(id_pedido: number): Promise<Pedido | undefined> {
-//     throw new Error("No implementado");
-//   },
-// };
