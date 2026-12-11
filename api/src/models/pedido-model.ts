@@ -10,7 +10,7 @@ export const PedidoProducto = Type.Object({
   importe: Type.Number(),
   pronto: Type.Boolean(),
 });
-export type PedidoProducto =Type.Static<typeof PedidoProducto>;
+export type PedidoProducto = Type.Static<typeof PedidoProducto>;
 
 export const Pedido = Type.Object({
   id_pedido: Type.Integer(),
@@ -25,7 +25,7 @@ export const Pedido = Type.Object({
   estado: Type.String(),
   productos: Type.Array(PedidoProducto),
 });
-export type Pedido =Type.Static<typeof Pedido>;
+export type Pedido = Type.Static<typeof Pedido>;
 
 export const PedidoInput = Type.Object({
   id_cliente: Type.Integer(),
@@ -72,11 +72,10 @@ export const PedidoProductoProntoInput = Type.Object({
 // GET /pedidos?estado=&fecha=&id_cliente=   (los tres son opcionales)
 export const PedidoFiltros = Type.Object({
   // Aca si se puede filtrar por INGRESADO
-  estado: Type.Optional(
-    Type.Union([Type.Literal("INGRESADO"), EstadoPedido]),
-  ),
+  estado: Type.Optional(Type.Union([Type.Literal("INGRESADO"), EstadoPedido])),
   fecha: Type.Optional(Type.String({ format: "date" })),
   id_cliente: Type.Optional(Type.Integer()),
+  id_produccion: Type.Optional(Type.Integer()),
 });
 export type PedidoFiltros = Type.Static<typeof PedidoFiltros>;
 

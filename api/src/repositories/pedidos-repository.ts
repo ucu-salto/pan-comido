@@ -97,11 +97,12 @@ export const pedidosRepository = {
       valores.push(filtros.id_cliente);
       condiciones.push("id_cliente = $" + valores.length);
     }
+    if (filtros.id_produccion) {
+      valores.push(filtros.id_produccion);
+      condiciones.push("id_produccion = $" + valores.length);
+    }
     const donde =
       condiciones.length > 0 ? " WHERE " + condiciones.join(" AND ") : "";
-    // const pedidos = await myPool.query(
-    //   "SELECT * FROM pedidos ORDER BY fecha_entrega, id_pedido",
-    // );
     const pedidos = await myPool.query(
       "SELECT * FROM pedidos" + donde + " ORDER BY fecha_entrega, id_pedido",
       valores,
@@ -339,29 +340,3 @@ export const pedidosRepository = {
     return true;
   },
 };
-// import type { Pedido, PedidoInput } from "../models/pedido-model.ts";
-
-// export const pedidosRepository = {
-//   async getAll(): Promise<Pedido[]> {
-//     throw new Error("No implementado");
-//   },
-
-//   async getById(id_pedido: number): Promise<Pedido | undefined> {
-//     throw new Error("No implementado");
-//   },
-
-//   async create(datos: PedidoInput): Promise<Pedido> {
-//     throw new Error("No implementado");
-//   },
-
-//   async update(
-//     id_pedido: number,
-//     datos: PedidoInput,
-//   ): Promise<Pedido | undefined> {
-//     throw new Error("No implementado");
-//   },
-
-//   async delete(id_pedido: number): Promise<Pedido | undefined> {
-//     throw new Error("No implementado");
-//   },
-// };
