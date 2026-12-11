@@ -80,6 +80,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/mis-datos/mis-datos.page').then((m) => m.MisDatosPage),
   },
   {
+    path: 'cambiar-password',
+    canActivate: [verificarRol(['ADMIN', 'PANADERO', 'RECEPCION', 'CLIENTE'])],
+    title: 'Cambiar contraseña',
+    loadComponent: () => import('./pages/cambiar-password/cambiar-password.page').then((m) => m.CambiarPasswordPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
