@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
@@ -16,7 +16,7 @@ import {
   IonButtons,
   IonMenuButton,
   IonTitle,
-  IonRouterOutlet
+  IonRouterOutlet,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -36,6 +36,30 @@ import {
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
 import type { Usuario } from './models/usuarios-models';
 import { AuthService } from './services/api/auth.service';
+
+type Rol = Usuario['rol'];
+
+// Una opción del menú y los roles que la ven
+interface OpcionMenu {
+  titulo: string;
+  url: string;
+  icono: string;
+  roles: Rol[];
+}
+
+// Opciones del menú según el rol.
+// En la url, :id_usuario se cambia por el id del usuario logueado.
+const OPCIONES_MENU: OpcionMenu[] = [
+  { titulo: 'Productos', url: '/admin/productos', icono: 'pricetags-outline', roles: ['ADMIN'] },
+  { titulo: 'Usuarios', url: '/admin/usuarios', icono: 'people-outline', roles: ['ADMIN'] },
+  { titulo: 'Ingredientes', url: '/admin/ingredientes', icono: 'restaurant-outline', roles: ['ADMIN'] },
+  { titulo: 'Clientes', url: '/admin/clientes', icono: 'person-outline', roles: ['ADMIN'] },
+  { titulo: 'Deudores', url: '/admin/deudores', icono: 'wallet-outline', roles: ['ADMIN'] },
+  { titulo: 'Producciones', url: '/admin/producciones', icono: 'server-outline', roles: ['ADMIN', 'PANADERO'] },
+  { titulo: 'Pedidos', url: '/admin/pedidos', icono: 'receipt-outline', roles: ['ADMIN', 'RECEPCION'] },
+  { titulo: 'Mis pedidos', url: '/clientes/:id_usuario/pedidos', icono: 'receipt-outline', roles: ['CLIENTE'] },
+  { titulo: 'Crear pedido', url: '/admin/pedidos/crear', icono: 'add-circle-outline', roles: ['RECEPCION', 'CLIENTE'] },
+];
 
 @Component({
   selector: 'app-root',
@@ -60,11 +84,10 @@ import { AuthService } from './services/api/auth.service';
     IonMenuButton,
     IonTitle,
     IonRouterOutlet,
-    NotificationToast
-  ]
+    NotificationToast,
+  ],
 })
 export class AppComponent {
-
   private router = inject(Router);
   private authService = inject(AuthService);
 
