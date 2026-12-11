@@ -98,11 +98,12 @@ export const pedidosRepository = {
       valores.push(filtros.id_cliente);
       condiciones.push("id_cliente = $" + valores.length);
     }
+    if (filtros.id_produccion) {
+      valores.push(filtros.id_produccion);
+      condiciones.push("id_produccion = $" + valores.length);
+    }
     const donde =
       condiciones.length > 0 ? " WHERE " + condiciones.join(" AND ") : "";
-    // const pedidos = await myPool.query(
-    //   "SELECT * FROM pedidos ORDER BY fecha_entrega, id_pedido",
-    // );
     const pedidos = await myPool.query(
       "SELECT * FROM pedidos" + donde + " ORDER BY fecha_entrega, id_pedido",
       valores,

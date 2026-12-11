@@ -77,5 +77,6 @@ export const PedidoFiltros = Type.Object({
   estado: Type.Optional(Type.Union([Type.Literal("INGRESADO"), EstadoPedido])),
   fecha: Type.Optional(Type.String({ format: "date" })),
   id_cliente: Type.Optional(Type.Integer()),
+  id_produccion: Type.Optional(Type.Integer()),
 });
 export type PedidoFiltros = Type.Static<typeof PedidoFiltros>;
