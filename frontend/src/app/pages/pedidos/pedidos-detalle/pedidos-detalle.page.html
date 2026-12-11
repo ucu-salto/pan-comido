@@ -4,10 +4,27 @@
   @if (pedido(); as pedido) {
 
   <ion-card>
-    <ion-card-header>
-      <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
-      <ion-card-subtitle>Estado: {{ pedido.estado }}</ion-card-subtitle>
-    </ion-card-header>
+    <ion-grid>
+      <ion-card-header>
+        <ion-row>
+          <ion-col>
+            <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
+          </ion-col>
+          @if (pedido.estado === "LISTO") {
+          <ion-col size="4">
+            <ion-button expand="block" color="primary" (click)="volverAElaboracion(pedido.id_pedido)">
+              Volver a elaboración
+            </ion-button>
+          </ion-col>
+          }
+        </ion-row>
+        <ion-row>
+          <ion-col>
+            <ion-card-subtitle>Estado: {{ pedido.estado }}</ion-card-subtitle>
+          </ion-col>
+        </ion-row>
+      </ion-card-header>
+    </ion-grid>
 
     <ion-card-content>
       <ion-list>
@@ -51,12 +68,19 @@
 
           <ion-text slot="end"> ${{ producto.importe }} </ion-text>
 
-          @if (producto.pronto) {
+          @if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {
+          <ion-select
+            slot="end"
+            [value]="producto.pronto"
+            (ionChange)="cambiarEstadoProducto(producto.id_producto, $event.detail.value)"
+          >
+            <ion-select-option [value]="true">Listo</ion-select-option>
+            <ion-select-option [value]="false">No listo</ion-select-option>
+          </ion-select>
+          } @else if (producto.pronto) {
           <ion-text slot="end" color="success">Listo</ion-text>
-          } @else if (produccion()?.abierta === false) {
-          <ion-button slot="end" color="success" (click)="marcarProductoListo(producto.id_producto)">
-            Marcar como listo
-          </ion-button>
+          } @else {
+          <ion-text slot="end" color="medium">No listo</ion-text>
           }
         </ion-item>
         }
