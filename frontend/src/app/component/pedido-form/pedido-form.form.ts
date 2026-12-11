@@ -148,7 +148,7 @@ export class PedidoFormForm {
       id_cliente: 0,
     }));
   }
- 
+
   public seleccionarCliente(id_cliente: number, nombre: string): void {
     this.pedidoModel.update((pedido) => ({
       ...pedido,

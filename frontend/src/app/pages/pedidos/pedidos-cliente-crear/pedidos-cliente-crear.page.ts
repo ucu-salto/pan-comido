@@ -22,7 +22,7 @@ export class PedidosClienteCrearPage {
   private errorService = inject(ErrorService);
 
   // En la base, id_cliente es el mismo id_usuario
-  private id_cliente = this.authService.getUsuario()?.id_usuario ?? 0;
+  private id_cliente = this.authService.usuario()?.id_usuario ?? 0;
 
   public pedidoVacio: PedidoInput = {
     id_cliente: this.id_cliente,
