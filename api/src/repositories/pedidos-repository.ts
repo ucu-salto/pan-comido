@@ -35,6 +35,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
       ? new Date(fila.fecha_entregado).toISOString()
       : null,
     estado: fila.estado,
+    notas: fila.notas,
     productos: lineas.map((l) => ({
       id_producto: l.id_producto,
       cantidad: l.cantidad,
@@ -166,8 +167,13 @@ export const pedidosRepository = {
     try {
       await client.query("BEGIN");
       const res = await client.query(
-        "INSERT INTO pedidos (id_cliente, id_produccion, fecha_entrega) VALUES ($1, $2, $3) RETURNING id_pedido",
-        [datos.id_cliente, datos.id_produccion, datos.fecha_entrega],
+        "INSERT INTO pedidos (id_cliente, id_produccion, fecha_entrega, notas) VALUES ($1, $2, $3, $4) RETURNING id_pedido",
+        [
+          datos.id_cliente,
+          datos.id_produccion,
+          datos.fecha_entrega,
+          datos.notas ?? null,
+        ],
       );
       id_pedido = res.rows[0].id_pedido;
       const total = await insertarLineas(client, id_pedido, datos.productos);
@@ -190,8 +196,14 @@ export const pedidosRepository = {
     try {
       await client.query("BEGIN");
       const res = await client.query(
-        "UPDATE pedidos SET id_cliente = $2, id_produccion = $3, fecha_entrega = $4 WHERE id_pedido = $1",
-        [id_pedido, datos.id_cliente, datos.id_produccion, datos.fecha_entrega],
+        "UPDATE pedidos SET id_cliente = $2, id_produccion = $3, fecha_entrega = $4, notas = $5 WHERE id_pedido = $1",
+        [
+          id_pedido,
+          datos.id_cliente,
+          datos.id_produccion,
+          datos.fecha_entrega,
+          datos.notas ?? null,
+        ],
       );
       if (res.rowCount === 0) {
         await client.query("ROLLBACK");
@@ -254,13 +266,43 @@ export const pedidosRepository = {
     }
   },
 
-  // Cambia el estado. Al pasar a ENTREGADO guarda la fecha, al salir de ENTREGADO la borra.
+  // Cambia el estado del pedido. Al pasar a ENTREGADO guarda la fecha, al salir de ENTREGADO la borra.
   // La ruta ya chequeo que el pedido existe y que el cambio esta permitido.
+  // Si vuelve a ELABORACION, todos sus productos quedan como no prontos.
   async cambiarEstado(id_pedido: number, estado: string): Promise<Pedido> {
-    await myPool.query(
-      "UPDATE pedidos SET estado = $2::estado_pedido, fecha_entregado = CASE WHEN $2::estado_pedido = 'ENTREGADO' THEN now() ELSE NULL END WHERE id_pedido = $1",
-      [id_pedido, estado],
-    );
+    const client = await myPool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      await client.query(
+        `UPDATE pedidos
+         SET estado = $2::estado_pedido,
+             fecha_entregado = CASE
+               WHEN $2::estado_pedido = 'ENTREGADO' THEN now()
+               ELSE NULL
+             END
+         WHERE id_pedido = $1`,
+        [id_pedido, estado],
+      );
+
+      if (estado === "ELABORACION") {
+        await client.query(
+          `UPDATE pedido_productos
+           SET pronto = false
+           WHERE id_pedido = $1`,
+          [id_pedido],
+        );
+      }
+
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+
     return (await pedidosRepository.getById(id_pedido))!;
   },
 

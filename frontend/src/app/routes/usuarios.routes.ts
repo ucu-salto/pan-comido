@@ -18,4 +18,10 @@ export const usuariosRoutes: Routes = [
     loadComponent: () =>
       import('../pages/usuarios/usuarios-crear/usuarios-crear.page').then((m) => m.UsuariosCrearPage),
   },
+  {
+    title: 'Detalle del usuario',
+    path: ':id_usuario',
+    loadComponent: () =>
+      import('../pages/usuarios/usuarios-detalle/usuarios-detalle.page').then((m) => m.UsuariosDetallePage),
+  },
 ];

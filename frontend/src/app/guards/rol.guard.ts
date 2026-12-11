@@ -10,7 +10,7 @@ type Rol = Usuario['rol'];
 // Se usa en las rutas, por ejemplo:
 // canActivate: [verificarRol(['ADMIN'])]
 export function verificarRol(roles: Rol[]): CanActivateFn {
-  return () => {
+  return (route) => {
     const authService = inject(AuthService);
     const router = inject(Router);
 
@@ -21,15 +21,18 @@ export function verificarRol(roles: Rol[]): CanActivateFn {
       return router.createUrlTree(['/login']);
     }
 
-    if (roles.includes(usuario.rol)) {
-      return true;
+    // Sin permiso: Not Found
+    if (!roles.includes(usuario.rol)) {
+      return router.createUrlTree(['/not-found']);
     }
 
-    // Sin permiso: a su pantalla de inicio
+    // Un cliente solo puede ver sus propias rutas
     // (en la base, id_cliente es el mismo id_usuario)
-    if (usuario.rol === 'CLIENTE') {
-      return router.createUrlTree(['/clientes', usuario.id_usuario, 'pedidos']);
+    const id_cliente = route.paramMap.get('id_cliente');
+    if (usuario.rol === 'CLIENTE' && id_cliente && Number(id_cliente) !== usuario.id_usuario) {
+      return router.createUrlTree(['/not-found']);
     }
-    return router.createUrlTree(['/home']);
+
+    return true;
   };
 }

@@ -1,6 +1,6 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { Component, inject, input, resource } from '@angular/core';
-import { Router } from '@angular/router';
+import type { ViewWillEnter } from '@ionic/angular';
 import {
   IonButton,
   IonCard,
@@ -27,12 +27,12 @@ import { Pago, PagosService } from '../../../services/api/services/api/pagos.ser
     DatePipe,
   ],
 })
-export class PagosVerPage {
+export class PagosVerPage implements ViewWillEnter {
   public id_pedido = input.required<string>();
   public numero_pago = input.required<string>();
 
   private pagosService = inject(PagosService);
-  private router = inject(Router);
+  private location = inject(Location);
 
   public pagoResource = resource({
     params: () => {
@@ -46,7 +46,11 @@ export class PagosVerPage {
     },
   });
 
+  ionViewWillEnter(): void {
+    this.pagoResource.reload();
+  }
+
   public volver(): void {
-    this.router.navigate(['/admin/pagos', this.id_pedido()]);
+    this.location.back();
   }
 }

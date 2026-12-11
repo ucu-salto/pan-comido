@@ -1,7 +1,7 @@
-import { DatePipe } from '@angular/common';
-import type { OnInit } from '@angular/core';
-import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DatePipe, Location } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import type { ViewWillEnter } from '@ionic/angular';
 import {
   IonButton,
   IonCard,
@@ -18,6 +18,7 @@ import {
 import { addIcons } from 'ionicons';
 import { arrowBackOutline, createOutline } from 'ionicons/icons';
 
+import { PdfFormComponent } from '../../../component/pdf-form/pdf-form.form';
 import type { Pedido } from '../../../models/pedidos-models';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import type { Cliente } from '../../../services/api/services/api/clientes.service';
@@ -41,22 +42,33 @@ import { ClientesService } from '../../../services/api/services/api/clientes.ser
     IonButton,
     IonIcon,
     RouterLink,
+    PdfFormComponent,
   ],
 })
-export class ClientesVerPage implements OnInit {
+export class ClientesVerPage implements ViewWillEnter {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  private location = inject(Location);
   private clientesService = inject(ClientesService);
   private pedidosService = inject(PedidosService);
 
   public cliente = signal<Cliente | null>(null);
   public pedidos = signal<Pedido[]>([]);
 
+  public filasPedidosPdf = computed<(string | number)[][]>(() =>
+    this.pedidos().map((p) => [
+      `#${p.id_pedido}`,
+      p.estado,
+      `$${p.importe}`,
+      p.fecha_creacion ? new Date(p.fecha_creacion).toLocaleDateString('es-UY') : '-',
+      p.fecha_entrega ? new Date(p.fecha_entrega).toLocaleDateString('es-UY') : '-',
+    ]),
+  );
+
   constructor() {
     addIcons({ arrowBackOutline, createOutline });
   }
 
-  async ngOnInit() {
+  async ionViewWillEnter() {
     const id = this.route.snapshot.paramMap.get('id_cliente');
     if (id) {
       const data = await this.clientesService.getById(id);
@@ -74,6 +86,6 @@ export class ClientesVerPage implements OnInit {
   }
 
   public volver() {
-    this.router.navigate(['/admin/clientes']);
+    this.location.back();
   }
 }

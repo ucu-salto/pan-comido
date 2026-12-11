@@ -11,11 +11,19 @@ export const produccionesRoutes: Routes = [
     loadComponent: () =>
       import('../pages/producciones/producciones-crear/crear-producciones.page').then((m) => m.Crear),
   },
+
+  {
+  path: 'monitor',
+  loadComponent: () => import('../pages/producciones/monitor-totales/monitor-totales.page').then((m) => m.MonitorTotalesPage
+    ),
+  },
+
   {
     path: ':id_produccion',
     loadComponent: () =>
       import('../pages/producciones/producciones-ver/producciones-ver.component').then((m) => m.VerProducciones),
   },
+
   {
     path: ':id_produccion/pedidos',
     loadComponent: () =>
@@ -23,4 +31,7 @@ export const produccionesRoutes: Routes = [
         (m) => m.ProduccionPedidosPage,
       ),
   },
+
+  
+
 ];

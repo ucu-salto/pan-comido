@@ -14,6 +14,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonInput,
+  IonIcon,
 } from '@ionic/angular';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { RouterLink } from '@angular/router';
@@ -44,6 +45,7 @@ import { DatePipe } from '@angular/common';
     IonSelectOption,
     IonInput,
     DatePipe,
+    IonIcon,
   ],
 })
 export class PedidosPage {

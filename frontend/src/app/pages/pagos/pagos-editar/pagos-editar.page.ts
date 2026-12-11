@@ -1,5 +1,5 @@
+import { Location } from '@angular/common';
 import { Component, computed, inject, input, resource } from '@angular/core';
-import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { PagoFormComponent } from '../../../component/pago-form/pago-form.form';
 import { PagoInput, PagosService } from '../../../services/api/services/api/pagos.service';
@@ -15,7 +15,7 @@ export class PagosEditarPage {
   public numero_pago = input.required<string>();
 
   private pagosService = inject(PagosService);
-  private router = inject(Router);
+  private location = inject(Location);
 
   private pagoVacio: PagoInput = {
     importe: 0,
@@ -45,10 +45,10 @@ export class PagosEditarPage {
 
   public async handleGuardar(pagoEditado: PagoInput): Promise<void> {
     await this.pagosService.update(this.id_pedido(), Number(this.numero_pago()), pagoEditado);
-    this.router.navigate(['/admin/pagos', this.id_pedido()]);
+    this.location.back();
   }
 
   public handleCancelar(): void {
-    this.router.navigate(['/admin/pagos', this.id_pedido()]);
+    this.location.back();
   }
 }

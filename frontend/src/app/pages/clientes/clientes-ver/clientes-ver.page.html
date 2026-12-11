@@ -47,7 +47,20 @@
 
           <ion-card class="ion-margin-top">
             <ion-card-header>
-              <ion-card-title>Pedidos del cliente</ion-card-title>
+              <ion-row class="ion-align-items-center ion-justify-content-between">
+                <ion-col size="auto">
+                  <ion-card-title>Pedidos del cliente</ion-card-title>
+                </ion-col>
+                <ion-col size="auto">
+                  <app-pdf-form
+                    [titulo]="'Pedidos de ' + c.nombre"
+                    [subtitulo]="'Total de pedidos: ' + pedidos().length"
+                    [columnas]="['Pedido', 'Estado', 'Importe', 'Fecha del pedido', 'Fecha de entrega']"
+                    [filas]="filasPedidosPdf()"
+                    [nombreArchivo]="'pedidos-cliente-' + c.id_cliente"
+                  />
+                </ion-col>
+              </ion-row>
             </ion-card-header>
 
             <ion-card-content>
