@@ -44,27 +44,35 @@
     </ion-card-content>
   </ion-card>
 
-  @for (pedido of deudores(); track pedido.id_pedido) {
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
-        <ion-card-subtitle>Cliente #{{ pedido.id_cliente }} · {{ estado(pedido) }}</ion-card-subtitle>
-      </ion-card-header>
+  <ion-grid>
+    <ion-row>
+      @for (pedido of deudores(); track pedido.id_pedido) {
+        <ion-col size="12" size-md="6" size-lg="4">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
+              <ion-card-subtitle>Cliente #{{ pedido.id_cliente }} · {{ estado(pedido) }}</ion-card-subtitle>
+            </ion-card-header>
 
-      <ion-card-content>
-        <p>Importe: {{ pedido.importe }}</p>
-        <p>Saldo pendiente: {{ pedido.saldo }}</p>
-        <p>Entrega: {{ pedido.fecha_entrega | date: 'short' }}</p>
-      </ion-card-content>
+            <ion-card-content>
+              <p>Importe: {{ pedido.importe }}</p>
+              <p>Saldo pendiente: {{ pedido.saldo }}</p>
+              <p>Entrega: {{ pedido.fecha_entrega | date: 'short' }}</p>
+            </ion-card-content>
 
-      <ion-button fill="outline" [routerLink]="['/admin/pagos', pedido.id_pedido]">
-        Ver pagos
-      </ion-button>
-      <ion-button color="primary" [routerLink]="['/admin/pagos', pedido.id_pedido, 'crear']">
-        Registrar pago
-      </ion-button>
-    </ion-card>
-  } @empty {
-    <p>No hay pedidos con saldo pendiente.</p>
-  }
+            <ion-button fill="outline" [routerLink]="['/admin/pagos', pedido.id_pedido]">
+              Ver pagos
+            </ion-button>
+            <ion-button color="primary" [routerLink]="['/admin/pagos', pedido.id_pedido, 'crear']">
+              Registrar pago
+            </ion-button>
+          </ion-card>
+        </ion-col>
+      } @empty {
+        <ion-col size="12">
+          <p>No hay pedidos con saldo pendiente.</p>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
 </ion-content>

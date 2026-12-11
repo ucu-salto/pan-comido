@@ -12,11 +12,14 @@ import {
   IonContent,
   IonGrid,
   IonHeader,
+  IonIcon,
   IonImg,
   IonRow,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { addOutline } from 'ionicons/icons';
 import { ProductosService, type Producto } from '../../../services/api/productos.service';
 
 @Component({
@@ -35,6 +38,7 @@ import { ProductosService, type Producto } from '../../../services/api/productos
     IonContent,
     IonGrid,
     IonHeader,
+    IonIcon,
     IonImg,
     IonRow,
     IonTitle,
@@ -49,6 +53,10 @@ export class ProductosPage {
   private alertController = inject(AlertController);
   // ids de los productos que no tienen imagen en assets/images/productos
   public sinImagen = signal<number[]>([]);
+
+  constructor() {
+    addIcons({ addOutline });
+  }
 
   // Ionic guarda la página en memoria: se recarga la lista cada vez que se vuelve a entrar
   public ionViewWillEnter() {
