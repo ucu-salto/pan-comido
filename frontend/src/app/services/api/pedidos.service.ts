@@ -21,6 +21,10 @@ export class PedidosService {
     const url = `${environment.apiUrl}/producciones/${id_produccion}/pedidos/${id_pedido}`;
     return firstValueFrom(this.httpClient.get<Pedido>(url));
   }
+  async getByIdCliente(id_cliente: number): Promise<Pedido[]> {
+    const url = `${environment.apiUrl}/clientes/${id_cliente}/pedidos`;
+    return firstValueFrom(this.httpClient.get<Pedido[]>(url));
+  }
   async create(entity: PedidoInput): Promise<Pedido> {
     const url = `${this.baseUrl}`;
     return firstValueFrom(this.httpClient.post<Pedido>(url, entity));

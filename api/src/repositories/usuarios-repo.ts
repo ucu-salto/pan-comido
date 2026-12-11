@@ -72,6 +72,13 @@ class UsuariosRepository implements BaseRepository<Usuario> {
     );
     return res.rowCount !== null && res.rowCount > 0;
   }
+
+  // Cierra todas las sesiones del usuario: borra todos sus refresh tokens
+  async revocarSesiones(id_usuario: number): Promise<void> {
+    await myPool.query("DELETE FROM refresh_tokens WHERE id_usuario = $1", [
+      id_usuario,
+    ]);
+  }
 }
 
 export const usuariosRepository = new UsuariosRepository();

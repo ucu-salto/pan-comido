@@ -27,6 +27,17 @@ const producciones: FastifyPluginAsyncTypebox = async (
     },
   });
 
+  fastify.get("/actuales", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Listar las producciones del día actual",
+      response: { 200: Type.Array(ProduccionSchema) },
+    },
+    handler: async function (request, reply) {
+      return await produccionesRepository.getActuales();
+    },
+  });
+
   fastify.get("/:id_produccion", {
     schema: {
       tags: ["producciones"],

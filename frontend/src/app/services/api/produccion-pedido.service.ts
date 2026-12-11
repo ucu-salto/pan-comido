@@ -1,0 +1,15 @@
+import { Service, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ProduccionPedidoProducto } from '../../models/produccion-pedido';
+
+@Service()
+export class ProduccionPedidosService {
+  private http = inject(HttpClient);
+  private url = environment.apiUrl + '/producciones';
+
+  getPedidosProductos(id_produccion: number): Promise<ProduccionPedidoProducto[]> {
+    return firstValueFrom(this.http.get<ProduccionPedidoProducto[]>(`${this.url}/${id_produccion}/pedidos-productos`));
+  }
+}

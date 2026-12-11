@@ -1,6 +1,36 @@
-.titulo-productos {
-    text-align: center;
-    font-weight: 600;
-    color: var(--ion-color-primary);
-    -top: 24px;
+.header-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding:  0 16px 16px 16px;
+}
+
+.produccion-card {
+  background: #222222; 
+  border-radius: 8px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  ion-card-title {
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  p {
+    color: #cccccc;
+    margin: 6px 0;
+  }
+}
+
+.card-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+
+  ion-button {
+    flex: 1; 
+    font-weight: bold;
+  }
 }

@@ -123,6 +123,13 @@
         >
       </ion-col>
     </ion-row>
+    @if (pedido.estado === 'INGRESADO') {
+    <ion-row>
+      <ion-col size="12">
+        <ion-button expand="block" color="warning" (click)="confirmarCancelacion()">Cancelar pedido</ion-button>
+      </ion-col>
+    </ion-row>
+    }
   </ion-grid>
   } @else {
   <ion-text>No se encontró el pedido</ion-text>
