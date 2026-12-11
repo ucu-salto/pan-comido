@@ -10,10 +10,8 @@ import {
   IonGrid,
   IonRow,
   IonCol,
-  IonText,
 } from '@ionic/angular';
 import { UsuarioInput } from '../../models/usuarios-models';
-import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-usuario-form',
