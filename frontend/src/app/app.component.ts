@@ -56,6 +56,7 @@ const OPCIONES_MENU: OpcionMenu[] = [
   { titulo: 'Deudores', url: '/admin/deudores', icono: 'wallet-outline', roles: ['ADMIN'] },
   { titulo: 'Producciones', url: '/admin/producciones', icono: 'server-outline', roles: ['ADMIN', 'PANADERO'] },
   { titulo: 'Pedidos', url: '/admin/pedidos', icono: 'receipt-outline', roles: ['ADMIN', 'RECEPCION'] },
+  { titulo: 'Mis datos', url: '/mis-datos', icono: 'person-outline', roles: ['CLIENTE'] },
   { titulo: 'Mis pedidos', url: '/clientes/:id_usuario/pedidos', icono: 'receipt-outline', roles: ['CLIENTE'] },
   { titulo: 'Crear pedido', url: '/admin/pedidos/crear', icono: 'add-circle-outline', roles: ['RECEPCION', 'CLIENTE'] },
 ];
@@ -71,6 +72,7 @@ const TITULOS_SECCION: Record<string, string> = {
   producciones: 'Producciones',
   pedidos: 'Pedidos',
   pagos: 'Pagos',
+  'mis-datos': 'Mis datos',
 };
 
 @Component({
