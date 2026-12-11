@@ -14,14 +14,15 @@ export interface Cliente {
 }
 
 export type ClienteCreateBody = {
-  id_cliente: number;
   nombre: string;
   username: string;
   email: string;
   telefono: string;
-  rol: 'CLIENTE';
-  saldo: number;
 };
+
+export interface ClienteCreado extends Cliente {
+  pin_inicial: string;
+}
 
 export type ClienteUpdateBody = {
   nombre: string;
@@ -43,17 +44,14 @@ export class ClientesService {
     return firstValueFrom(this.http.get<Cliente>(`${this.url}/${id}`));
   }
 
-  create(cliente: Cliente): Promise<Cliente> {
+  create(cliente: Cliente): Promise<ClienteCreado> {
     const body: ClienteCreateBody = {
-      id_cliente: 0,
       nombre: cliente.nombre,
       username: cliente.username,
       email: cliente.email,
       telefono: cliente.telefono,
-      rol: 'CLIENTE',
-      saldo: 0,
     };
-    return firstValueFrom(this.http.post<Cliente>(this.url, body));
+    return firstValueFrom(this.http.post<ClienteCreado>(this.url, body));
   }
 
   update(id: string | number, cliente: Cliente): Promise<Cliente> {

@@ -17,6 +17,8 @@ import {
   IonRow,
   IonCol,
   IonButton,
+  IonSelect,
+  IonSelectOption,
 } from '@ionic/angular';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { ProductosService } from '../../../services/api/productos.service';
@@ -45,6 +47,8 @@ import { ProduccionesService } from '../../../services/api/producciones.service'
     IonCol,
     IonButton,
     RouterLink,
+    IonSelect,
+    IonSelectOption,
   ],
 })
 export class PedidosDetallePage {
@@ -117,22 +121,30 @@ export class PedidosDetallePage {
     () => this.pedido()?.productos.reduce((total, producto) => total + Number(producto.importe), 0) ?? 0,
   );
 
-  public async marcarProductoListo(id_producto: number) {
+  public saldoPendiente(): number {
+    return this.pedido()?.saldo ?? 0;
+  }
+
+  public async cambiarEstadoProducto(id_producto: number, pronto: boolean) {
     const pedidoActual = this.pedido();
 
     if (!pedidoActual) {
       return;
     }
 
-    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, true);
+    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, pronto);
 
-    await this.pedidoResource.reload();
+    this.pedidoResource.reload();
   }
 
-  // HU-C11: el admin cancela un pedido en ELABORACION a pedido del cliente.
+  public async volverAElaboracion(id_pedido: number) {
+    await this.pedidosService.cambiarEstado(id_pedido, 'ELABORACION');
+    this.pedidoResource.reload();
+  }
+
   public async confirmarCancelacion(): Promise<void> {
     const pedidoActual = this.pedido();
-    if (!pedidoActual || pedidoActual.estado !== 'ELABORACION') {
+    if (!pedidoActual || pedidoActual.estado !== 'INGRESADO') {
       return;
     }
 
@@ -157,15 +169,11 @@ export class PedidosDetallePage {
       console.error('Error al cancelar el pedido:', error);
       const errorAlert = await this.alertController.create({
         header: 'No se pudo cancelar',
-        message: 'El pedido ya no está en elaboración. No se realizaron cambios',
+        message: 'El pedido ya no está en estado Ingresado. No se realizaron cambios',
         buttons: ['Aceptar'],
       });
       await errorAlert.present();
     }
-  }
-
-  public saldoPendiente(): number {
-    return this.pedido()?.saldo ?? 0;
   }
 
   public volver() {

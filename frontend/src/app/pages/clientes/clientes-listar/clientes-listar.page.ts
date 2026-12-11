@@ -1,5 +1,4 @@
 import { Component, inject, resource } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
@@ -25,7 +24,6 @@ import { ErrorService } from '../../../services/notification/error.service';
   templateUrl: './clientes-listar.page.html',
   styleUrls: ['./clientes-listar.page.scss'],
   imports: [
-    DatePipe,
     IonContent,
     IonGrid,
     IonRow,
@@ -58,12 +56,12 @@ export class ClientesListarPage {
     this.clientesResource.reload();
   }
 
-  public async handleEliminar(id_cliente: number): Promise<void> {
+  public async handleDesactivar(id_cliente: number): Promise<void> {
     try {
       await this.clientesService.delete(id_cliente);
       this.errorService.addNotification(
         NOTIFICATION_TYPES.INFO,
-        'Cliente eliminado correctamente',
+        'Cliente desactivado correctamente',
       );
       this.clientesResource.reload();
     } catch (error) {

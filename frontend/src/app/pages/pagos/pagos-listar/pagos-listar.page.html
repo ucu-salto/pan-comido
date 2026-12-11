@@ -1,5 +1,5 @@
 <ion-content class="ion-padding">
-  <ion-button color="light" [routerLink]="['/admin/deudores']">
+<ion-button color="light" (click)="volver()">
     Volver
   </ion-button>
 
@@ -7,40 +7,48 @@
     Registrar pago
   </ion-button>
 
-  @for (pago of pagosResource.value(); track pago.numero_pago) {
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Pago #{{ pago.numero_pago }}</ion-card-title>
-        <ion-card-subtitle>{{ pago.fecha | date: 'short' }}</ion-card-subtitle>
-      </ion-card-header>
+  <ion-grid>
+    <ion-row>
+      @for (pago of pagosResource.value(); track pago.numero_pago) {
+        <ion-col size="12" size-md="6" size-lg="4">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Pago #{{ pago.numero_pago }}</ion-card-title>
+              <ion-card-subtitle>{{ pago.fecha | date: 'short' }}</ion-card-subtitle>
+            </ion-card-header>
 
-      <ion-card-content>
-        <p>Pedido: {{ pago.id_pedido }}</p>
-        <p>Importe: {{ pago.importe }}</p>
-        <p>Método: {{ pago.metodo_pago }}</p>
-        <p>Registrado por usuario: {{ pago.id_usuario }}</p>
-      </ion-card-content>
+            <ion-card-content>
+              <p>Pedido: {{ pago.id_pedido }}</p>
+              <p>Importe: {{ pago.importe }}</p>
+              <p>Método: {{ pago.metodo_pago }}</p>
+              <p>Registrado por usuario: {{ pago.id_usuario }}</p>
+            </ion-card-content>
 
-      <ion-button fill="outline" [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago]">
-        Ver
-      </ion-button>
+            <ion-button fill="outline" [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago]">
+              Ver
+            </ion-button>
 
-      <ion-button
-        color="primary"
-        [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago, 'editar']"
-      >
-        Editar
-      </ion-button>
+            <ion-button
+              color="primary"
+              [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago, 'editar']"
+            >
+              Editar
+            </ion-button>
 
-      <ion-button
-        color="danger"
-        [title]="'Pago #' + pago.numero_pago"
-        (click)="handleEliminar(pago.numero_pago)"
-      >
-        Eliminar
-      </ion-button>
-    </ion-card>
-  } @empty {
-    <p>No hay pagos para este pedido.</p>
-  }
+            <ion-button
+              color="danger"
+              [title]="'Pago #' + pago.numero_pago"
+              (click)="handleEliminar(pago.numero_pago)"
+            >
+              Eliminar
+            </ion-button>
+          </ion-card>
+        </ion-col>
+      } @empty {
+        <ion-col size="12">
+          <p>No hay pagos para este pedido.</p>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
 </ion-content>

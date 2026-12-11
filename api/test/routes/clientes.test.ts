@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import type { Cliente, ClienteInput } from "../../src/models/clientes-model.ts";
+import { authRepository } from "../../src/repositories/auth-repository.ts";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
 import { usuariosRepository } from "../../src/repositories/usuarios-repo.ts";
 import { build, type TestContext } from "../helper.js";
@@ -20,6 +21,15 @@ function datosCliente(): ClienteInput {
     email: `${username}@test.com`,
     telefono: randomBytes(8).toString("hex"),
   };
+}
+
+function encabezadoAdmin(app: Awaited<ReturnType<typeof build>>) {
+  const token = app.jwt.sign({
+    id_usuario: 1,
+    username: "admin-test",
+    rol: "ADMIN",
+  });
+  return { authorization: `Bearer ${token}` };
 }
 
 async function crearCliente(t: TestContext): Promise<Cliente> {
@@ -83,9 +93,10 @@ test("POST /clientes crea un cliente", async (t) => {
   const res = await app.inject({
     method: "POST",
     url: "/clientes",
+    headers: encabezadoAdmin(app),
     payload: entrada,
   });
-  const cliente: Cliente = JSON.parse(res.payload);
+  const cliente = JSON.parse(res.payload) as Cliente & { pin_inicial: string };
   t.after(async () => {
     await clientesRepository.delete(cliente.id_cliente);
   });
@@ -97,6 +108,36 @@ test("POST /clientes crea un cliente", async (t) => {
   assert.equal(cliente.email, entrada.email);
   assert.equal(cliente.telefono, entrada.telefono);
   assert.equal(cliente.rol, "CLIENTE");
+  assert.match(cliente.pin_inicial, /^\d{6}$/);
+  assert.ok(
+    await authRepository.telefonoLogin(cliente.telefono, cliente.pin_inicial),
+  );
+  const obtenido = await app.inject({ url: `/clientes/${cliente.id_cliente}` });
+  assert.equal("pin_inicial" in JSON.parse(obtenido.payload), false);
+});
+
+test("POST /clientes requiere un usuario de gestión", async (t) => {
+  const app = await build(t);
+
+  const sinSesion = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    payload: datosCliente(),
+  });
+  const tokenCliente = app.jwt.sign({
+    id_usuario: 1,
+    username: "cliente-test",
+    rol: "CLIENTE",
+  });
+  const sinPermiso = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    headers: { authorization: `Bearer ${tokenCliente}` },
+    payload: datosCliente(),
+  });
+
+  assert.equal(sinSesion.statusCode, 401);
+  assert.equal(sinPermiso.statusCode, 403);
 });
 
 test("POST /clientes rechaza un username que ya pertenece a otro usuario", async (t) => {
@@ -109,6 +150,7 @@ test("POST /clientes rechaza un username que ya pertenece a otro usuario", async
   const res = await app.inject({
     method: "POST",
     url: "/clientes",
+    headers: encabezadoAdmin(app),
     payload: { ...datosCliente(), username: usuario.username },
   });
 
@@ -125,6 +167,7 @@ test("POST /clientes rechaza un email que ya pertenece a otro usuario", async (t
   const res = await app.inject({
     method: "POST",
     url: "/clientes",
+    headers: encabezadoAdmin(app),
     payload: { ...datosCliente(), email: usuario.email },
   });
 
@@ -138,6 +181,7 @@ test("POST /clientes rechaza un teléfono que ya pertenece a otro cliente", asyn
   const res = await app.inject({
     method: "POST",
     url: "/clientes",
+    headers: encabezadoAdmin(app),
     payload: { ...datosCliente(), telefono: cliente.telefono },
   });
 
@@ -195,6 +239,7 @@ test("DELETE /clientes/:id_cliente desactiva y rechaza clientes inexistentes", a
   const eliminado = await app.inject({
     method: "DELETE",
     url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
   });
   const inexistente = await app.inject({
     method: "DELETE",

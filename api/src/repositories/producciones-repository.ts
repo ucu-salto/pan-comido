@@ -16,6 +16,13 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
     return resultado.rows;
   }
 
+  async getActuales(): Promise<Produccion[]> {
+    const resultado = await myPool.query<Produccion>(
+      "SELECT * FROM produccion WHERE fecha = CURRENT_DATE ORDER BY numero",
+    );
+    return resultado.rows;
+  }
+
   async getById(id_produccion: number): Promise<Produccion | null> {
     const resultado = await myPool.query<Produccion>(
       "SELECT * FROM produccion WHERE id_produccion = $1",
