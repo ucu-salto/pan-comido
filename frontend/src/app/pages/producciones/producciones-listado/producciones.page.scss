@@ -1,36 +1,28 @@
-.header-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding:  0 16px 16px 16px;
-}
-
 .produccion-card {
-  background: #222222; 
+  --background: var(--ion-card-background, #ffffff);
+  background: var(--ion-card-background, #ffffff);
+  --color: var(--ion-text-color, #1e1e1e);
+  color: var(--ion-text-color, #1e1e1e);
   border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 
   ion-card-title {
-    color: #ffffff;
+    --color: var(--ion-text-color, #1e1e1e);
     font-size: 1.2rem;
     font-weight: bold;
   }
 
+  ion-card-subtitle {
+    --color: var(--ion-color-medium, #666666);
+  }
+
   p {
-    color: #cccccc;
+    color: var(--ion-text-color, #333333);
     margin: 6px 0;
   }
 }
 
-.card-buttons {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-
-  ion-button {
-    flex: 1; 
-    font-weight: bold;
-  }
-}

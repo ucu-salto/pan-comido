@@ -1,12 +1,13 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonContent, IonButton, IonGrid, IonRow, IonCol, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { playOutline, trashOutline, addOutline } from 'ionicons/icons';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { Produccion } from '../../../models/produccion.model';
 import { IonAlert, AlertController } from '@ionic/angular';
+import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 
 @Component({
   selector: 'app-producciones',
@@ -30,6 +31,8 @@ export class ListarProducciones implements OnInit{
   private produccionesService = inject(ProduccionesService);
   private cdref = inject(ChangeDetectorRef)
   private alertController = inject(AlertController);
+  private router = inject(Router);
+  private produccionpedidoService = inject(ProduccionPedidosService);
   producciones: any[] = [];
 
   constructor() {
@@ -79,26 +82,20 @@ export class ListarProducciones implements OnInit{
       return 'Abierta';
     }
 
+    if (prod.fecha_fin) {
+      return 'Cerrada';
+    }
+
     const ahora = new Date();
     const ahoraLocal = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000);
     const inicio = new Date(prod.fecha_inicio);
 
-    // Si todavía no llegó el día/hora programada de inicio:
     if (ahoraLocal < inicio) {
       return 'Programada';
     }
 
-    // Si ya pasó el día/hora de fin:
-    if (prod.fecha_fin) {
-      const fin = new Date(prod.fecha_fin);
-      if (ahoraLocal >= fin) {
-        return 'Cerrada';
-      }
-    }
-
     return 'En curso';
   }
-
 
   async mostrarAlertaNoEliminable() {
     const alert = await this.alertController.create({
@@ -109,6 +106,18 @@ export class ListarProducciones implements OnInit{
     await alert.present();
   }
 
+  async anotar(prod: any) {
+  
+  if (prod.id_pedido) {
+    this.router.navigate(['/admin/pedidos/producciones', prod.id_produccion, 'pedidos', prod.id_pedido]);
+  } else {
+    
+    const pedidos = await this.produccionpedidoService.getPedidosProductos(prod.id_produccion);
+    if (pedidos.length > 0) {
+      this.router.navigate(['/admin/pedidos/producciones', prod.id_produccion, 'pedidos', pedidos[0].id_pedido]);
+    }
+  }
+}
 
 }
 

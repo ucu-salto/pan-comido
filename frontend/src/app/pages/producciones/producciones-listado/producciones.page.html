@@ -1,6 +1,6 @@
 <ion-content class="ion-padding">
   <div class="header-actions">
-    <ion-button color="success" routerLink="/admin/producciones/crear">
+    <ion-button color="success" slot="start" name="add-outline" routerLink="/admin/producciones/crear">
       + CREAR
     </ion-button>
   </div>
@@ -33,6 +33,11 @@
                   <ion-button color="success" size="small" (click)="iniciar(prod)">
                   🏃‍♀️‍➡️INICIAR
                 </ion-button>
+                }
+                @else if (!prod.fecha_fin){
+                  <ion-button color="warning" size="small" [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']">
+                  ANOTAR
+                  </ion-button>
                 }
 
 
