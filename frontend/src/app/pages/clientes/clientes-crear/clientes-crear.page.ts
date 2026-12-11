@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, IonContent } from '@ionic/angular';
@@ -17,6 +18,7 @@ export class ClientesCrearPage {
   private errorService = inject(ErrorService);
   private router = inject(Router);
   private alertController = inject(AlertController);
+  private location = inject(Location);
 
   public clienteVacio: Cliente = {
     id_cliente: 0,
@@ -39,13 +41,14 @@ export class ClientesCrearPage {
       });
       await alert.present();
       await alert.onDidDismiss();
-      this.router.navigate(['/admin/clientes']);
+      // this.router.navigate(['/admin/clientes']);
+      this.location.back();
     } catch (error) {
       this.errorService.addErrorFromError(error as Error);
     }
   }
 
   public handleCancelar(): void {
-    this.router.navigate(['/admin/clientes']);
+    this.location.back();
   }
 }

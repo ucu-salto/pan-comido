@@ -134,7 +134,7 @@ export class PedidosDetallePage {
 
     await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, pronto);
 
-    await this.pedidoResource.reload();
+    this.pedidoResource.reload();
   }
 
   public async volverAElaboracion(id_pedido: number) {
