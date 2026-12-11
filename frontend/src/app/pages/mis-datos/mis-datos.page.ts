@@ -38,7 +38,7 @@ export class MisDatosPage {
   // Datos del cliente logueado (en la base, id_cliente es el mismo id_usuario)
   public clienteResource = resource({
     loader: async () => {
-      const usuario = this.authService.getUsuario();
+      const usuario = this.authService.usuario();
       if (!usuario) {
         return null;
       }

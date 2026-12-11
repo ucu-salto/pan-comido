@@ -1,33 +1,32 @@
 <ion-app>
   <ion-split-pane contentId="main-content" [when]="enLogin() ? false : 'md'">
-
-    <ion-menu
-      contentId="main-content"
-      type="overlay"
-      class="app-sidebar"
-      [disabled]="enLogin()"
-    >
+    <ion-menu contentId="main-content" type="overlay" class="app-sidebar" [disabled]="enLogin()">
       <ion-content>
         <div class="sidebar-container">
-
           <ion-list lines="none" class="menu-list">
-
             <ion-menu-toggle autoHide="false">
-              @for (opcion of opcionesMenu(); track opcion.url) {
-                <ion-item
-                  button
-                  [routerLink]="opcion.url"
-                  routerLinkActive="selected"
-                  [routerLinkActiveOptions]="{ exact: opcion.exacta }"
-                  #rla="routerLinkActive"
-                  detail="false"
-                >
-                  <ion-icon slot="start" [name]="opcion.icono" [color]="rla.isActive ? 'dark' : 'warning'" aria-hidden="true"></ion-icon>
-                  <ion-label>{{ opcion.titulo }}</ion-label>
-                </ion-item>
+              @let usuario = this.usuario();
+              @if (usuario) {
+                @for (opcion of opcionesMenu(); track opcion.url) {
+                  <ion-item
+                    button
+                    [routerLink]="opcion.url"
+                    routerLinkActive="selected"
+                    [routerLinkActiveOptions]="{ exact: opcion.exacta }"
+                    #rla="routerLinkActive"
+                    detail="false"
+                  >
+                    <ion-icon
+                      slot="start"
+                      [name]="opcion.icono"
+                      [color]="rla.isActive ? 'dark' : 'warning'"
+                      aria-hidden="true"
+                    ></ion-icon>
+                    <ion-label>{{ opcion.titulo }}</ion-label>
+                  </ion-item>
+                }
               }
             </ion-menu-toggle>
-
           </ion-list>
 
           <div class="sidebar-bottom">
@@ -51,39 +50,29 @@
               }
             </ion-menu-toggle>
           </div>
-
         </div>
       </ion-content>
     </ion-menu>
 
     <div class="main-container" id="main-content">
-
       @if (!enLogin()) {
-      <ion-header>
-        <ion-toolbar class="top-toolbar">
+        <ion-header>
+          <ion-toolbar class="top-toolbar">
+            <ion-buttons slot="start">
+              <ion-menu-button></ion-menu-button>
+            </ion-buttons>
 
-          <ion-buttons slot="start">
-            <ion-menu-button></ion-menu-button>
-          </ion-buttons>
+            <ion-title>{{ title.getTitle() }}</ion-title>
 
-          <ion-title>{{ title.getTitle() }}</ion-title>
-
-          <ion-buttons slot="end">
-            <img
-              src="assets/images/logo-pan-comido.png"
-              alt="Pan Comido"
-              class="header-logo"
-            />
-          </ion-buttons>
-
-        </ion-toolbar>
-      </ion-header>
+            <ion-buttons slot="end">
+              <img src="assets/images/logo-pan-comido.png" alt="Pan Comido" class="header-logo" />
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
       }
 
       <ion-router-outlet></ion-router-outlet>
       <app-notification-toast />
-
     </div>
-
   </ion-split-pane>
 </ion-app>

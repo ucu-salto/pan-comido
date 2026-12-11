@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
@@ -97,7 +97,7 @@ export class AppComponent {
   public title = inject(Title);
 
   // Usuario logueado (sale del access token)
-  public usuario = signal(this.authService.getUsuario());
+  public usuario = computed(() => this.authService.usuario());
 
   // Opciones del menú que puede ver el usuario logueado
   public opcionesMenu = computed(() => {
@@ -134,13 +134,13 @@ export class AppComponent {
     });
   }
 
-  public estaLogueado(): boolean {
-    return !!localStorage.getItem('access_token');
-  }
+  public readonly estaLogueado = computed(() => {
+    return !!this.authService.usuario();
+  });
 
-  public nombreUsuario() {
-    return localStorage.getItem('username');
-  }
+  public readonly nombreUsuario = computed(() => {
+    return this.authService.usuario()?.username;
+  });
 
   public async ingresar() {
     await this.router.navigate(['/login']);

@@ -14,7 +14,7 @@ export function verificarRol(roles: Rol[]): CanActivateFn {
     const authService = inject(AuthService);
     const router = inject(Router);
 
-    const usuario = authService.getUsuario();
+    const usuario = authService.usuario();
 
     // Sin sesión: al login
     if (!usuario) {

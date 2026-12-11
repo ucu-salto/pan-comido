@@ -200,7 +200,7 @@ export class PedidosPage {
   }
 
   public puedeMarcarListo =
-    this.authService.getUsuario()?.rol === 'ADMIN' || this.authService.getUsuario()?.rol === 'RECEPCION';
+    this.authService.usuario()?.rol === 'ADMIN' || this.authService.usuario()?.rol === 'RECEPCION';
 
   public async entregarPedido(pedido: Pedido): Promise<void> {
     await this.pedidosService.cambiarEstado(pedido.id_pedido, 'ENTREGADO');
