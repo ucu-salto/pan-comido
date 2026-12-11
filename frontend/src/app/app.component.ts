@@ -21,6 +21,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline,
+  keyOutline,
   logInOutline,
   logOutOutline,
   peopleOutline,
@@ -60,6 +61,12 @@ const OPCIONES_MENU: OpcionMenu[] = [
   { titulo: 'Mis datos', url: '/mis-datos', icono: 'person-outline', roles: ['CLIENTE'] },
   { titulo: 'Mis pedidos', url: '/clientes/:id_usuario/pedidos', icono: 'receipt-outline', roles: ['CLIENTE'] },
   { titulo: 'Crear pedido', url: '/admin/pedidos/crear', icono: 'add-circle-outline', roles: ['RECEPCION', 'CLIENTE'] },
+  {
+    titulo: 'Cambiar contraseña',
+    url: '/cambiar-password',
+    icono: 'key-outline',
+    roles: ['ADMIN', 'PANADERO', 'RECEPCION', 'CLIENTE'],
+  },
 ];
 
 @Component({
@@ -118,6 +125,7 @@ export class AppComponent {
   constructor() {
     addIcons({
       addCircleOutline,
+      keyOutline,
       logInOutline,
       logOutOutline,
       personCircleOutline,
