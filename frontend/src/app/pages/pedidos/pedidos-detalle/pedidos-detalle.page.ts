@@ -137,7 +137,11 @@ export class PedidosDetallePage {
     this.pedidoResource.reload();
   }
 
-  // HU-C10: se cancela un pedido INGRESADO (antes de que empiece la elaboración) a pedido del cliente.
+  public async volverAElaboracion(id_pedido: number) {
+    await this.pedidosService.cambiarEstado(id_pedido, 'ELABORACION');
+    this.pedidoResource.reload();
+  }
+
   public async confirmarCancelacion(): Promise<void> {
     const pedidoActual = this.pedido();
     if (!pedidoActual || pedidoActual.estado !== 'INGRESADO') {
@@ -170,11 +174,6 @@ export class PedidosDetallePage {
       });
       await errorAlert.present();
     }
-  }
-
-  public async volverAElaboracion(id_pedido: number) {
-    await this.pedidosService.cambiarEstado(id_pedido, 'ELABORACION');
-    this.pedidoResource.reload();
   }
 
   public volver() {
