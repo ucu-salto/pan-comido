@@ -33,7 +33,7 @@ export class ProduccionesService implements BaseApi<Produccion>{
     return firstValueFrom(this.http.delete<boolean>(`${this.url}/${id}`));
   }
 
-      iniciar(prod: Produccion): Promise<Produccion> {
+    iniciar(prod: Produccion): Promise<Produccion> {
     const ahora = new Date();
     
     const fechaBase = new Date(prod.fecha).toISOString().split('T')[0];
@@ -44,13 +44,17 @@ export class ProduccionesService implements BaseApi<Produccion>{
 
     const offset = inicio.getTimezoneOffset() * 60000;
     const inicioLocal = new Date(inicio.getTime() - offset).toISOString();
-    const finLocal = new Date(inicio.getTime() - offset + 3 * 60 * 60 * 1000).toISOString();
-
-    const body = {
-      fecha_inicio: inicioLocal,
-      fecha_fin: finLocal
-    };
-    return firstValueFrom(this.http.put<Produccion>(`${this.url}/${prod.id_produccion}`, body));
+    return firstValueFrom(this.http.put<Produccion>(`${this.url}/${prod.id_produccion}`, { fecha_inicio: inicioLocal })
+    );
   }
 
+  cerrar(id_produccion: number): Promise<Produccion> {
+    const ahora = new Date();
+    const offset = ahora.getTimezoneOffset() * 60000;
+    const finLocal = new Date(ahora.getTime() - offset).toISOString();
+
+    return firstValueFrom(
+      this.http.put<Produccion>(`${this.url}/${id_produccion}`, { fecha_fin: finLocal })
+    );
+  }
 }
