@@ -23,7 +23,7 @@ import {
 // INGRESADO -> ELABORACION lo hace el trigger al iniciar la produccion,
 // y ELABORACION -> LISTO lo hace el trigger cuando todos los productos estan prontos.
 const TRANSICIONES: Record<string, string[]> = {
-  INGRESADO: [],
+  INGRESADO: ["CANCELADO"],
   ELABORACION: ["CANCELADO"],
   LISTO: ["ELABORACION", "ENTREGADO", "CANCELADO"],
   ENTREGADO: ["LISTO"],
