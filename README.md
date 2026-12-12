@@ -11,6 +11,20 @@ Roles:
 - Panadero
 - Envasado
 
+## Usuarios de prueba
+
+Creados por `database/scripts/101-seed-usuarios.sql`. Todos tienen la contraseña `5678`.
+
+| Usuario     | Rol       |
+| ----------- | --------- |
+| `admin`     | ADMIN     |
+| `panadero`  | PANADERO  |
+| `recepcion` | RECEPCION |
+| `cliente1`  | CLIENTE   |
+| `cliente2`  | CLIENTE   |
+| `cliente3`  | CLIENTE   |
+| `cliente4`  | CLIENTE   |
+
 ## Generación automática de producciones
 
 Genera las producciones de los próximos días:
