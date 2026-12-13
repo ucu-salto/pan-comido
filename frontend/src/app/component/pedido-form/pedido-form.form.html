@@ -1,6 +1,6 @@
 <ion-card>
   <ion-card-content>
-    <form (submit)="enviar($event)">
+    <form (submit)="enviar($event)" novalidate>
       <ion-card>
         <ion-card-content>
           <ion-grid>
@@ -18,6 +18,7 @@
                         placeholder="Buscar cliente..."
                         id="cliente_pedido"
                         [value]="busquedaCliente()"
+                        (ionFocus)="mostrarClientes.set(true)"
                         (ionInput)="actualizarBusquedaCliente($event.detail.value)"
                       ></ion-input>
                     </ion-col>
@@ -28,7 +29,7 @@
                   </ion-row>
                 </ion-grid>
 
-                @if (busquedaCliente().trim() && pedidoModel().id_cliente === 0) {
+                @if (mostrarClientes()) {
                 <ion-list>
                   @for (cliente of clientesCoincidentes(); track cliente.id_cliente) {
                   <ion-item button (click)="seleccionarCliente(cliente.id_cliente, cliente.nombre)">
@@ -42,7 +43,6 @@
                 </ion-list>
                 }
               </ion-col>
-              }
 
               <ion-col size="12" size-md="5">
                 <strong>Fecha y hora de entrega</strong>
@@ -61,6 +61,7 @@
                   </ion-row>
                 </ion-grid>
               </ion-col>
+              }
             </ion-row>
           </ion-grid>
         </ion-card-content>

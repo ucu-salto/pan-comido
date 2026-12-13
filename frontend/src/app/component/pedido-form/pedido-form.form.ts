@@ -10,11 +10,10 @@ import {
   IonGrid,
   IonRow,
   IonCol,
-  IonTextarea,
   IonList,
   IonItem,
   IonLabel,
-  IonContent,
+  IonIcon,
 } from '@ionic/angular';
 import type { PedidoInput } from '../../models/pedidos-models';
 import { ClientesService } from '../../services/api/services/api/clientes.service';
@@ -36,12 +35,11 @@ import { RouterLink } from '@angular/router';
     IonGrid,
     IonRow,
     IonCol,
-    IonTextarea,
     IonList,
     IonItem,
     IonLabel,
     RouterLink,
-    IonContent,
+    IonIcon,
   ],
 })
 export class PedidoFormForm {
@@ -72,6 +70,9 @@ export class PedidoFormForm {
 
   public productoSeleccionado = signal<number | null>(null);
   public cantidadSeleccionada = signal<number | string>(1);
+  public busquedaCliente = signal('');
+  public mostrarClientes = signal(false);
+
   // true cuando el pedido lo hace el propio cliente: no se muestra el buscador de cliente
   // y se usa el id_cliente que viene en pedidoInicial
   public ocultarCliente = input(false);
@@ -149,20 +150,15 @@ export class PedidoFormForm {
     }));
   }
 
-  public busquedaCliente = signal('');
-
   public clientesCoincidentes = computed(() => {
     const busqueda = this.busquedaCliente().trim().toLowerCase();
 
-    if (!busqueda) return [];
-
-    return (this.clientesResource.value() ?? [])
-      .filter((cliente) => cliente.nombre.toLowerCase().includes(busqueda))
-      .slice(0, 5);
+    return (this.clientesResource.value() ?? []).filter((cliente) => cliente.nombre.toLowerCase().includes(busqueda));
   });
 
   public actualizarBusquedaCliente(valor: string | null | undefined): void {
     this.busquedaCliente.set(valor ?? '');
+    this.mostrarClientes.set(true);
 
     this.pedidoModel.update((pedido) => ({
       ...pedido,
@@ -177,6 +173,7 @@ export class PedidoFormForm {
     }));
 
     this.busquedaCliente.set(nombre);
+    this.mostrarClientes.set(false);
   }
 
   public fechaMinima = (() => {
