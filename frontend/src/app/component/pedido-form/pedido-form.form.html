@@ -84,8 +84,8 @@
 
               <ion-col size="2"> ${{ producto.precio_unitario }} </ion-col>
 
-              <ion-col size="3">
-                <div class="ion-align-items-center" style="display: flex; gap: 4px">
+              <ion-col size="3" class="ion-align-items-center">
+                <div align-items: center; style="display: flex; justify-content: 'center'; gap: 4px">
                   <ion-button
                     size="small"
                     fill="clear"
@@ -96,7 +96,14 @@
                     −
                   </ion-button>
 
-                  {{ cantidadProducto(producto.id_producto) }}
+                  <ion-input
+                    type="text"
+                    inputmode="numeric"
+                    fill="outline"
+                    style="max-width: 65px; text-align: center"
+                    [value]="cantidadProducto(producto.id_producto)"
+                    (ionInput)="actualizarCantidad(producto.id_producto, $event.detail.value)"
+                  ></ion-input>
 
                   <ion-button
                     size="small"
