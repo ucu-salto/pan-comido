@@ -55,7 +55,7 @@
                   <app-pdf-form
                     [titulo]="'Pedidos de ' + c.nombre"
                     [subtitulo]="'Total de pedidos: ' + pedidos().length"
-                    [columnas]="['Pedido', 'Estado', 'Deudor', 'Pago', 'Fecha del pedido', 'Fecha de entrega']"
+                    [columnas]="['Pedido', 'Estado', 'Deuda', 'Pago', 'Fecha del pedido', 'Fecha de entrega']"
                     [filas]="filasPedidosPdf()"
                     [nombreArchivo]="'pedidos-cliente-' + c.id_cliente"
                   />
