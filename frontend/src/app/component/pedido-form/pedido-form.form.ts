@@ -121,6 +121,27 @@ export class PedidoFormForm {
     });
   }
 
+  public actualizarCantidad(idProducto: number, valor: string | null | undefined): void {
+    const cantidadTexto = (valor ?? '').replace(/[^0-9]/g, '');
+    const cantidad = Number(cantidadTexto) || 0;
+
+    this.pedidoModel.update((pedido) => {
+      const productos = pedido.productos.filter((linea) => linea.id_producto !== idProducto);
+
+      if (cantidad > 0) {
+        productos.push({
+          id_producto: idProducto,
+          cantidad,
+        });
+      }
+
+      return {
+        ...pedido,
+        productos,
+      };
+    });
+  }
+
   public quitarProducto(idProducto: number): void {
     this.pedidoModel.update((pedido) => ({
       ...pedido,
