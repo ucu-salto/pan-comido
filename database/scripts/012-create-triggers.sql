@@ -9,7 +9,7 @@
 -- ya se crean en 009-create-pedidos-table.sql, por eso no se agregan aca.
 
 -- La produccion la asigna el trigger DESPUES del INSERT, asi que el
--- INSERT no puede exigirla. El FOREIGN KEY se mantiene.
+-- INSERT no puede exigirla. El FOREIGN KEY se mantiene. TODO: NO CORRESPONDE ESTO
 ALTER TABLE pedidos ALTER COLUMN id_produccion DROP NOT NULL;
 
 -- 1) Pedido nuevo: asigna la produccion segun fecha_entrega.
