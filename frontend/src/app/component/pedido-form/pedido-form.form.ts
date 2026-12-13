@@ -53,7 +53,7 @@ export class PedidoFormForm {
   public pedidoInicial = input<PedidoInput>({
     id_cliente: 0,
     fecha_entrega: '',
-    notas: null,
+    notas: '',
     productos: [],
   });
 

@@ -4,6 +4,7 @@ import Type from "typebox";
 
 export const PedidoProducto = Type.Object({
   id_producto: Type.Integer(),
+  id_produccion: Type.Integer(),
   cantidad: Type.Integer(),
   peso_unitario: Type.Integer(),
   precio_unitario: Type.Number(),

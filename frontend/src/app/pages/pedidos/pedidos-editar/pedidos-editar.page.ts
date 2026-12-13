@@ -46,12 +46,7 @@ export class PedidosEditarPage {
 
   public async actualizarPedido(pedido: PedidoInput): Promise<void> {
     try {
-      const actualizado = await this.pedidosService.update(this.id_pedido(), pedido);
-      if (!actualizado) {
-        this.errorService.addNotification(NOTIFICATION_TYPES.ERROR, 'No se encontró el pedido para actualizar');
-        return;
-      }
-
+      await this.pedidosService.update(this.id_pedido(), pedido);
       this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Pedido actualizado correctamente');
       await this.router.navigate(['/admin/pedidos']);
     } catch (error: any) {

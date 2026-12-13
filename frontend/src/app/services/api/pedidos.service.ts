@@ -13,11 +13,11 @@ export class PedidosService {
     const url = `${this.baseUrl}`;
     return firstValueFrom(this.httpClient.get<Pedido[]>(url));
   }
-  async getById(id: number): Promise<Pedido | null> {
+  async getById(id: number): Promise<Pedido> {
     const url = `${this.baseUrl}/${id}`;
     return firstValueFrom(this.httpClient.get<Pedido>(url));
   }
-  async getByIdProduccion(id_produccion: number, id_pedido: number): Promise<Pedido | null> {
+  async getByIdProduccion(id_produccion: number, id_pedido: number): Promise<Pedido> {
     const url = `${environment.apiUrl}/producciones/${id_produccion}/pedidos/${id_pedido}`;
     return firstValueFrom(this.httpClient.get<Pedido>(url));
   }
@@ -29,7 +29,7 @@ export class PedidosService {
     const url = `${this.baseUrl}`;
     return firstValueFrom(this.httpClient.post<Pedido>(url, entity));
   }
-  async update(id: number, entity: PedidoInput): Promise<Pedido | null> {
+  async update(id: number, entity: PedidoInput): Promise<Pedido> {
     const url = `${this.baseUrl}/${id}`;
     return firstValueFrom(this.httpClient.put<Pedido>(url, entity));
   }

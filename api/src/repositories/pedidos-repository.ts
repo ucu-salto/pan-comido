@@ -9,7 +9,6 @@
 
 import type { PoolClient } from "pg";
 import { myPool } from "../db/database.ts";
-// import type { Pedido, PedidoInput } from "../models/pedido-model.ts";
 import type {
   Pedido,
   PedidoInput,
@@ -38,6 +37,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
     notas: fila.notas,
     productos: lineas.map((l) => ({
       id_producto: l.id_producto,
+      id_produccion: l.id_produccion,
       cantidad: l.cantidad,
       peso_unitario: l.peso_unitario,
       precio_unitario: Number(l.precio_unitario),
@@ -50,6 +50,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
 async function insertarLineas(
   client: PoolClient,
   id_pedido: number,
+  id_produccion: number,
   productos: PedidoInput["productos"],
 ): Promise<number> {
   let total = 0;
@@ -66,18 +67,34 @@ async function insertarLineas(
     }
     const producto = res.rows[0];
     await client.query(
-      "INSERT INTO pedido_productos (id_pedido, id_producto, cantidad, peso_unitario, precio_unitario) VALUES ($1, $2, $3, $4, $5)",
+      "INSERT INTO pedido_productos (id_pedido, id_producto, cantidad, peso_unitario, precio_unitario, id_produccion) VALUES ($1, $2, $3, $4, $5, $6)",
       [
         id_pedido,
         item.id_producto,
         item.cantidad,
         producto.peso_unitario,
         producto.precio_unitario,
+        id_produccion,
       ],
     );
     total += item.cantidad * Number(producto.precio_unitario);
   }
   return total;
+}
+
+async function obtenerIdProduccionPedido(
+  client: PoolClient,
+  id_pedido: number,
+): Promise<number> {
+  const resultado = await client.query<{ id_produccion: number | null }>(
+    "SELECT id_produccion FROM pedidos WHERE id_pedido = $1",
+    [id_pedido],
+  );
+  const id_produccion = resultado.rows[0]?.id_produccion;
+  if (id_produccion == null) {
+    throw errorHttp(409, "El pedido no tiene una producción asignada");
+  }
+  return id_produccion;
 }
 
 export const pedidosRepository = {
@@ -176,7 +193,13 @@ export const pedidosRepository = {
         ],
       );
       id_pedido = res.rows[0].id_pedido;
-      const total = await insertarLineas(client, id_pedido, datos.productos);
+      const id_produccion = await obtenerIdProduccionPedido(client, id_pedido);
+      const total = await insertarLineas(
+        client,
+        id_pedido,
+        id_produccion,
+        datos.productos,
+      );
       await client.query(
         "UPDATE pedidos SET importe = $2, saldo = $2 WHERE id_pedido = $1",
         [id_pedido, total],
@@ -196,7 +219,12 @@ export const pedidosRepository = {
     try {
       await client.query("BEGIN");
       const res = await client.query(
-        "UPDATE pedidos SET id_cliente = $2, id_produccion = $3, fecha_entrega = $4, notas = $5 WHERE id_pedido = $1",
+        `UPDATE pedidos 
+         SET id_cliente = $2, 
+             id_produccion = COALESCE($3, id_produccion), 
+             fecha_entrega = $4, 
+             notas = $5 
+         WHERE id_pedido = $1`,
         [
           id_pedido,
           datos.id_cliente,
@@ -212,7 +240,13 @@ export const pedidosRepository = {
       await client.query("DELETE FROM pedido_productos WHERE id_pedido = $1", [
         id_pedido,
       ]);
-      const total = await insertarLineas(client, id_pedido, datos.productos);
+      const id_produccion = await obtenerIdProduccionPedido(client, id_pedido);
+      const total = await insertarLineas(
+        client,
+        id_pedido,
+        id_produccion,
+        datos.productos,
+      );
       await client.query(
         "UPDATE pedidos SET importe = $2, saldo = $2 WHERE id_pedido = $1",
         [id_pedido, total],
@@ -363,9 +397,10 @@ export const pedidosRepository = {
        SET pronto = $4
        FROM pedidos
        WHERE pedido_productos.id_pedido = $1
-       AND pedido_productos.id_producto = $2
-       AND pedidos.id_pedido = pedido_productos.id_pedido
-       AND pedidos.id_produccion = $3`,
+        AND pedido_productos.id_producto = $2
+        AND pedidos.id_pedido = pedido_productos.id_pedido
+        AND pedidos.id_produccion = $3,
+        AND pedido_productos.id_produccion = $3`,
       [id_pedido, id_producto, id_produccion, pronto],
     );
 
