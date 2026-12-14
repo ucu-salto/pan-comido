@@ -23,7 +23,7 @@ CREATE TABLE pedido_productos (
     peso_unitario INTEGER NOT NULL,         -- Tomada del peso_unitario del producto
     precio_unitario NUMERIC(10,2) NOT NULL, -- Tomado del precio actual del producto,
     importe NUMERIC(10,1) NOT NULL GENERATED ALWAYS AS (cantidad * precio_unitario),
-    pronto BOOLEAN NOT NULL DEFAULT FALSE,
+    envasado BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT pedido_productos_pk PRIMARY KEY (id_pedido,id_producto),
     CONSTRAINT pedido_productos_produccion_productos_fk 
         FOREIGN KEY (id_produccion, id_producto) 
