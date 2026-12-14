@@ -54,7 +54,7 @@ export class PedidosPage {
   private authService = inject(AuthService);
   private produccionesService = inject(ProduccionesService);
 
-  public filtroVista = signal<'hoy' | 'futuros'>('hoy');
+  public filtroVista = signal<'hoy' | 'futuros' | 'pasados'>('hoy');
 
   public filtroFecha = signal('');
   public filtroCliente = signal<number | undefined>(undefined);
@@ -106,6 +106,8 @@ export class PedidosPage {
 
   public pedidosVisibles = computed(() => {
     const hoy = new Date();
+    const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
 
     let pedidos = (this.pedidosResource.value() ?? []).filter((pedido) => {
       const entrega = new Date(pedido.fecha_entrega);
@@ -113,15 +115,14 @@ export class PedidosPage {
       if (Number.isNaN(entrega.getTime())) return false;
 
       if (this.filtroVista() === 'hoy') {
-        return (
-          entrega.getFullYear() === hoy.getFullYear() &&
-          entrega.getMonth() === hoy.getMonth() &&
-          entrega.getDate() === hoy.getDate()
-        );
+        return entrega >= inicioHoy && entrega < manana;
       }
 
-      const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
-      return entrega >= manana;
+      if (this.filtroVista() === 'futuros') {
+        return entrega >= manana;
+      }
+
+      return entrega < inicioHoy;
     });
 
     const fecha = this.filtroFecha();
@@ -145,6 +146,10 @@ export class PedidosPage {
       pedidos = pedidos.filter((pedido) => pedido.estado === estado);
     }
 
+    if (this.filtroVista() === 'pasados') {
+      pedidos.sort((a, b) => new Date(b.fecha_entrega).getTime() - new Date(a.fecha_entrega).getTime());
+    }
+
     return pedidos;
   });
 
@@ -162,8 +167,9 @@ export class PedidosPage {
   public pendientesPago = computed(() => this.pedidosVisibles().filter((pedido) => pedido.saldo > 0).length);
 
   public cambiarVista(valor: unknown): void {
-    if (valor === 'hoy' || valor === 'futuros') {
+    if (valor === 'hoy' || valor === 'futuros' || valor === 'pasados') {
       this.filtroVista.set(valor);
+      this.filtroFecha.set('');
     }
   }
 
