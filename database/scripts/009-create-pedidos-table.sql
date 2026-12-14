@@ -1,9 +1,10 @@
 CREATE TABLE pedidos (
     id_pedido INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
-    -- //TODO: DEBERÍA asignarse solito en base a fecha_entrega, si hay para ese día esa, si no hay para ese día, el día anterior.
-    id_produccion INTEGER NOT NULL REFERENCES produccion(id_produccion), 
-    importe NUMERIC(10,1) NOT NULL DEFAULT 0,   -- Lo calcula el trigger de pedido_productos (015)
+    -- Un trigger BEFORE INSERT la asigna segun fecha_entrega (el INSERT no necesita pasarla):
+    -- la produccion abierta de ese dia o, si no hay, la del dia anterior (ver 012-create-triggers.sql).
+    id_produccion INTEGER NOT NULL REFERENCES produccion(id_produccion),
+    importe NUMERIC(10,1) NOT NULL DEFAULT 0,   -- TODO: Calcular con trigger al agregar/modificar pedido_productos
     pagado NUMERIC(10,1) NOT NULL DEFAULT 0,    -- TODO: Calcular en base a los pagos y al importe del pedido
     saldo NUMERIC(10,1) NOT NULL DEFAULT 0,     
     -- saldo NUMERIC(10,1) NOT NULL GENERATED ALWAYS AS (pagado - saldo) STORED,

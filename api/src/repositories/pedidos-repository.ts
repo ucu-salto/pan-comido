@@ -189,7 +189,7 @@ export const pedidosRepository = {
     try {
       await client.query("BEGIN");
       const res = await client.query(
-        "UPDATE pedidos SET id_cliente = $2, id_produccion = $3, fecha_entrega = $4, notas = $5 WHERE id_pedido = $1",
+        "UPDATE pedidos SET id_cliente = $2, id_produccion = COALESCE($3, id_produccion), fecha_entrega = $4, notas = $5 WHERE id_pedido = $1",
         [
           id_pedido,
           datos.id_cliente,
