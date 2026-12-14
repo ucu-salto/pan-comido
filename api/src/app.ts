@@ -7,7 +7,17 @@ import { loadEnvFile } from "node:process";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-loadEnvFile(path.join(__dirname, "../../.env"));
+// El .env es solo para desarrollo local. En Docker, CI y Railway las variables
+// llegan por entorno y el archivo no existe: si falta, se avisa y se sigue.
+const envPath = path.join(__dirname, "../../.env");
+try {
+  loadEnvFile(envPath);
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  console.warn(
+    `[app] No se encontró ${envPath}; se usan las variables de entorno del sistema.`,
+  );
+}
 
 export type AppOptions = {
   // Place your custom options for app below here.

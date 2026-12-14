@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type { Usuario } from '../../models/usuarios-models';
@@ -7,6 +7,13 @@ import type { Usuario } from '../../models/usuarios-models';
 export interface LoginInput {
   username: string;
   password: string;
+}
+
+// Datos para cambiar la propia contraseña (PUT /auth/password)
+export interface CambiarPasswordInput {
+  password_actual: string;
+  password_nueva: string;
+  password_repetida: string;
 }
 
 // La API devuelve solo el access token.
@@ -28,18 +35,23 @@ export class AuthService {
   // Pasa por el proxy /api, que es la ruta de la cookie del refresh token
   private baseUrl = '/api/auth';
 
+  private token = signal<string | null>(null);
+
   // Si hay un refresh en curso, los demás pedidos esperan este mismo
   // (si no, el segundo refresh usaría una cookie que ya se borró)
   private refrescando: Promise<void> | null = null;
 
-  public getToken() {
-    return localStorage.getItem('access_token');
+  constructor() {
+    const token = localStorage.getItem('access_token');
+    if (!!token) this.token.set(token);
   }
 
-  // Lee los datos del usuario logueado desde el access token.
-  // Devuelve null si no hay sesión o el token no se puede leer.
-  public getUsuario(): UsuarioToken | null {
-    const token = this.getToken();
+  public getToken() {
+    return this.token();
+  }
+
+  public readonly usuario = computed<UsuarioToken | null>(() => {
+    const token = this.token();
     if (!token) {
       return null;
     }
@@ -50,14 +62,23 @@ export class AuthService {
     } catch {
       return null;
     }
-  }
+  });
 
   public async login(credenciales: LoginInput) {
     const respuesta = await firstValueFrom(
       this.httpClient.post<TokenResponse>(`${this.baseUrl}/login/username`, credenciales, { withCredentials: true }),
     );
+    this.token.set(respuesta.token);
     localStorage.setItem('access_token', respuesta.token);
     localStorage.setItem('username', credenciales.username);
+  }
+
+  // El usuario cambia su propia contraseña.
+  // Las rutas /auth/ no pasan por el interceptor, así que mandamos el token acá.
+  // La API borra sus refresh tokens: después hay que volver a iniciar sesión.
+  public async cambiarPassword(datos: CambiarPasswordInput) {
+    const headers = { Authorization: `Bearer ${this.token()}` };
+    await firstValueFrom(this.httpClient.put<void>(`${this.baseUrl}/password`, datos, { headers }));
   }
 
   public refresh() {
@@ -73,11 +94,13 @@ export class AuthService {
       this.httpClient.post<TokenResponse>(`${this.baseUrl}/refresh`, {}, { withCredentials: true }),
     );
     localStorage.setItem('access_token', respuesta.token);
+    this.token.set(respuesta.token);
   }
 
   public async logout() {
     localStorage.removeItem('access_token');
     localStorage.removeItem('username');
+    this.token.set(null);
     // La cookie con el refresh token la manda el navegador
     await firstValueFrom(this.httpClient.post<void>(`${this.baseUrl}/logout`, {}, { withCredentials: true }));
   }

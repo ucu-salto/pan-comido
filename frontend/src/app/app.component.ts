@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonApp,
@@ -13,14 +14,18 @@ import {
   IonHeader,
   IonToolbar,
   IonButtons,
-  IonMenuButton,
+  IonButton,
   IonTitle,
-  IonRouterOutlet
+  IonRouterOutlet,
+  MenuController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  addCircleOutline,
+  keyOutline,
   logInOutline,
   logOutOutline,
+  menuOutline,
   peopleOutline,
   personCircleOutline,
   personOutline,
@@ -32,20 +37,40 @@ import {
 } from 'ionicons/icons';
 
 import { NotificationToast } from './component/notification/notification-toast/notification-toast.component';
+import type { Usuario } from './models/usuarios-models';
 import { AuthService } from './services/api/auth.service';
 
-// Título que se muestra en la barra de arriba según la sección
-const TITULOS_SECCION: Record<string, string> = {
-  home: 'Inicio',
-  productos: 'Productos',
-  usuarios: 'Usuarios',
-  ingredientes: 'Ingredientes',
-  clientes: 'Clientes',
-  deudores: 'Deudores',
-  producciones: 'Producciones',
-  pedidos: 'Pedidos',
-  pagos: 'Pagos',
-};
+type Rol = Usuario['rol'];
+
+// Una opción del menú y los roles que la ven
+interface OpcionMenu {
+  titulo: string;
+  url: string;
+  icono: string;
+  roles: Rol[];
+}
+
+// Opciones del menú según el rol.
+// En la url, :id_usuario se cambia por el id del usuario logueado.
+const OPCIONES_MENU: OpcionMenu[] = [
+  { titulo: 'Productos', url: '/admin/productos', icono: 'pricetags-outline', roles: ['ADMIN'] },
+  { titulo: 'Usuarios', url: '/admin/usuarios', icono: 'people-outline', roles: ['ADMIN'] },
+  { titulo: 'Ingredientes', url: '/admin/ingredientes', icono: 'restaurant-outline', roles: ['ADMIN'] },
+  { titulo: 'Clientes', url: '/admin/clientes', icono: 'person-outline', roles: ['ADMIN'] },
+  { titulo: 'Deudores', url: '/admin/deudores', icono: 'wallet-outline', roles: ['ADMIN'] },
+  { titulo: 'Producciones', url: '/admin/producciones', icono: 'server-outline', roles: ['ADMIN', 'PANADERO', 'RECEPCION'] },
+  { titulo: 'Pedidos', url: '/admin/pedidos', icono: 'receipt-outline', roles: ['ADMIN', 'RECEPCION', 'PANADERO'] },
+  { titulo: 'Mis datos', url: '/mis-datos', icono: 'person-outline', roles: ['CLIENTE'] },
+  {
+    titulo: 'Cambiar contraseña',
+    url: '/cambiar-password',
+    icono: 'key-outline',
+    roles: ['ADMIN', 'PANADERO', 'RECEPCION', 'CLIENTE'],
+  },
+  { titulo: 'Mis pedidos', url: '/clientes/:id_usuario/pedidos', icono: 'receipt-outline', roles: ['CLIENTE'] },
+  { titulo: 'Crear pedido', url: '/admin/pedidos/crear', icono: 'add-circle-outline', roles: ['RECEPCION', 'PANADERO'] },
+  { titulo: 'Crear pedido', url: '/clientes/:id_usuario/pedidos/crear', icono: 'add-circle-outline', roles: ['CLIENTE'] },
+];
 
 @Component({
   selector: 'app-root',
@@ -67,27 +92,52 @@ const TITULOS_SECCION: Record<string, string> = {
     IonHeader,
     IonToolbar,
     IonButtons,
-    IonMenuButton,
+    IonButton,
     IonTitle,
     IonRouterOutlet,
-    NotificationToast
-  ]
+    NotificationToast,
+  ],
 })
 export class AppComponent {
-
   private router = inject(Router);
   private authService = inject(AuthService);
+  private menuController = inject(MenuController);
 
-  // En el login no se muestran el menú ni la barra de arriba
   public enLogin = signal(false);
 
-  // Título de la sección en la que está el usuario
-  public titulo = signal('Pan Comido');
+  // En pantallas grandes el menú queda fijo al costado; con el botón se oculta y se vuelve a mostrar
+  public menuFijo = signal(true);
+  // Si el menú se está viendo fijo al costado (lo avisa ion-split-pane)
+  public menuVisible = signal(false);
+
+  public title = inject(Title);
+
+  // Usuario logueado (sale del access token)
+  public usuario = computed(() => this.authService.usuario());
+
+  // Opciones del menú que puede ver el usuario logueado
+  public opcionesMenu = computed(() => {
+    const usuario = this.usuario();
+    if (!usuario) {
+      return [];
+    }
+    const opciones = OPCIONES_MENU.filter((opcion) => opcion.roles.includes(usuario.rol));
+    return opciones.map((opcion) => ({
+      ...opcion,
+      url: opcion.url.replace(':id_usuario', String(usuario.id_usuario)),
+      // Si otra opción del menú está "adentro" de esta (ej: /admin/pedidos y /admin/pedidos/crear),
+      // esta solo se marca con la url exacta, así no quedan las dos marcadas
+      exacta: opciones.some((otra) => otra.url.startsWith(opcion.url + '/')),
+    }));
+  });
 
   constructor() {
     addIcons({
+      addCircleOutline,
+      keyOutline,
       logInOutline,
       logOutOutline,
+      menuOutline,
       personCircleOutline,
       pricetagsOutline,
       peopleOutline,
@@ -99,23 +149,28 @@ export class AppComponent {
     });
     this.router.events.subscribe(() => {
       this.enLogin.set(this.router.url.startsWith('/login'));
-      this.titulo.set(this.tituloSeccion(this.router.url));
     });
   }
 
-  // Toma la sección de la URL (ej: /admin/productos/crear -> productos)
-  private tituloSeccion(url: string): string {
-    const partes = url.split(/[/?#]/).filter((parte) => parte !== '');
-    const seccion = partes[0] === 'admin' ? partes[1] : partes[0];
-    return TITULOS_SECCION[seccion] ?? 'Pan Comido';
-  }
+  public readonly estaLogueado = computed(() => {
+    return !!this.authService.usuario();
+  });
 
-  public estaLogueado(): boolean {
-    return !!localStorage.getItem('access_token');
-  }
+  public readonly nombreUsuario = computed(() => {
+    return this.authService.usuario()?.username;
+  });
 
-  public nombreUsuario() {
-    return localStorage.getItem('username');
+  public async alternarMenu() {
+    if (this.menuVisible()) {
+      // Pantalla grande con el menú fijo: lo ocultamos
+      this.menuFijo.set(false);
+    } else if (!this.menuFijo()) {
+      // Pantalla grande con el menú oculto: lo volvemos a fijar
+      this.menuFijo.set(true);
+    } else {
+      // Pantalla chica: abre o cierra el menú por encima
+      await this.menuController.toggle();
+    }
   }
 
   public async ingresar() {

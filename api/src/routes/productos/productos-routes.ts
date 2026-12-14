@@ -49,6 +49,7 @@ const productos: FastifyPluginAsyncTypebox = async (
         201: Producto,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const producto = await productosRepository.create(request.body);
       return reply.code(201).send(producto);

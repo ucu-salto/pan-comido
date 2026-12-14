@@ -9,7 +9,10 @@ import type { BaseApi } from './base-api';
 @Service()
 export class IngredientesService implements BaseApi<Ingrediente> {
   private http = inject(HttpClient);
-  private url = 'http://localhost:3000/Ingredientes'; // no toques mas esto por favor
+  // La API publica las rutas en /ingredientes (minúscula) sin importar si la carpeta
+  // de la API se llama Ingredientes o ingredientes: lo fija autoPrefix en
+  // api/src/routes/.../ingredientes-routes.ts. /Ingredientes devuelve 404.
+  private url = 'http://localhost:3000/ingredientes';
 
   getAll(): Promise<Ingrediente[]> {
     return firstValueFrom(this.http.get<Ingrediente[]>(this.url));

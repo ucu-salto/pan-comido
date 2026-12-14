@@ -9,6 +9,7 @@ export interface Pedido {
   fecha_entregado: string | null;
   productos: PedidoProducto[];
   estado: 'INGRESADO' | 'ELABORACION' | 'LISTO' | 'ENTREGADO' | 'CANCELADO';
+  notas: string | null;
 }
 
 export interface PedidoProducto {
@@ -23,6 +24,7 @@ export interface PedidoProducto {
 export interface PedidoInput {
   id_cliente: number;
   fecha_entrega: string;
+  notas?: string | null;
   productos: {
     id_producto: number;
     cantidad: number;

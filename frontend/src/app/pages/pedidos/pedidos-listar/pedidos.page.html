@@ -1,6 +1,13 @@
 <ion-content>
   <ion-row class="ion-align-items-center ion-justify-content-between">
     <ion-col size="auto">
+      <ion-button
+        [fill]="filtroVista() === 'pasados' ? 'solid' : 'outline'"
+        color="primary"
+        (click)="cambiarVista('pasados')"
+      >
+        Pedidos pasados
+      </ion-button>
       <ion-button [fill]="filtroVista() === 'hoy' ? 'solid' : 'outline'" color="primary" (click)="cambiarVista('hoy')">
         Pedidos del día
       </ion-button>
@@ -14,9 +21,93 @@
       </ion-button>
     </ion-col>
     <ion-col size="auto">
-      <ion-button color="success" [routerLink]="'/admin/pedidos/crear'"> + Crear </ion-button>
+      <ion-button fill="solid" color="success" [routerLink]="'/admin/pedidos/crear'">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Crear
+      </ion-button>
     </ion-col>
   </ion-row>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Filtrar pedidos</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          @if (filtroVista() === 'futuros' || filtroVista() === 'pasados') {
+          <ion-col size="12" size-md="6" size-lg="3">
+            <ion-input
+              type="date"
+              label-placement="stacked"
+              fill="outline"
+              id="filtro_fecha_pedidos"
+              [value]="filtroFecha()"
+              (ionInput)="filtroFecha.set($event.detail.value ?? '')"
+            ></ion-input>
+          </ion-col>
+          }
+          <ion-col size="12" size-md="6" size-lg="3">
+            <ion-select
+              label-placement="stacked"
+              fill="outline"
+              placeholder="Todos los clientes"
+              id="filtro_cliente_pedidos"
+              [value]="filtroCliente()"
+              (ionChange)="filtroCliente.set($event.detail.value)"
+              [interface]="'popover'"
+            >
+              @for (cliente of clientesResource.value() ?? []; track cliente.id_cliente) {
+              <ion-select-option [value]="cliente.id_cliente"> {{ cliente.nombre }} </ion-select-option>
+              }
+            </ion-select>
+          </ion-col>
+
+          <ion-col size="12" size-md="6" size-lg="3">
+            <ion-select
+              label-placement="stacked"
+              fill="outline"
+              placeholder="Todas las producciones"
+              id="filtro_producciones_pedidos"
+              [value]="filtroProduccion()"
+              (ionChange)="filtroProduccion.set($event.detail.value)"
+              [interface]="'popover'"
+            >
+              @for (produccion of produccionesResource.value() ?? []; track produccion.id_produccion) {
+              <ion-select-option [value]="produccion.id_produccion">
+                Producción {{ produccion.numero }} - {{ produccion.fecha | date:'dd/MM/yyyy' }}
+              </ion-select-option>
+              }
+            </ion-select>
+          </ion-col>
+
+          <ion-col size="12" size-md="6" size-lg="3">
+            <ion-select
+              label-placement="stacked"
+              fill="outline"
+              placeholder="Todos los estados"
+              id="filtro_estados_pedidos"
+              [value]="filtroEstado()"
+              (ionChange)="filtroEstado.set($event.detail.value)"
+            >
+              <ion-select-option value="INGRESADO">Ingresado</ion-select-option>
+              <ion-select-option value="ELABORACION">En elaboración</ion-select-option>
+              <ion-select-option value="LISTO">Listo</ion-select-option>
+              <ion-select-option value="ENTREGADO">Entregado</ion-select-option>
+              <ion-select-option value="CANCELADO">Cancelado</ion-select-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col>
+            <ion-button fill="clear" color="medium" (click)="limpiarFiltros()">Limpiar filtros</ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
 
   @if (filtroVista() === 'hoy') {
   <ion-grid>
@@ -63,8 +154,10 @@
     <ion-card-content>
       @if (filtroVista() === 'hoy') {
       <ion-text>No hay pedidos con entrega para hoy</ion-text>
-      } @else {
+      } @else if (filtroVista() === 'futuros') {
       <ion-text>No hay pedidos con fecha de entrega futura</ion-text>
+      } @else {
+      <ion-text>No hay pedidos con fecha de entrega pasada</ion-text>
       }
     </ion-card-content>
   </ion-card>
@@ -100,6 +193,7 @@
                   <ion-button
                     expand="block"
                     color="primary"
+                    [disabled]="pedido.estado === 'ENTREGADO'"
                     [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
                   >
                     Editar
@@ -109,6 +203,12 @@
                 <ion-col size="6">
                   <ion-button expand="block" color="danger">Eliminar</ion-button>
                 </ion-col>
+
+                @if (puedeMarcarListo && pedido.estado === 'LISTO') {
+                <ion-col size="12">
+                  <ion-button expand="block" color="success" (click)="entregarPedido(pedido)">Entregar</ion-button>
+                </ion-col>
+                }
               </ion-row>
             </ion-grid>
           </ion-card-content>

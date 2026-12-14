@@ -22,3 +22,11 @@ CREATE TABLE producto_ingredientes (
 );
 
 COMMENT ON COLUMN producto_ingredientes.cantidad IS 'Cantidad en gramos.';
+
+CREATE TABLE produccion_productos (
+    id_produccion INTEGER NOT NULL REFERENCES produccion(id_produccion) ON DELETE CASCADE,
+    id_producto INTEGER NOT NULL REFERENCES productos(id_producto) ON DELETE CASCADE,
+    fecha_horneado TIMESTAMP,
+    horneado BOOLEAN NOT NULL GENERATED ALWAYS AS (fecha_horneado IS NULL),
+    CONSTRAINT produccion_productos_pk PRIMARY KEY (id_produccion,id_producto)
+);

@@ -1,5 +1,7 @@
 # pan-comido
 
+[![CI pan-comido](https://github.com/ucu-salto/pan-comido/actions/workflows/ci.yml/badge.svg)](https://github.com/ucu-salto/pan-comido/actions/workflows/ci.yml)
+
 Retos UCU - Pan Comido.
 
 Roles:
@@ -10,6 +12,20 @@ Roles:
 - Administrador
 - Panadero
 - Envasado
+
+## Usuarios de prueba
+
+Creados por `database/scripts/101-seed-usuarios.sql`. Todos tienen la contraseña `5678`.
+
+| Usuario     | Rol       |
+| ----------- | --------- |
+| `admin`     | ADMIN     |
+| `panadero`  | PANADERO  |
+| `recepcion` | RECEPCION |
+| `cliente1`  | CLIENTE   |
+| `cliente2`  | CLIENTE   |
+| `cliente3`  | CLIENTE   |
+| `cliente4`  | CLIENTE   |
 
 ## Generación automática de producciones
 
@@ -26,8 +42,8 @@ npm run gen-prods
 - Las fechas que ya tienen al menos una producción se omiten, así que se puede ejecutar varias veces sin duplicar.
 - Si se eliminan las producciones de un día dentro del rango, la próxima ejecución vuelve a crear la producción de ese día.
 
-
 ## Verificacion de funcionamiento del Chatbot
+
 ´´´bash 1
 cd api
 npm install
