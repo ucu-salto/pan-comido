@@ -80,29 +80,13 @@ export class ListarProducciones implements OnInit {
     if (this.cargando) return;
     this.cargando = true;
 
-
     try {
-      const rol = this.authService.getUsuario()?.rol ?? localStorage.getItem('rol');
+      const rol = this.authService.usuario()?.rol ?? localStorage.getItem('rol');
       this.esPanadero = rol === 'PANADERO';
 
       if (this.esPanadero) {
         const hoy = await this.produccionesService.getAll('hoy');
         this.producciones = this.ordenarAscendente(hoy);
-
-      
-      const rol = this.authService.usuario()?.rol;
-      this.esPanadero = rol === 'PANADERO';
-
-      if (this.esPanadero) {
-        const ahora = new Date();
-        const hoyStr = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-
-        this.producciones = todas.filter((prod: any) => {
-          if (!prod.fecha) return false;
-          const fechaProdStr = new Date(prod.fecha).toISOString().split('T')[0];
-          return fechaProdStr === hoyStr;
-        });
-
       } else {
         if (!this.diasAsegurados) {
           const futuras = await this.produccionesService.getAll('futuras');
@@ -134,17 +118,19 @@ export class ListarProducciones implements OnInit {
       const fechaB = new Date(b.fecha).getTime();
 
       if (fechaA !== fechaB) {
-        return fechaA - fechaB; // Primero las fechas más viejas
+        return fechaA - fechaB;
       }
 
-      return a.numero - b.numero; // Dentro del mismo día: #1, #2, #3...
+      return a.numero - b.numero;
     });
   }
 
   private async asegurarProximos7Dias(existentes: Produccion[]): Promise<boolean> {
     const ahora = new Date();
     const fechasExistentes = new Set(
-      existentes.filter((p) => p.fecha).map((p) => new Date(p.fecha).toISOString().split('T')[0]),
+      existentes
+        .filter((p) => p.fecha)
+        .map((p) => new Date(p.fecha).toISOString().split('T')[0])
     );
 
     let seCreoAlguna = false;
@@ -152,7 +138,9 @@ export class ListarProducciones implements OnInit {
     for (let i = 0; i < 7; i++) {
       const dia = new Date(ahora);
       dia.setDate(ahora.getDate() + i);
-      const diaStr = new Date(dia.getTime() - dia.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+      const diaStr = new Date(dia.getTime() - dia.getTimezoneOffset() * 60000)
+        .toISOString()
+        .split('T')[0];
 
       if (!fechasExistentes.has(diaStr)) {
         await this.produccionesService.create({ fecha: diaStr } as any);
@@ -162,19 +150,6 @@ export class ListarProducciones implements OnInit {
 
     return seCreoAlguna;
   }
-
-
-
-  esDeHoy(prod: Produccion): boolean {
-    if (!prod.fecha) return false;
-
-    const ahora = new Date();
-    const hoyStr = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-
-    const fechaProdStr = new Date(prod.fecha).toISOString().split('T')[0];
-    return fechaProdStr === hoyStr;
-  }
-
 
   async iniciar(prod: Produccion) {
     try {

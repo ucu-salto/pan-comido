@@ -103,8 +103,9 @@ export class VerProducciones implements OnInit {
   }
 
   async ngOnInit() {
-    const rol = this.authService.getUsuario()?.rol ?? localStorage.getItem('rol');
-    this.esPanadero = rol === 'PANADERO';
+      const rol = this.authService.usuario()?.rol ?? localStorage.getItem('rol');
+      this.esPanadero = rol === 'PANADERO';
+
 
     this.pedidosProductosResource.reload();
     const data = await this.produccionesService.getById(this.id);
