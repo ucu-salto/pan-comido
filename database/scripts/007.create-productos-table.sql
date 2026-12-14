@@ -15,6 +15,10 @@ COMMENT ON COLUMN productos.peso_masa_pronta IS 'Peso masa pronto en gramos por 
 COMMENT ON COLUMN productos.peso_unitario IS 'Peso de una única unidad del producto en gramos.';
 COMMENT ON COLUMN productos.cantidad_salida IS 'Cantidad de unidades del producto que salen por kilo de harina.';
 
+-- No puede haber dos productos con el mismo nombre (sin importar mayúsculas ni espacios al principio o al final).
+-- Los productos desactivados también ocupan el nombre.
+CREATE UNIQUE INDEX productos_nombre_unico ON productos (lower(trim(nombre)));
+
 CREATE TABLE producto_ingredientes (
     id_producto INTEGER NOT NULL REFERENCES productos(id_producto),
     id_ingrediente INTEGER NOT NULL REFERENCES ingredientes(id_ingrediente),
