@@ -5,6 +5,7 @@ import type { ClienteInput } from "../../src/models/clientes-model.ts";
 import type { PedidoInput } from "../../src/models/pedido-model.ts";
 import type { Pago, PagoInput } from "../../src/models/pagos-model.ts";
 import type { ProduccionInput } from "../../src/models/produccion-model.ts";
+import { myPool } from "../../src/db/database.ts";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
 import { pagosRepository } from "../../src/repositories/pagos-repository.ts";
 import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
@@ -170,7 +171,7 @@ test("ultimo_pago conserva la fecha maxima y retrocede al eliminar el pago mas r
   assert.equal(new Date(cliente.ultimo_pago).toISOString(), pagoAnterior.fecha);
 });
 
-test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t) => {
+test("INSERT, UPDATE y DELETE de pagos recalculan pagado y saldo del pedido", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
@@ -188,7 +189,11 @@ test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t
     payload: entrada,
   });
   assert.equal(creado.statusCode, 201);
-  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 50);
+  let estadoPedido = await myPool.query(
+    "SELECT pagado::float, saldo::float FROM pedidos WHERE id_pedido = $1",
+    [pedido.id_pedido],
+  );
+  assert.deepStrictEqual(estadoPedido.rows[0], { pagado: 20, saldo: 50 });
 
   const actualizado = await app.inject({
     method: "PUT",
@@ -196,14 +201,22 @@ test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t
     payload: { ...entrada, importe: 30 },
   });
   assert.equal(actualizado.statusCode, 200);
-  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 40);
+  estadoPedido = await myPool.query(
+    "SELECT pagado::float, saldo::float FROM pedidos WHERE id_pedido = $1",
+    [pedido.id_pedido],
+  );
+  assert.deepStrictEqual(estadoPedido.rows[0], { pagado: 30, saldo: 40 });
 
   const eliminado = await app.inject({
     method: "DELETE",
     url: `/pagos/${pedido.id_pedido}/1`,
   });
   assert.equal(eliminado.statusCode, 204);
-  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 70);
+  estadoPedido = await myPool.query(
+    "SELECT pagado::float, saldo::float FROM pedidos WHERE id_pedido = $1",
+    [pedido.id_pedido],
+  );
+  assert.deepStrictEqual(estadoPedido.rows[0], { pagado: 0, saldo: 70 });
 });
 
 test("POST /pagos/:id_pedido valida el usuario registrante", async (t) => {
