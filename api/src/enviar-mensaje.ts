@@ -62,8 +62,10 @@ async function main(): Promise<number> {
 }
 
 main()
-  .then((codigo) => process.exit(codigo))
+  .then((codigo) => {
+    process.exitCode = codigo;
+  })
   .catch((err) => {
     console.error("Error enviando el mensaje:", err);
-    process.exit(1);
+    process.exitCode = 1;
   });

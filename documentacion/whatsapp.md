@@ -9,10 +9,32 @@ Basado en la guía de Meta «Set up a WhatsApp echo bot» y en «Create a webhoo
 | `GET /whatsapp/webhook`: verificación (Meta la llama una vez) | `api/src/routes/whatsapp/whatsapp-routes.ts` |
 | `POST /whatsapp/webhook`: mensajes y estados entrantes | el mismo archivo |
 | Validación de la firma `X-Hub-Signature-256` y envío de mensajes | `api/src/services/whatsapp-service.ts` |
+| Chatbot: qué responder a cada mensaje (comandos) | `api/src/services/chatbot.ts` |
 | Script de mensaje de prueba | `api/src/enviar-mensaje.ts` (`npm run enviar-mensaje`) |
 
 - El `GET` responde `200` con el `hub.challenge` si `hub.mode` es `subscribe` y `hub.verify_token` coincide con `WHATSAPP_VERIFY_TOKEN`. Si no, responde `403`.
-- El `POST` solo acepta lo que firmó Meta: calcula HMAC-SHA256 del cuerpo crudo con `WHATSAPP_APP_SECRET` y lo compara con `X-Hub-Signature-256`. Si no coincide, responde `403`. Si coincide, muestra en la consola la fecha y el JSON completo (como el ejemplo de Meta), responde `200` enseguida y después contesta con un eco.
+- El `POST` solo acepta lo que firmó Meta: calcula HMAC-SHA256 del cuerpo crudo con `WHATSAPP_APP_SECRET` y lo compara con `X-Hub-Signature-256`. Si no coincide, responde `403`. Si coincide, muestra en la consola la fecha y el JSON completo (como el ejemplo de Meta), responde `200` enseguida y después contesta con el chatbot (ver «Chatbot»).
+
+## Chatbot
+
+Mientras la API está levantada (`npm run dev`), cada mensaje recibido aparece en la consola con dos líneas:
+
+```
+📩 WhatsApp | Ana (59899123456): ¿Me pasás el MENÚ?
+📤 WhatsApp | a Ana (59899123456): comando "menu"
+```
+
+| El cliente escribe | El bot responde |
+|---|---|
+| `menu` / `menú` (también dentro de una frase: «¿me pasás el menú?») | Los productos activos de la base |
+| `precios` / `precio` | Cada producto activo con su peso y su precio por unidad |
+| Cualquier otra cosa (un saludo, una foto, un audio…) | La lista de comandos |
+
+- No importan las mayúsculas, las tildes ni los signos: «MENÚ!» y «menu» son lo mismo.
+- La palabra tiene que estar completa: «menudo» no activa `menu`.
+- Si una respuesta pasa los 4096 caracteres (el máximo de WhatsApp), se manda en varios mensajes.
+
+**Agregar un comando:** sumá un objeto a la lista `comandos` de `chatbot.ts` con `palabras` (en minúscula y sin tildes), `descripcion` y `responder`. La lista de comandos que recibe el cliente se arma sola.
 
 ## 1. Variables de entorno
 
@@ -59,7 +81,7 @@ Si reiniciás ngrok y cambia la URL, hay que actualizarla en Meta.
 ## 4. Probar que llegan los mensajes
 
 - **Desde Meta:** al lado del campo **messages**, tocá **Probar**. En la consola de la API aparece `Webhook received <fecha>` con el JSON.
-- **Con un mensaje real:** desde tu WhatsApp, escribile al número de prueba. En la consola aparece el JSON y la línea `WhatsApp: mensaje de ...`, y el bot te contesta `Recibí: ...`.
+- **Con un mensaje real:** desde tu WhatsApp, escribile al número de prueba. En la consola aparecen el JSON y las líneas `📩` y `📤`. Probá con «hola» (te llega la lista de comandos), «menú» y «precios».
 
 ## 5. Mandar un mensaje de prueba con el script
 

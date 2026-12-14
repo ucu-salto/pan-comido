@@ -1,12 +1,12 @@
 import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 import { verificarFirma } from "../../services/whatsapp-service.ts";
+import { dividirEnMensajes, responderMensaje } from "../../services/chatbot.ts";
 
 // Webhook de la WhatsApp Cloud API.
 // Por el autoload, queda en /whatsapp/webhook (el prefijo sale del nombre de la carpeta).
 // No lleva fastify.authenticate: quien llama es Meta, no un usuario logueado.
 // En la consola de Meta, la Callback URL es https://<url-publica>/whatsapp/webhook
-// (ver documentacion/whatsapp.md).
 
 // Solo tipamos lo que usamos; el resto del payload de Meta se ignora.
 type MensajeEntrante = {
@@ -82,7 +82,7 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
       summary: "Mensajes y estados entrantes (lo llama Meta, firmado con X-Hub-Signature-256)",
     },
     handler: async function (request, reply) {
-      // 1. Solo aceptamos lo que firmó Meta con nuestro app secret.
+      //  Solo aceptamos lo que firmó Meta con nuestro app secret.
       const { appSecret } = fastify.whatsapp;
       if (!appSecret) {
         fastify.log.warn("WhatsApp: llegó un webhook pero falta WHATSAPP_APP_SECRET en el .env");
@@ -94,11 +94,11 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
         return reply.forbidden("Firma inválida");
       }
 
-      // 2. Igual que el ejemplo de la documentación de Meta: fecha y cuerpo completo.
+      // Igual que el ejemplo de la documentación de Meta: fecha y cuerpo completo.
       const timestamp = new Date().toISOString().replace("T", " ").slice(0, 19);
       fastify.log.info(`\n\nWebhook received ${timestamp}\n\n${JSON.stringify(request.body, null, 2)}`);
 
-      // 3. Respondemos 200 enseguida para que Meta no reintente;
+      // Respondemos 200 enseguida para que Meta no reintente;
       //    el procesamiento sigue después.
       reply.code(200).send();
 
@@ -119,20 +119,22 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
 
           for (const msg of value.messages ?? []) {
             const nombre = value.contacts?.find((c) => c.wa_id === msg.from)?.profile?.name;
-            const texto = msg.text?.body ?? `(${msg.type})`;
-            fastify.log.info(
-              `WhatsApp: mensaje de ${nombre ? `${nombre} ` : ""}(${msg.from}): ${texto}`,
-            );
+            const quien = `${nombre ? `${nombre} ` : ""}(${msg.from})`;
+            const texto = msg.text?.body ?? "";
 
-            // Eco de prueba, igual que en el proyecto de pruebas.
-            // Sacalo o cambialo cuando definan qué tiene que hacer el bot.
+            //  El mensaje recibido, en una línea fácil de leer en la consola
+            fastify.log.info(`📩 WhatsApp | ${quien}: ${msg.type === "text" ? texto : `(${msg.type})`}`);
+
+            //  El chatbot decide la respuesta: un comando (menú, precios...)
+            //    o, si no reconoce el mensaje, la lista de comandos
             try {
-              await fastify.whatsapp.enviarTexto(
-                msg.from,
-                msg.type === "text"
-                  ? `Recibí: ${texto}`
-                  : "Por ahora solo entiendo mensajes de texto 🙂",
+              const respuesta = await responderMensaje(texto);
+              fastify.log.info(
+                `📤 WhatsApp | a ${quien}: ${respuesta.comando ? `comando "${respuesta.comando}"` : "lista de comandos (no reconoció el mensaje)"}`,
               );
+              for (const parte of dividirEnMensajes(respuesta.texto)) {
+                await fastify.whatsapp.enviarTexto(msg.from, parte);
+              }
             } catch (err) {
               fastify.log.error({ err }, "WhatsApp: error respondiendo");
             }
@@ -145,7 +147,6 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
 
 declare module "fastify" {
   interface FastifyRequest {
-    // Cuerpo tal cual llegó, para validar la firma de Meta (solo en /whatsapp)
     rawBody?: Buffer;
   }
 }
