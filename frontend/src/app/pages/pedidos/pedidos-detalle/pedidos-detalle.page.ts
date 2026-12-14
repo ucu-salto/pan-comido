@@ -125,14 +125,14 @@ export class PedidosDetallePage {
     return this.pedido()?.saldo ?? 0;
   }
 
-  public async cambiarEstadoProducto(id_producto: number, pronto: boolean) {
+  public async cambiarEstadoProducto(id_producto: number, envasado: boolean) {
     const pedidoActual = this.pedido();
 
     if (!pedidoActual) {
       return;
     }
 
-    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, pronto);
+    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, envasado);
 
     this.pedidoResource.reload();
   }

@@ -18,7 +18,7 @@ export interface PedidoProducto {
   peso_unitario: number;
   precio_unitario: number;
   importe: number;
-  pronto: boolean;
+  envasado: boolean;
 }
 
 export interface PedidoInput {
