@@ -14,26 +14,67 @@ $$ LANGUAGE plpgsql;
 -- ============================================================
 
 -- 1) Al crear un pedido se le asigna la produccion segun su fecha de entrega.
---    La produccion tiene que estar abierta; si hay varias se usa la de menor id.
---    Si no hay ninguna se corta el INSERT con un error.
+--    Es un trigger BEFORE: pone NEW.id_produccion antes de guardar la fila, asi
+--    pedidos.id_produccion se queda NOT NULL y el INSERT no tiene que pasarla.
+--    - Se busca una produccion abierta en la fecha de entrega.
+--    - Si no hay, se usa la produccion abierta del dia anterior.
+--    - Si tampoco hay, se corta el INSERT con un error.
+--    La fecha de entrega es la que decide: si el INSERT trae un id_produccion se ignora,
+--    salvo que no exista (en ese caso falla igual que una FOREIGN KEY).
+--    Tambien corre en el UPDATE cuando cambia la fecha de entrega (mismo criterio).
 CREATE OR REPLACE FUNCTION fn_asignar_produccion_a_pedido()
 RETURNS TRIGGER AS $$
 DECLARE
+    v_fecha DATE := NEW.fecha_entrega::date;   -- fecha_entrega es TIMESTAMP, produccion.fecha es DATE
     v_id_produccion INTEGER;
 BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.id_produccion IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM produccion WHERE id_produccion = NEW.id_produccion) THEN
+            RAISE EXCEPTION 'La produccion % no existe', NEW.id_produccion
+                USING ERRCODE = 'foreign_key_violation';
+        END IF;
+    ELSE
+        -- UPDATE: sin id_produccion se mantiene la actual, y un cambio explicito se respeta
+        IF NEW.id_produccion IS NULL THEN
+            NEW.id_produccion := OLD.id_produccion;
+        END IF;
+        IF NEW.id_produccion IS DISTINCT FROM OLD.id_produccion
+           OR v_fecha = OLD.fecha_entrega::date THEN
+            RETURN NEW;
+        END IF;
+    END IF;
+
+    -- Primero la produccion del dia de entrega (fecha DESC) y si no hay, la del dia anterior.
+    -- Si hubiera varias abiertas el mismo dia se usa la de menor id.
     SELECT id_produccion INTO v_id_produccion
     FROM produccion
-    WHERE fecha = NEW.fecha_entrega::date   -- fecha_entrega es TIMESTAMP, produccion.fecha es DATE
+    WHERE fecha IN (v_fecha, v_fecha - 1)
       AND abierta
-    ORDER BY id_produccion
+    ORDER BY fecha DESC, id_produccion
     LIMIT 1;
 
     IF v_id_produccion IS NULL THEN
-        RAISE EXCEPTION 'No hay una produccion abierta para la fecha %', NEW.fecha_entrega::date;
+        RAISE EXCEPTION 'No hay una produccion abierta para la fecha % ni para el dia anterior', v_fecha;
     END IF;
 
-    UPDATE pedidos SET id_produccion = v_id_produccion WHERE id_pedido = NEW.id_pedido;
-    RETURN NULL;   -- en un trigger AFTER el valor que se retorna se ignora
+    NEW.id_produccion := v_id_produccion;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 1b) Cada producto del pedido guarda la produccion de su pedido
+--     (pedido_productos.id_produccion es NOT NULL y es parte de la FK a produccion_productos).
+--     Asi los INSERT de lineas no tienen que repetirla.
+CREATE OR REPLACE FUNCTION fn_asignar_produccion_a_linea()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.id_produccion IS NULL THEN
+        SELECT id_produccion INTO NEW.id_produccion
+        FROM pedidos
+        WHERE id_pedido = NEW.id_pedido;
+    END IF;
+    RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 

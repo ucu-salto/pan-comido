@@ -8,15 +8,30 @@
 -- pedidos.estado (default INGRESADO) y pedido_productos.pronto (default false)
 -- ya se crean en 009-create-pedidos-table.sql, por eso no se agregan aca.
 
--- La produccion la asigna el trigger DESPUES del INSERT, asi que el
--- INSERT no puede exigirla. El FOREIGN KEY se mantiene. TODO: NO CORRESPONDE ESTO
-ALTER TABLE pedidos ALTER COLUMN id_produccion DROP NOT NULL;
+-- pedidos.id_produccion sigue siendo NOT NULL: el trigger BEFORE INSERT la completa
+-- antes de guardar la fila (ver fn_asignar_produccion_a_pedido).
 
--- 1) Pedido nuevo: asigna la produccion segun fecha_entrega.
+-- 1) Pedido nuevo: asigna la produccion segun fecha_entrega
+--    (la del dia de entrega o, si no hay, la del dia anterior).
+DROP TRIGGER IF EXISTS trg_pedidos_asignar_produccion ON pedidos;
 CREATE TRIGGER trg_pedidos_asignar_produccion
-AFTER INSERT ON pedidos
+BEFORE INSERT ON pedidos
 FOR EACH ROW
 EXECUTE FUNCTION fn_asignar_produccion_a_pedido();
+
+-- 1b) Si se cambia la fecha de entrega del pedido, se vuelve a asignar la produccion.
+DROP TRIGGER IF EXISTS trg_pedidos_reasignar_produccion ON pedidos;
+CREATE TRIGGER trg_pedidos_reasignar_produccion
+BEFORE UPDATE OF fecha_entrega, id_produccion ON pedidos
+FOR EACH ROW
+EXECUTE FUNCTION fn_asignar_produccion_a_pedido();
+
+-- 1c) Producto del pedido: toma la produccion del pedido.
+DROP TRIGGER IF EXISTS trg_pedido_productos_asignar_produccion ON pedido_productos;
+CREATE TRIGGER trg_pedido_productos_asignar_produccion
+BEFORE INSERT ON pedido_productos
+FOR EACH ROW
+EXECUTE FUNCTION fn_asignar_produccion_a_linea();
 
 -- 2) Produccion iniciada: sus pedidos pasan a ELABORACION.
 CREATE TRIGGER trg_produccion_inicio
