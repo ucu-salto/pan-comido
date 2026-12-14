@@ -58,12 +58,27 @@ export class LoginPage {
       this.modelo.set({ username: '', password: '' });
       this.loginForm().reset();
 
-      await this.router.navigate(['/home']);
+      await this.router.navigate([this.paginaDeInicio()]);
     } catch (error) {
       const datosIncorrectos = error instanceof HttpErrorResponse && error.status === 401;
       this.errorLogin.set(
         datosIncorrectos ? 'Usuario o contraseña incorrectos.' : 'No se pudo iniciar sesión. Intentá de nuevo.',
       );
+    }
+  }
+
+  // Página donde arranca cada rol después del login
+  private paginaDeInicio(): string {
+    const usuario = this.authService.usuario();
+    switch (usuario?.rol) {
+      case 'PANADERO':
+        return '/admin/producciones';
+      case 'RECEPCION':
+        return '/admin/pedidos';
+      case 'CLIENTE':
+        return `/clientes/${usuario.id_usuario}/pedidos`;
+      default:
+        return '/home';
     }
   }
 }

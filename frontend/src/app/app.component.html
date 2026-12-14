@@ -1,5 +1,9 @@
 <ion-app>
-  <ion-split-pane contentId="main-content" [when]="enLogin() ? false : 'md'">
+  <ion-split-pane
+    contentId="main-content"
+    [when]="enLogin() || !menuFijo() ? false : 'md'"
+    (ionSplitPaneVisible)="menuVisible.set($event.detail.visible)"
+  >
     <ion-menu contentId="main-content" type="overlay" class="app-sidebar" [disabled]="enLogin()">
       <ion-content>
         <div class="sidebar-container">
@@ -59,7 +63,10 @@
         <ion-header>
           <ion-toolbar class="top-toolbar">
             <ion-buttons slot="start">
-              <ion-menu-button></ion-menu-button>
+              <!-- Botón propio (no ion-menu-button) para que se vea siempre y pueda ocultar el menú en pantallas grandes -->
+              <ion-button (click)="alternarMenu()" aria-label="Menú">
+                <ion-icon slot="icon-only" name="menu-outline"></ion-icon>
+              </ion-button>
             </ion-buttons>
 
             <ion-title>{{ title.getTitle() }}</ion-title>
