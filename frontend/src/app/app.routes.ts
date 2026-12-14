@@ -40,7 +40,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin/producciones',
-    canActivate: [verificarRol(['ADMIN', 'PANADERO'])],
+    canActivate: [verificarRol(['ADMIN', 'PANADERO', 'RECEPCION'])],
     title: 'Producciones',
     loadChildren: () => import('./routes/producciones.routes').then((m) => m.produccionesRoutes),
   },

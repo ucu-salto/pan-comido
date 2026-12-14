@@ -51,7 +51,7 @@ async function insertarLineas(
   client: PoolClient,
   id_pedido: number,
   productos: PedidoInput["productos"],
-): Promise<number> {
+): Promise<void> {
   // Las lineas van a la misma produccion que el pedido (la asigna el trigger
   // segun fecha_entrega). Se lee despues del INSERT/UPDATE del pedido.
   const pedido = await client.query(
@@ -102,9 +102,7 @@ async function insertarLineas(
         producto.precio_unitario,
       ],
     );
-    total += item.cantidad * Number(producto.precio_unitario);
   }
-  return total;
 }
 
 export const pedidosRepository = {
@@ -203,11 +201,7 @@ export const pedidosRepository = {
         ],
       );
       id_pedido = res.rows[0].id_pedido;
-      const total = await insertarLineas(client, id_pedido, datos.productos);
-      await client.query(
-        "UPDATE pedidos SET importe = $2, saldo = $2 WHERE id_pedido = $1",
-        [id_pedido, total],
-      );
+      await insertarLineas(client, id_pedido, datos.productos);
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");
@@ -239,11 +233,7 @@ export const pedidosRepository = {
       await client.query("DELETE FROM pedido_productos WHERE id_pedido = $1", [
         id_pedido,
       ]);
-      const total = await insertarLineas(client, id_pedido, datos.productos);
-      await client.query(
-        "UPDATE pedidos SET importe = $2, saldo = $2 WHERE id_pedido = $1",
-        [id_pedido, total],
-      );
+      await insertarLineas(client, id_pedido, datos.productos);
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");

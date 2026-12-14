@@ -30,8 +30,8 @@ export type Pedido = Type.Static<typeof Pedido>;
 
 export const PedidoInput = Type.Object({
   id_cliente: Type.Integer(),
-  // id_produccion: Type.Integer(),
-  // Ahora es opcional: un trigger de la base la asigna segun fecha_entrega.
+  // Opcional: un trigger de la base la asigna segun fecha_entrega (la produccion abierta
+  // de ese dia o, si no hay, la del dia anterior). Si viene, se ignora.
   id_produccion: Type.Optional(Type.Integer()),
   fecha_entrega: Type.String({ minLength: 1 }),
   notas: Type.Optional(Type.String()),
