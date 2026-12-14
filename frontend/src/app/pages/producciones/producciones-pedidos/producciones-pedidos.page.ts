@@ -130,7 +130,7 @@ export class ProduccionPedidosPage {
 
   public bandejasListas = computed(() => {
     const productos = this.pedidosProductosResource.value() ?? [];
-    const listos = productos.filter((prod) => Boolean(prod.pronto));
+    const listos = productos.filter((prod) => Boolean(prod.envasado));
     return this.sumarBandejasPorVariedad(listos);
   });
 
@@ -141,7 +141,7 @@ export class ProduccionPedidosPage {
     const todosListos =
       productosActuales.length > 0 &&
       productosActuales.every(
-        (p) => Boolean(p.pronto) || (p.id_pedido === id_pedido && p.id_producto === id_producto)
+        (p) => Boolean(p.envasado) || (p.id_pedido === id_pedido && p.id_producto === id_producto)
       );
 
     this.pedidosProductosResource.reload();
