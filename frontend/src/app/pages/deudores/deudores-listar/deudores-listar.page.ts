@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  IonBadge,
   IonButton,
   IonCard,
   IonCardContent,
@@ -36,6 +37,7 @@ import { DeudoresService, PedidoDeuda } from '../../../services/api/services/api
     IonSelect,
     IonSelectOption,
     IonButton,
+    IonBadge,
     RouterLink,
     DatePipe,
   ],
@@ -73,7 +75,18 @@ export class DeudoresListarPage {
   });
 
   public estado(pedido: PedidoDeuda): string {
+    if (pedido.saldo <= 0) return 'Pago';
     return pedido.saldo >= pedido.importe ? 'Impago' : 'Pago parcial';
+  }
+
+  public getEstiloEstado(pedido: PedidoDeuda): Record<string, string> {
+    if (pedido.saldo <= 0) {
+      return { '--background': '#16a34a', '--color': '#ffffff' };
+    }
+    if (pedido.saldo >= pedido.importe) {
+      return { '--background': '#dc2626', '--color': '#ffffff' };
+    }
+    return { '--background': '#f97316', '--color': '#ffffff' };
   }
 
   public cambiarCliente(evento: Event): void {

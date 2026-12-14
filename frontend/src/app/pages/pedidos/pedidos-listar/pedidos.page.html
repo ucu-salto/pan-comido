@@ -1,6 +1,13 @@
 <ion-content>
   <ion-row class="ion-align-items-center ion-justify-content-between">
     <ion-col size="auto">
+      <ion-button
+        [fill]="filtroVista() === 'pasados' ? 'solid' : 'outline'"
+        color="primary"
+        (click)="cambiarVista('pasados')"
+      >
+        Pedidos pasados
+      </ion-button>
       <ion-button [fill]="filtroVista() === 'hoy' ? 'solid' : 'outline'" color="primary" (click)="cambiarVista('hoy')">
         Pedidos del día
       </ion-button>
@@ -29,7 +36,7 @@
     <ion-card-content>
       <ion-grid>
         <ion-row>
-          @if (filtroVista() === 'futuros') {
+          @if (filtroVista() === 'futuros' || filtroVista() === 'pasados') {
           <ion-col size="12" size-md="6" size-lg="3">
             <ion-input
               type="date"
@@ -147,8 +154,10 @@
     <ion-card-content>
       @if (filtroVista() === 'hoy') {
       <ion-text>No hay pedidos con entrega para hoy</ion-text>
-      } @else {
+      } @else if (filtroVista() === 'futuros') {
       <ion-text>No hay pedidos con fecha de entrega futura</ion-text>
+      } @else {
+      <ion-text>No hay pedidos con fecha de entrega pasada</ion-text>
       }
     </ion-card-content>
   </ion-card>

@@ -14,9 +14,10 @@ import {
   IonHeader,
   IonToolbar,
   IonButtons,
-  IonMenuButton,
+  IonButton,
   IonTitle,
   IonRouterOutlet,
+  MenuController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -24,6 +25,7 @@ import {
   keyOutline,
   logInOutline,
   logOutOutline,
+  menuOutline,
   peopleOutline,
   personCircleOutline,
   personOutline,
@@ -56,8 +58,8 @@ const OPCIONES_MENU: OpcionMenu[] = [
   { titulo: 'Ingredientes', url: '/admin/ingredientes', icono: 'restaurant-outline', roles: ['ADMIN'] },
   { titulo: 'Clientes', url: '/admin/clientes', icono: 'person-outline', roles: ['ADMIN'] },
   { titulo: 'Deudores', url: '/admin/deudores', icono: 'wallet-outline', roles: ['ADMIN'] },
-  { titulo: 'Producciones', url: '/admin/producciones', icono: 'server-outline', roles: ['ADMIN', 'PANADERO'] },
-  { titulo: 'Pedidos', url: '/admin/pedidos', icono: 'receipt-outline', roles: ['ADMIN', 'RECEPCION'] },
+  { titulo: 'Producciones', url: '/admin/producciones', icono: 'server-outline', roles: ['ADMIN', 'PANADERO', 'RECEPCION'] },
+  { titulo: 'Pedidos', url: '/admin/pedidos', icono: 'receipt-outline', roles: ['ADMIN', 'RECEPCION', 'PANADERO'] },
   { titulo: 'Mis datos', url: '/mis-datos', icono: 'person-outline', roles: ['CLIENTE'] },
   {
     titulo: 'Cambiar contraseña',
@@ -66,7 +68,7 @@ const OPCIONES_MENU: OpcionMenu[] = [
     roles: ['ADMIN', 'PANADERO', 'RECEPCION', 'CLIENTE'],
   },
   { titulo: 'Mis pedidos', url: '/clientes/:id_usuario/pedidos', icono: 'receipt-outline', roles: ['CLIENTE'] },
-  { titulo: 'Crear pedido', url: '/admin/pedidos/crear', icono: 'add-circle-outline', roles: ['RECEPCION'] },
+  { titulo: 'Crear pedido', url: '/admin/pedidos/crear', icono: 'add-circle-outline', roles: ['RECEPCION', 'PANADERO'] },
   { titulo: 'Crear pedido', url: '/clientes/:id_usuario/pedidos/crear', icono: 'add-circle-outline', roles: ['CLIENTE'] },
 ];
 
@@ -90,7 +92,7 @@ const OPCIONES_MENU: OpcionMenu[] = [
     IonHeader,
     IonToolbar,
     IonButtons,
-    IonMenuButton,
+    IonButton,
     IonTitle,
     IonRouterOutlet,
     NotificationToast,
@@ -99,8 +101,14 @@ const OPCIONES_MENU: OpcionMenu[] = [
 export class AppComponent {
   private router = inject(Router);
   private authService = inject(AuthService);
+  private menuController = inject(MenuController);
 
   public enLogin = signal(false);
+
+  // En pantallas grandes el menú queda fijo al costado; con el botón se oculta y se vuelve a mostrar
+  public menuFijo = signal(true);
+  // Si el menú se está viendo fijo al costado (lo avisa ion-split-pane)
+  public menuVisible = signal(false);
 
   public title = inject(Title);
 
@@ -129,6 +137,7 @@ export class AppComponent {
       keyOutline,
       logInOutline,
       logOutOutline,
+      menuOutline,
       personCircleOutline,
       pricetagsOutline,
       peopleOutline,
@@ -150,6 +159,19 @@ export class AppComponent {
   public readonly nombreUsuario = computed(() => {
     return this.authService.usuario()?.username;
   });
+
+  public async alternarMenu() {
+    if (this.menuVisible()) {
+      // Pantalla grande con el menú fijo: lo ocultamos
+      this.menuFijo.set(false);
+    } else if (!this.menuFijo()) {
+      // Pantalla grande con el menú oculto: lo volvemos a fijar
+      this.menuFijo.set(true);
+    } else {
+      // Pantalla chica: abre o cierra el menú por encima
+      await this.menuController.toggle();
+    }
+  }
 
   public async ingresar() {
     await this.router.navigate(['/login']);
