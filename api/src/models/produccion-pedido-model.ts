@@ -7,7 +7,7 @@ export const ProduccionPedidoProductoSchema = Type.Object({
   id_producto: Type.Integer(),
   nombre_producto: Type.String(),
   cantidad: Type.Integer(),
-  pronto: Type.Boolean(),
+  envasado: Type.Boolean(),
 });
 
 export type ProduccionPedidoProducto = Static<
