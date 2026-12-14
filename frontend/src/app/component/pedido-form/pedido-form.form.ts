@@ -42,7 +42,6 @@ import { RouterLink } from '@angular/router';
     IonDatetime,
     IonNote,
     RouterLink,
-    DatePipe,
   ],
 })
 export class PedidoFormForm {
@@ -241,21 +240,12 @@ export class PedidoFormForm {
     }
 
     if (camposFaltantes.length > 0) {
-      this.errorService.addNotification(
-        NOTIFICATION_TYPES.WARNING,
-        `Falta ${camposFaltantes.join(' y ')}`,
-      );
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, `Falta ${camposFaltantes.join(' y ')}`);
       return;
     }
 
-    if (
-      this.restringirFechasProduccion() &&
-      !this.fechasProduccionAbiertas().has(pedido.fecha_entrega.slice(0, 10))
-    ) {
-      this.errorService.addNotification(
-        NOTIFICATION_TYPES.WARNING,
-        'Seleccioná una fecha con producción abierta',
-      );
+    if (this.restringirFechasProduccion() && !this.fechasProduccionAbiertas().has(pedido.fecha_entrega.slice(0, 10))) {
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Seleccioná una fecha con producción abierta');
       return;
     }
 
