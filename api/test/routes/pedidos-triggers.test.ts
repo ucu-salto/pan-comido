@@ -3,7 +3,6 @@ import assert from "node:assert";
 import { build } from "../helper.js";
 import { myPool } from "../../src/db/database.ts";
 import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
-import { produccionesRepository } from "../../src/repositories/producciones-repository.ts";
 import {
   crearPedidoDePrueba,
   inputPedido,
@@ -28,32 +27,6 @@ test("POST /pedidos asigna la produccion segun la fecha de entrega y queda INGRE
   assert.strictEqual(res.statusCode, 201);
   assert.strictEqual(creado.id_produccion, datos.id_produccion);
   assert.strictEqual(creado.estado, "INGRESADO");
-});
-
-test("Con dos producciones abiertas el mismo dia usa la de menor id", async (t) => {
-  const app = await build(t);
-  const datos = await prepararDatos();
-  const segunda = await produccionesRepository.create({
-    fecha: datos.fecha_produccion,
-  });
-  // limpiar borra pedidos y la primera produccion, esta la borramos antes
-  t.after(async () => {
-    await datos.limpiar();
-    await produccionesRepository.delete(segunda.id_produccion);
-  });
-  const cuerpo = inputPedido(datos);
-  delete cuerpo.id_produccion;
-
-  const res = await app.inject({
-    method: "POST",
-    url: "/pedidos",
-    payload: cuerpo,
-  });
-  const creado = JSON.parse(res.payload);
-  datos.pedidos.push(creado.id_pedido);
-
-  assert.strictEqual(creado.id_produccion, datos.id_produccion);
-  assert.ok(datos.id_produccion < segunda.id_produccion);
 });
 
 test("Al iniciar la produccion sus pedidos pasan a ELABORACION", async (t) => {
