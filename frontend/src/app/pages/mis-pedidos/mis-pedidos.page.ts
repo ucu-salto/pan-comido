@@ -92,4 +92,8 @@ export class MisPedidosPage {
   }
 
   public pedidos = computed(() => this.pedidosResource.value() ?? []);
+
+  ionViewWillEnter(): void {
+    this.pedidosResource.reload();
+  }
 }
