@@ -1,11 +1,11 @@
-import { Service, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Produccion, ProduccionInput } from '../../models/produccion.model';
 import { BaseApi } from './base-api';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-@Service()
+@Injectable({providedIn : 'root',})
 export class ProduccionesService implements BaseApi<Produccion>{
   private http = inject(HttpClient);
   private url = environment.apiUrl + '/producciones';
@@ -66,12 +66,23 @@ export class ProduccionesService implements BaseApi<Produccion>{
     return todas.filter((p) => !p.fecha_inicio && !p.fecha_fin);
   }
 
+  getProductos(id_produccion: number): Promise<any[]> {
+    return firstValueFrom(
+      this.http.get<any[]>(`${this.url}/${id_produccion}/productos`)
+    );
+  }
 
-  abortar(id_produccion: number): Promise<Produccion> {
-  return firstValueFrom(
-    this.http.put<Produccion>(`${this.url}/${id_produccion}`, {
-      fecha_inicio: null,
-      fecha_fin: null,
+  getIngredientes(id_produccion: number): Promise<any[]> {
+    return firstValueFrom(
+      this.http.get<any[]>(`${this.url}/${id_produccion}/ingredientes`)
+    );
+  }
+
+
+    abortar(id_produccion: number): Promise<Produccion> {
+    return firstValueFrom(
+      this.http.put<Produccion>(`${this.url}/${id_produccion}`, {
+        fecha_inicio: null,
       })
     );
   }

@@ -11,11 +11,11 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { httpResource } from '@angular/common/http';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 import { AuthService } from '../../../services/api/auth.service';
 import { Produccion } from '../../../models/produccion.model';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-ver-producciones',
@@ -24,7 +24,7 @@ import { Produccion } from '../../../models/produccion.model';
   encapsulation: ViewEncapsulation.None,
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
 })
 export class VerProducciones implements OnInit {
   private route = inject(ActivatedRoute);
@@ -36,9 +36,13 @@ export class VerProducciones implements OnInit {
   produccion = signal<Produccion | null>(null);
   esPanadero = false;
 
-  productosResource = httpResource<any[]>(
-    () => `http://localhost:3000/producciones/${this.id}/productos`
-  );
+
+    productosResource = resource({
+    params: () => this.id,
+    loader: async ({ params: id_produccion }) => {
+      return await this.produccionesService.getProductos(id_produccion);
+    },
+  });
 
   pedidosProductosResource = resource({
     params: () => this.id,
@@ -47,9 +51,15 @@ export class VerProducciones implements OnInit {
     },
   });
 
-  ingredientesResource = httpResource<any[]>(
-    () => `http://localhost:3000/producciones/${this.id}/ingredientes`
-  );
+  ingredientesResource = resource({
+    params: () => this.id,
+    loader: async ({ params: id_produccion }) => {
+      return await this.produccionesService.getIngredientes(id_produccion);
+    },
+  });
+
+
+  
 
   // Agrupa los pedidos por cliente para imprimirlos en bloques
   pedidosPorCliente = computed(() => {
@@ -193,6 +203,7 @@ export class VerProducciones implements OnInit {
     return `${cantidadGramos} g`;
   }
 }
+
 
 
 
