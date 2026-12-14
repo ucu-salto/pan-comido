@@ -63,7 +63,6 @@ async function insertarLineas(
     throw errorHttp(400, "El pedido no tiene una produccion asignada");
   }
 
-  let total = 0;
   for (const item of productos) {
     const res = await client.query(
       "SELECT peso_unitario, precio_unitario FROM productos WHERE id_producto = $1 AND activo",

@@ -94,3 +94,17 @@ test("PUT /productos/:id_producto con datos incompletos devuelve 400", async (t)
 
   assert.strictEqual(res.statusCode, 400);
 });
+
+test("PUT /productos/:id_producto con el nombre de otro producto devuelve 409", async (t) => {
+  const app = await build(t);
+  const otro = await crearProductoDePrueba(t);
+  const creado = await crearProductoDePrueba(t);
+
+  const res = await app.inject({
+    method: "PUT",
+    url: "/productos/" + creado.id_producto,
+    payload: { ...datosAleatorios(), nombre: otro.nombre },
+  });
+
+  assert.strictEqual(res.statusCode, 409);
+});
