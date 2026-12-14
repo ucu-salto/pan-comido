@@ -90,7 +90,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 3) Cuando todos los productos de un pedido estan prontos, el pedido pasa a LISTO.
+-- 3) Cuando todos los productos de un pedido estan envasados, el pedido pasa a LISTO.
 --    Solo pasa si estaba en ELABORACION (un pedido INGRESADO no salta a LISTO).
 CREATE OR REPLACE FUNCTION fn_pedido_a_listo()
 RETURNS TRIGGER AS $$
@@ -98,7 +98,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pedido_productos
         WHERE id_pedido = NEW.id_pedido
-          AND NOT pronto
+          AND NOT envasado
     ) THEN
         UPDATE pedidos SET estado = 'LISTO'
         WHERE id_pedido = NEW.id_pedido

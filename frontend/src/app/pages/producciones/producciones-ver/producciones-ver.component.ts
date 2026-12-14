@@ -101,7 +101,7 @@ export class VerProducciones implements OnInit {
       if (
         detalles &&
         detalles.length > 0 &&
-        detalles.every((item) => Boolean(item.pronto)) &&
+        detalles.every((item) => Boolean(item.envasado)) &&
         prod &&
         !prod.fecha_fin
       ) {
@@ -174,13 +174,17 @@ export class VerProducciones implements OnInit {
     return 6;
   }
 
+
+
+  // Calcula dinámicamente las bandejas enteras de los productos PENDIENTES (!envasado)
+
   totalBandejas = computed(() => {
     const detalles = this.pedidosProductosResource.value();
     if (!detalles) return 0;
 
     const pendientesPorVariedad = new Map<string, number>();
     for (const item of detalles) {
-      if (!item.pronto) {
+      if (!item.envasado) {
         const actual = pendientesPorVariedad.get(item.nombre_producto) ?? 0;
         pendientesPorVariedad.set(item.nombre_producto, actual + item.cantidad);
       }

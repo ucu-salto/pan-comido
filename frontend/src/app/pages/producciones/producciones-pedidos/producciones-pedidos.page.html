@@ -37,7 +37,7 @@
                     {{ producto.cantidad }} {{ producto.cantidad === 1 ? 'unidad' : 'unidades' }}
                   </ion-text>
 
-                  @if (producto.pronto) {
+                  @if (producto.envasado) {
                     <ion-text slot="end" color="success">Listo</ion-text>
                   } @else {
                     <ion-button
