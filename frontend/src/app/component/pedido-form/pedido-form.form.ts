@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
-import { FormField, form, required } from '@angular/forms/signals';
-import { Location } from '@angular/common';
+import { form, required } from '@angular/forms/signals';
+import { DatePipe, Location } from '@angular/common';
 import {
   IonButton,
   IonCard,
@@ -13,11 +13,13 @@ import {
   IonList,
   IonItem,
   IonLabel,
-  IonIcon,
+  IonDatetime,
+  IonNote,
 } from '@ionic/angular';
 import type { PedidoInput } from '../../models/pedidos-models';
 import { ClientesService } from '../../services/api/services/api/clientes.service';
 import { ProductosService } from '../../services/api/productos.service';
+import { ProduccionesService } from '../../services/api/producciones.service';
 import { ErrorService } from '../../services/notification/error.service';
 import { NOTIFICATION_TYPES } from '../../models/notifications';
 import { RouterLink } from '@angular/router';
@@ -26,7 +28,6 @@ import { RouterLink } from '@angular/router';
   selector: 'app-pedido-form',
   templateUrl: './pedido-form.form.html',
   imports: [
-    FormField,
     IonButton,
     IonCard,
     IonCardContent,
@@ -38,13 +39,16 @@ import { RouterLink } from '@angular/router';
     IonList,
     IonItem,
     IonLabel,
+    IonDatetime,
+    IonNote,
     RouterLink,
-    IonIcon,
+    DatePipe,
   ],
 })
 export class PedidoFormForm {
   private clientesService = inject(ClientesService);
   private productosService = inject(ProductosService);
+  private produccionesService = inject(ProduccionesService);
   private errorService = inject(ErrorService);
   private locationService = inject(Location);
 
@@ -77,6 +81,8 @@ export class PedidoFormForm {
   // y se usa el id_cliente que viene en pedidoInicial
   public ocultarCliente = input(false);
 
+  public restringirFechasProduccion = input(false);
+
   public guardar = output<PedidoInput>();
   public cancelar = output<void>();
 
@@ -86,6 +92,28 @@ export class PedidoFormForm {
 
   public productosResource = resource({
     loader: async () => this.productosService.getAll(),
+  });
+
+  public produccionesResource = resource({
+    loader: async () => this.produccionesService.getAll(),
+  });
+
+  public fechasProduccionAbiertas = computed(
+    () =>
+      new Set(
+        (this.produccionesResource.value() ?? [])
+          .filter((produccion) => produccion.abierta)
+          .map((produccion) => produccion.fecha.slice(0, 10)),
+      ),
+  );
+
+  public fechaHabilitada = computed(() => {
+    if (!this.restringirFechasProduccion()) {
+      return (_fecha: string) => true;
+    }
+
+    const fechasAbiertas = this.fechasProduccionAbiertas();
+    return (fecha: string) => fechasAbiertas.has(fecha.slice(0, 10));
   });
 
   public totalEstimado = computed(() => {
@@ -192,13 +220,42 @@ export class PedidoFormForm {
     }));
   }
 
+  public actualizarFechaEntrega(valor: string | string[] | null | undefined): void {
+    this.pedidoModel.update((pedido) => ({
+      ...pedido,
+      fecha_entrega: typeof valor === 'string' ? valor : '',
+    }));
+  }
+
   public enviar(event: SubmitEvent): void {
     event.preventDefault();
     this.pedidoForm().markAsTouched();
 
     const pedido = this.pedidoModel();
-    if (!this.pedidoForm().valid() || pedido.id_cliente < 1) {
-      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Completa el cliente y la fecha de entrega');
+    const camposFaltantes: string[] = [];
+    if (Number(pedido.id_cliente) < 1) {
+      camposFaltantes.push('seleccionar un cliente');
+    }
+    if (!pedido.fecha_entrega.trim()) {
+      camposFaltantes.push('elegir fecha y hora de entrega');
+    }
+
+    if (camposFaltantes.length > 0) {
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.WARNING,
+        `Falta ${camposFaltantes.join(' y ')}`,
+      );
+      return;
+    }
+
+    if (
+      this.restringirFechasProduccion() &&
+      !this.fechasProduccionAbiertas().has(pedido.fecha_entrega.slice(0, 10))
+    ) {
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.WARNING,
+        'Seleccioná una fecha con producción abierta',
+      );
       return;
     }
 
