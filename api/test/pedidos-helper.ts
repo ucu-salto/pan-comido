@@ -44,11 +44,6 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
     email: aleatorio + "@test.com",
     telefono: telefono,
   });
-  const fecha_produccion: string = fechaAleatoria();
-  const produccion = await produccionesRepository.create({
-    // fecha: fechaAleatoria(),
-    fecha: fecha_produccion,
-  });
   const producto1 = await productosRepository.create({
     nombre: "Producto 1 " + aleatorio,
     descripcion: null,
@@ -64,6 +59,13 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
     peso_unitario: 100,
     precio_unitario: 20,
     cantidad_por_lata: 20,
+  });
+
+  // La produccion se crea DESPUES de los productos: al crearse copia los productos
+  // activos a produccion_productos, y los pedidos solo pueden usar esos productos.
+  const fecha_produccion: string = fechaAleatoria();
+  const produccion = await produccionesRepository.create({
+    fecha: fecha_produccion,
   });
 
   const datos: DatosDePrueba = {
