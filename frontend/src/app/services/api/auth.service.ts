@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import type { Usuario } from '../../models/usuarios-models';
 
 export interface LoginInput {
+  // Puede ser el nombre de usuario o el teléfono del cliente
   username: string;
   password: string;
 }
@@ -65,12 +66,20 @@ export class AuthService {
   });
 
   public async login(credenciales: LoginInput) {
+    const usuario = credenciales.username.trim();
+    const { password } = credenciales;
+
+    // Si solo tiene números (puede incluir +, espacios o guiones) es un teléfono
+    const esTelefono = /^\+?[\d\s-]{6,}$/.test(usuario);
+    const ruta = esTelefono ? 'login/telefono' : 'login/username';
+    const datos = esTelefono ? { telefono: usuario, password } : { username: usuario, password };
+
     const respuesta = await firstValueFrom(
-      this.httpClient.post<TokenResponse>(`${this.baseUrl}/login/username`, credenciales, { withCredentials: true }),
+      this.httpClient.post<TokenResponse>(`${this.baseUrl}/${ruta}`, datos, { withCredentials: true }),
     );
     this.token.set(respuesta.token);
     localStorage.setItem('access_token', respuesta.token);
-    localStorage.setItem('username', credenciales.username);
+    localStorage.setItem('username', usuario);
   }
 
   // El usuario cambia su propia contraseña.
