@@ -27,9 +27,9 @@ SELECT
     END,
     CURRENT_TIMESTAMP,
     CASE
-        WHEN posicion % 3 = 0 THEN 'CREDITO'
-        WHEN posicion % 3 = 1 THEN 'EFECTIVO'
-        ELSE 'DEBITO'
+        WHEN posicion % 3 = 0 THEN 'CREDITO'::metodo_pago
+        WHEN posicion % 3 = 1 THEN 'EFECTIVO'::metodo_pago
+        ELSE 'DEBITO'::metodo_pago
     END,
     id_cliente
 FROM pedidos_prueba
