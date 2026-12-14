@@ -1,4 +1,3 @@
-import { type FastifyPluginAsync } from "fastify";
 import { Type } from "typebox";
 import { usuariosRepository } from "../../repositories/usuarios-repo.ts";
 import {

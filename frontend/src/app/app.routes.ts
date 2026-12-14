@@ -40,7 +40,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin/producciones',
-    canActivate: [verificarRol(['ADMIN', 'PANADERO'])],
+    canActivate: [verificarRol(['ADMIN', 'PANADERO', 'RECEPCION'])],
     title: 'Producciones',
     loadChildren: () => import('./routes/producciones.routes').then((m) => m.produccionesRoutes),
   },
@@ -69,9 +69,21 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/mis-pedidos/mis-pedidos.page').then((m) => m.MisPedidosPage),
   },
   {
+    path: 'clientes/:id_cliente/pedidos/crear',
+    canActivate: [verificarRol(['CLIENTE'])],
+    loadComponent: () =>
+      import('./pages/pedidos/pedidos-cliente-crear/pedidos-cliente-crear.page').then((m) => m.PedidosClienteCrearPage),
+  },
+  {
     path: 'mis-datos',
     canActivate: [verificarRol(['CLIENTE'])],
     loadComponent: () => import('./pages/mis-datos/mis-datos.page').then((m) => m.MisDatosPage),
+  },
+  {
+    path: 'cambiar-password',
+    canActivate: [verificarRol(['ADMIN', 'PANADERO', 'RECEPCION', 'CLIENTE'])],
+    title: 'Cambiar contraseña',
+    loadComponent: () => import('./pages/cambiar-password/cambiar-password.page').then((m) => m.CambiarPasswordPage),
   },
   {
     path: '',

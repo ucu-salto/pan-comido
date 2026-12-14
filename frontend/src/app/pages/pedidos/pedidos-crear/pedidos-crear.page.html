@@ -1,6 +1,7 @@
 <ion-content>
   <app-pedido-form
     [pedidoInicial]="pedidoVacio"
+    [restringirFechasProduccion]="true"
     (guardar)="crearPedido($event)"
     (cancelar)="cancelarPedido()"
   ></app-pedido-form>

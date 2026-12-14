@@ -1,10 +1,12 @@
 <ion-card>
   <ion-card-content>
-    <form (submit)="enviar($event)">
+    <form (submit)="enviar($event)" novalidate>
       <ion-card>
         <ion-card-content>
           <ion-grid>
             <ion-row>
+              <!-- El cliente que hace su propio pedido no elige cliente -->
+              @if (!ocultarCliente()) {
               <ion-col size="12" size-md="5">
                 <strong>Cliente</strong>
 
@@ -16,6 +18,7 @@
                         placeholder="Buscar cliente..."
                         id="cliente_pedido"
                         [value]="busquedaCliente()"
+                        (ionFocus)="mostrarClientes.set(true)"
                         (ionInput)="actualizarBusquedaCliente($event.detail.value)"
                       ></ion-input>
                     </ion-col>
@@ -26,7 +29,7 @@
                   </ion-row>
                 </ion-grid>
 
-                @if (busquedaCliente().trim() && pedidoModel().id_cliente === 0) {
+                @if (mostrarClientes()) {
                 <ion-list>
                   @for (cliente of clientesCoincidentes(); track cliente.id_cliente) {
                   <ion-item button (click)="seleccionarCliente(cliente.id_cliente, cliente.nombre)">
@@ -40,6 +43,7 @@
                 </ion-list>
                 }
               </ion-col>
+              }
 
               <ion-col size="12" size-md="5">
                 <strong>Fecha y hora de entrega</strong>
@@ -47,15 +51,26 @@
                 <ion-grid>
                   <ion-row>
                     <ion-col>
-                      <ion-input
-                        type="datetime-local"
-                        fill="outline"
+                      <ion-datetime
+                        presentation="date-time"
+                        locale="es-UY"
                         id="fecha_hora_entrega_pedido"
                         [min]="fechaMinima"
-                        [formField]="pedidoForm.fecha_entrega"
-                      ></ion-input>
+                        [value]="pedidoModel().fecha_entrega || undefined"
+                        [isDateEnabled]="fechaHabilitada()"
+                        (ionChange)="actualizarFechaEntrega($event.detail.value)"
+                      ></ion-datetime>
                     </ion-col>
                   </ion-row>
+                  @if (restringirFechasProduccion()) {
+                  <ion-row>
+                    <ion-col>
+                      @if (fechasProduccionAbiertas().size === 0) {
+                      <ion-note color="danger">No hay fechas con producción abierta</ion-note>
+                      }
+                    </ion-col>
+                  </ion-row>
+                  }
                 </ion-grid>
               </ion-col>
             </ion-row>
@@ -81,8 +96,8 @@
 
               <ion-col size="2"> ${{ producto.precio_unitario }} </ion-col>
 
-              <ion-col size="3">
-                <div class="ion-align-items-center" style="display: flex; gap: 4px">
+              <ion-col size="3" class="ion-align-items-center">
+                <div align-items: center; style="display: flex; justify-content: 'center'; gap: 4px">
                   <ion-button
                     size="small"
                     fill="clear"
@@ -93,7 +108,14 @@
                     −
                   </ion-button>
 
-                  {{ cantidadProducto(producto.id_producto) }}
+                  <ion-input
+                    type="text"
+                    inputmode="numeric"
+                    fill="outline"
+                    style="max-width: 65px; text-align: center"
+                    [value]="cantidadProducto(producto.id_producto)"
+                    (ionInput)="actualizarCantidad(producto.id_producto, $event.detail.value)"
+                  ></ion-input>
 
                   <ion-button
                     size="small"

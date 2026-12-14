@@ -28,7 +28,7 @@ export default fp(async (fastify) => {
   );
 
   // Devuelve un preHandler que verifica el token y que el usuario
-  fastify.decorate("tieneRol", function (...roles: Rol[]) {
+  fastify.decorate("tieneRol", function (roles: Rol[]) {
     return async function (request: FastifyRequest, reply: FastifyReply) {
       await request.jwtVerify();
       if (!roles.includes(request.user.rol)) {
@@ -42,7 +42,7 @@ declare module "fastify" {
   interface FastifyInstance {
     authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>;
     tieneRol(
-      ...roles: Rol[]
+      roles: Rol[],
     ): (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }

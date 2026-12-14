@@ -1,0 +1,49 @@
+name: Deploy pan-comido
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    name: Deploy API a Railway
+    needs: ci
+    runs-on: ubuntu-latest
+    container: ghcr.io/railwayapp/cli:latest
+    environment:
+      name: production
+      url: ${{ vars.PANCOMIDO_API_URL }}
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: >
+          railway up --ci
+          --project "${{ vars.RAILWAY_PROJECT_ID }}"
+          --environment "${{ vars.RAILWAY_ENVIRONMENT }}"
+          --service "${{ vars.RAILWAY_SERVICE }}"
+  smoke:
+    name: Smoke test en producción
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          URL: ${{ vars.PANCOMIDO_API_URL }}
+        run: |
+          # Hasta 12 intentos, uno cada 10 s: Railway tarda en publicar la
+          # versión nueva (y si el servicio dormía, el primer request lo despierta).
+          for i in $(seq 1 12); do
+            echo "Intento $i de 12 → $URL/"
+            if curl -fs --max-time 10 "$URL/"; then
+              echo ""
+              echo "La API responde"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::La API no respondió en $URL después de 2 minutos"
+          exit 1

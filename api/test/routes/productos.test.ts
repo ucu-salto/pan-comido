@@ -8,8 +8,18 @@ import type {
 import { randomBytes } from "node:crypto";
 import { productosRepository } from "../../src/repositories/productos-repository.ts";
 
+// Login con el admin del seed para obtener el token (POST /productos está protegido)
+let token: string;
+
 before(async () => {
   console.log("BEFORE productos tests");
+  const app = await build({ after: after });
+  const res = await app.inject({
+    method: "POST",
+    url: "/auth/login/username",
+    payload: { username: "admin", password: "5678" },
+  });
+  token = JSON.parse(res.payload).token;
 });
 
 after(async () => {
@@ -89,6 +99,7 @@ test("POST /productos crea el producto", async (t) => {
   const res = await app.inject({
     method: "POST",
     url: "/productos",
+    headers: { authorization: "Bearer " + token },
     payload: datos,
   });
   const producto: Producto = JSON.parse(res.payload);
@@ -109,6 +120,7 @@ test("POST /productos devuelve 400 si faltan datos", async (t) => {
   const res = await app.inject({
     method: "POST",
     url: "/productos",
+    headers: { authorization: "Bearer " + token },
     payload: { nombre: "incompleto" },
   });
 

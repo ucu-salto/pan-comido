@@ -1,0 +1,11 @@
+title = "Pan Comido · detección de secretos"
+
+[extend]
+useDefault = true     # todas las reglas oficiales…
+
+[[rules]]             # …más la nuestra
+id = "meta-whatsapp-access-token"
+description = "Token de Meta / WhatsApp Cloud API"
+regex = '''\b(EAA[a-zA-Z0-9]{60,})(?:[\x60'"\s;]|\\[nr]|$)'''
+secretGroup = 1
+keywords = ["eaa"]

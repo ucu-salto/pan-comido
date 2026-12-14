@@ -7,5 +7,10 @@ CREATE TABLE produccion (
     fecha_fin TIMESTAMP, 
     abierta BOOLEAN NOT NULL GENERATED ALWAYS AS (fecha_inicio IS NULL),    -- abierta a recibir pedidos
     CONSTRAINT produccion_numero_uk UNIQUE (fecha,numero)   -- Si se repite la fecha debe variar el número
-    -- //TODO: Chequear que no se generen dos produccion abierta en la misma fecha.
+    
 );
+-- Índice para chequear que no se generen dos produccion abierta en la misma fecha. o con fecha distinta a la actual.
+CREATE UNIQUE INDEX produccion_abierta_uk ON produccion (fecha) WHERE fecha_inicio IS NULL;
+
+
+

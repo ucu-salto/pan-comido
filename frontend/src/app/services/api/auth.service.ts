@@ -9,6 +9,13 @@ export interface LoginInput {
   password: string;
 }
 
+// Datos para cambiar la propia contraseña (PUT /auth/password)
+export interface CambiarPasswordInput {
+  password_actual: string;
+  password_nueva: string;
+  password_repetida: string;
+}
+
 // La API devuelve solo el access token.
 // El refresh token viaja en una cookie httpOnly que maneja el navegador.
 export interface TokenResponse {
@@ -64,6 +71,14 @@ export class AuthService {
     this.token.set(respuesta.token);
     localStorage.setItem('access_token', respuesta.token);
     localStorage.setItem('username', credenciales.username);
+  }
+
+  // El usuario cambia su propia contraseña.
+  // Las rutas /auth/ no pasan por el interceptor, así que mandamos el token acá.
+  // La API borra sus refresh tokens: después hay que volver a iniciar sesión.
+  public async cambiarPassword(datos: CambiarPasswordInput) {
+    const headers = { Authorization: `Bearer ${this.token()}` };
+    await firstValueFrom(this.httpClient.put<void>(`${this.baseUrl}/password`, datos, { headers }));
   }
 
   public refresh() {
