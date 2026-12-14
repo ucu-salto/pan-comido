@@ -43,6 +43,7 @@
                 </ion-list>
                 }
               </ion-col>
+              }
 
               <ion-col size="12" size-md="5">
                 <strong>Fecha y hora de entrega</strong>
@@ -50,18 +51,28 @@
                 <ion-grid>
                   <ion-row>
                     <ion-col>
-                      <ion-input
-                        type="datetime-local"
-                        fill="outline"
+                      <ion-datetime
+                        presentation="date-time"
+                        locale="es-UY"
                         id="fecha_hora_entrega_pedido"
                         [min]="fechaMinima"
-                        [formField]="pedidoForm.fecha_entrega"
-                      ></ion-input>
+                        [value]="pedidoModel().fecha_entrega || undefined"
+                        [isDateEnabled]="fechaHabilitada()"
+                        (ionChange)="actualizarFechaEntrega($event.detail.value)"
+                      ></ion-datetime>
                     </ion-col>
                   </ion-row>
+                  @if (restringirFechasProduccion()) {
+                  <ion-row>
+                    <ion-col>
+                      @if (fechasProduccionAbiertas().size === 0) {
+                      <ion-note color="danger">No hay fechas con producción abierta</ion-note>
+                      }
+                    </ion-col>
+                  </ion-row>
+                  }
                 </ion-grid>
               </ion-col>
-              }
             </ion-row>
           </ion-grid>
         </ion-card-content>
