@@ -1,7 +1,7 @@
 // Qué hace cada Bloque:
 // - `errorHttp`: crea un error con un código HTTP, para que la ruta sepa qué responder.
 // - `armarPedido`: arma el objeto `Pedido` desde las filas de Postgres. Convierte los `NUMERIC` (que `pg` devuelve como texto) a número y las fechas a texto ISO. Sin esto la respuesta fallaría o el front recibiría importes como texto.
-// - `insertarLineas`: para cada producto lee su precio y peso actuales y los copia a `pedido_productos` (así el precio del pedido queda fijo aunque el producto cambie). El importe del pedido lo recalcula el trigger de `pedido_productos`.
+// - `insertarLineas`: para cada producto lee su precio y peso actuales y los copia a `pedido_productos` (así el precio del pedido queda fijo aunque el producto cambie). Cada linea guarda el `id_produccion` del pedido y se valida que el producto este en esa produccion. Devuelve el total del pedido. No inserta `importe` porque es columna generada.
 // - `getAll`: dos consultas (pedidos y todas sus líneas), no una consulta por pedido.
 // - `create`, `update`, `delete`: usan transacción (`BEGIN`, `COMMIT`, `ROLLBACK`) porque tocan dos tablas. Si algo falla a mitad, no queda un pedido a medias.
 // - `update` reemplaza todas las líneas: borra las anteriores y reinserta las nuevas.
@@ -52,6 +52,18 @@ async function insertarLineas(
   id_pedido: number,
   productos: PedidoInput["productos"],
 ): Promise<void> {
+  // Las lineas van a la misma produccion que el pedido (la asigna el trigger
+  // segun fecha_entrega). Se lee despues del INSERT/UPDATE del pedido.
+  const pedido = await client.query(
+    "SELECT id_produccion FROM pedidos WHERE id_pedido = $1",
+    [id_pedido],
+  );
+  const id_produccion: number | null = pedido.rows[0]?.id_produccion ?? null;
+  if (id_produccion === null) {
+    throw errorHttp(400, "El pedido no tiene una produccion asignada");
+  }
+
+  let total = 0;
   for (const item of productos) {
     const res = await client.query(
       "SELECT peso_unitario, precio_unitario FROM productos WHERE id_producto = $1 AND activo",
@@ -64,10 +76,26 @@ async function insertarLineas(
       );
     }
     const producto = res.rows[0];
+    // El producto tiene que estar en la produccion (produccion_productos),
+    // si no la FK de pedido_productos falla con un error poco claro.
+    const enProduccion = await client.query(
+      "SELECT 1 FROM produccion_productos WHERE id_produccion = $1 AND id_producto = $2",
+      [id_produccion, item.id_producto],
+    );
+    if (enProduccion.rows.length === 0) {
+      throw errorHttp(
+        400,
+        "El producto " +
+          item.id_producto +
+          " no esta en la produccion " +
+          id_produccion,
+      );
+    }
     await client.query(
-      "INSERT INTO pedido_productos (id_pedido, id_producto, cantidad, peso_unitario, precio_unitario) VALUES ($1, $2, $3, $4, $5)",
+      "INSERT INTO pedido_productos (id_pedido, id_produccion, id_producto, cantidad, peso_unitario, precio_unitario) VALUES ($1, $2, $3, $4, $5, $6)",
       [
         id_pedido,
+        id_produccion,
         item.id_producto,
         item.cantidad,
         producto.peso_unitario,
