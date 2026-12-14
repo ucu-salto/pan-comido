@@ -33,8 +33,8 @@ export class PdfFormComponent {
     addIcons({ documentTextOutline });
   }
 
-  public exportar(): void {
-    this.pdfService.generarTablaPdf({
+public async exportar(): Promise<void> {
+    await this.pdfService.generarTablaPdf({
       titulo: this.titulo(),
       subtitulo: this.subtitulo(),
       columnas: this.columnas(),
