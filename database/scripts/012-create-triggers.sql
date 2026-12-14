@@ -5,7 +5,7 @@
 -- No se tocaron los CREATE TABLE originales: los cambios se hacen con ALTER.
 -- ============================================================
 
--- pedidos.estado (default INGRESADO) y pedido_productos.pronto (default false)
+-- pedidos.estado (default INGRESADO) y pedido_productos.envasado (default false)
 -- ya se crean en 009-create-pedidos-table.sql, por eso no se agregan aca.
 
 -- pedidos.id_produccion sigue siendo NOT NULL: el trigger BEFORE INSERT la completa
@@ -40,11 +40,11 @@ FOR EACH ROW
 WHEN (OLD.fecha_inicio IS NULL AND NEW.fecha_inicio IS NOT NULL)
 EXECUTE FUNCTION fn_pedidos_a_elaboracion();
 
--- 3) Producto marcado pronto: si ya estan todos, el pedido pasa a LISTO.
-CREATE TRIGGER trg_pedido_productos_pronto
-AFTER UPDATE OF pronto ON pedido_productos
+-- 3) Producto marcado envasado: si ya estan todos, el pedido pasa a LISTO.
+CREATE TRIGGER trg_pedido_productos_envasado
+AFTER UPDATE OF envasado ON pedido_productos
 FOR EACH ROW
-WHEN (NEW.pronto AND NOT OLD.pronto)
+WHEN (NEW.envasado AND NOT OLD.envasado)
 EXECUTE FUNCTION fn_pedido_a_listo();
 
 -- 4) Pedido en LISTO: si ya estan todos los de la produccion, se cierra.

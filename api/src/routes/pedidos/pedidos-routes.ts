@@ -16,12 +16,12 @@ import {
   PedidoFiltros,
   PedidoEstadoInput,
   PedidoProductoParams,
-  PedidoProductoProntoInput,
+  PedidoProductoEnvasadoInput,
 } from "../../models/pedido-model.ts";
 
 // A que estados puede pasar a mano un pedido (ver documentacion/estados.md).
 // INGRESADO -> ELABORACION lo hace el trigger al iniciar la produccion,
-// y ELABORACION -> LISTO lo hace el trigger cuando todos los productos estan prontos.
+// y ELABORACION -> LISTO lo hace el trigger cuando todos los productos estan envasados.
 const TRANSICIONES: Record<string, string[]> = {
   INGRESADO: ["CANCELADO"],
   ELABORACION: ["CANCELADO"],
@@ -154,12 +154,12 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
     },
   });
 
-  // Marcar o desmarcar un producto del pedido como pronto
+  // Marcar o desmarcar un producto del pedido como envasado
   fastify.patch("/:id_pedido/productos/:id_producto", {
     schema: {
       tags: ["pedidos"],
       params: PedidoProductoParams,
-      body: PedidoProductoProntoInput,
+      body: PedidoProductoEnvasadoInput,
       response: { 200: Pedido },
     },
     handler: async function (request: any, reply) {
@@ -173,7 +173,7 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
         pedido.id_produccion,
         id,
         id_producto,
-        request.body.pronto,
+        request.body.envasado,
       );
       if (!existe) {
         return reply.notFound("El pedido no tiene ese producto");

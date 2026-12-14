@@ -49,12 +49,12 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
   const produccion = await myPool.query<{ id_produccion: number; fecha: string }>(
     `SELECT id_produccion, fecha::text AS fecha
      FROM produccion
-     WHERE abierta
-     ORDER BY fecha, id_produccion
+     WHERE fecha = CURRENT_DATE AND abierta
+     ORDER BY id_produccion
      LIMIT 1`,
   );
   if (!produccion.rows[0]) {
-    throw new Error("No hay una producción abierta");
+    throw new Error("No hay una producción abierta para la fecha actual");
   }
 
   const fecha_produccion = produccion.rows[0].fecha;
