@@ -1,6 +1,6 @@
-import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Component, computed, inject, input, resource } from '@angular/core';
 import { IonContent } from '@ionic/angular/ion-content';
-import { AlertController, IonButton, IonCard, IonCardContent, IonTitle } from '@ionic/angular';
+import { AlertController, IonButton, IonCard, IonCardContent } from '@ionic/angular';
 import { UsuariosService } from '../../../services/api/usuarios.service';
 import { Usuario, UsuarioInput } from '../../../models/usuarios-models';
 import { UsuarioFormForm } from '../../../component/usuario-form/usuario-form.form';
@@ -12,7 +12,7 @@ import { NOTIFICATION_TYPES } from '../../../models/notifications';
   selector: 'app-usuarios-editar',
   templateUrl: './usuarios-editar.page.html',
   styleUrls: ['./usuarios-editar.page.scss'],
-  imports: [IonContent, IonTitle, IonButton, IonCard, IonCardContent, UsuarioFormForm],
+  imports: [IonContent, IonButton, IonCard, IonCardContent, UsuarioFormForm],
 })
 export class UsuariosEditarPage {
   public id_usuario = input.required<number>();
