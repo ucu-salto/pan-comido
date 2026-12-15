@@ -5,6 +5,9 @@ export interface ProduccionPedidoProducto {
   id_producto: number;
   nombre_producto: string;
   cantidad: number;
+
+  pronto: boolean;
+
   envasado: boolean;
   horneado: boolean;
 }
@@ -15,4 +18,5 @@ export interface ProduccionProducto {
   cantidad: number;
   activo: boolean;
   horneado: boolean;
+
 }

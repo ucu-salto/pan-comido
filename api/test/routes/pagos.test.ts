@@ -4,6 +4,7 @@ import type { Pago, PagoInput } from "../../src/models/pagos-model.ts";
 import { myPool } from "../../src/db/database.ts";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
 import { pagosRepository } from "../../src/repositories/pagos-repository.ts";
+import { headersConRol } from "../auth-helper.ts";
 import { build, type TestContext } from "../helper.js";
 import {
   crearPedidoDePrueba as crearPedidoConProductos,
@@ -39,13 +40,64 @@ async function crearPagoDePrueba(pedido: PedidoDePrueba): Promise<Pago> {
   });
 }
 
+test("las rutas de pagos exigen autenticación y un rol permitido", async (t) => {
+  const app = await build(t);
+  const rutas: Array<{
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+    url: string;
+    payload?: object;
+  }> = [
+    { method: "GET", url: "/pagos" },
+    { method: "GET", url: "/pagos/1" },
+    { method: "GET", url: "/pagos/1/1" },
+    {
+      method: "POST",
+      url: "/pagos/1",
+      payload: { importe: 25, metodo_pago: "EFECTIVO", id_usuario: 1 },
+    },
+    {
+      method: "PUT",
+      url: "/pagos/1/1",
+      payload: { importe: 25, metodo_pago: "EFECTIVO", id_usuario: 1 },
+    },
+    {
+      method: "PATCH",
+      url: "/pagos/1/1",
+      payload: { importe: 25 },
+    },
+    { method: "DELETE", url: "/pagos/1/1" },
+    {
+      method: "POST",
+      url: "/clientes/1/pagos",
+      payload: { importe: 25, metodo_pago: "EFECTIVO", id_usuario: 1 },
+    },
+  ];
+
+  for (const ruta of rutas) {
+    const sinSesion = await app.inject(ruta);
+    const sinPermiso = await app.inject({
+      ...ruta,
+      headers: headersConRol(app, "PANADERO"),
+    });
+
+    assert.equal(sinSesion.statusCode, 401, `${ruta.method} ${ruta.url}`);
+    assert.equal(sinPermiso.statusCode, 403, `${ruta.method} ${ruta.url}`);
+  }
+});
+
 test("GET /pagos y GET /pagos/:id_pedido listan los pagos del repositorio", async (t) => {
   const app = await build(t);
   const pedido = await crearPedidoDePrueba(t);
   const pagoCreado = await crearPagoDePrueba(pedido);
 
-  const todos = await app.inject({ url: "/pagos" });
-  const delPedido = await app.inject({ url: `/pagos/${pedido.id_pedido}` });
+  const todos = await app.inject({
+    url: "/pagos",
+    headers: headersConRol(app, "RECEPCION"),
+  });
+  const delPedido = await app.inject({
+    url: `/pagos/${pedido.id_pedido}`,
+    headers: headersConRol(app, "RECEPCION"),
+  });
   const pagosTotales: Pago[] = JSON.parse(todos.payload);
 
   assert.equal(todos.statusCode, 200);
@@ -67,9 +119,11 @@ test("GET /pagos/:id_pedido/:numero_pago encuentra y rechaza pagos inexistentes"
 
   const encontrado = await app.inject({
     url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+    headers: headersConRol(app, "RECEPCION"),
   });
   const inexistente = await app.inject({
     url: `/pagos/${pago.id_pedido}/2000000000`,
+    headers: headersConRol(app, "RECEPCION"),
   });
 
   assert.equal(encontrado.statusCode, 200);
@@ -89,6 +143,7 @@ test("POST /pagos/:id_pedido crea el siguiente pago", async (t) => {
   const res = await app.inject({
     method: "POST",
     url: `/pagos/${pedido.id_pedido}`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: entrada,
   });
   const pago: Pago = JSON.parse(res.payload);
@@ -117,6 +172,7 @@ test("POST /clientes/:id_cliente/pagos reparte el pago y rechaza un importe mayo
   const exceso = await app.inject({
     method: "POST",
     url: `/clientes/${datos.id_cliente}/pagos`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: {
       importe: 2100,
       metodo_pago: "EFECTIVO",
@@ -128,6 +184,7 @@ test("POST /clientes/:id_cliente/pagos reparte el pago y rechaza un importe mayo
   const pago = await app.inject({
     method: "POST",
     url: `/clientes/${datos.id_cliente}/pagos`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: {
       importe: 1500,
       metodo_pago: "EFECTIVO",
@@ -207,6 +264,7 @@ test("INSERT, UPDATE y DELETE de pagos recalculan pagado y saldo del pedido", as
   const creado = await app.inject({
     method: "POST",
     url: `/pagos/${pedido.id_pedido}`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: entrada,
   });
   assert.equal(creado.statusCode, 201);
@@ -219,6 +277,7 @@ test("INSERT, UPDATE y DELETE de pagos recalculan pagado y saldo del pedido", as
   const actualizado = await app.inject({
     method: "PUT",
     url: `/pagos/${pedido.id_pedido}/1`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: { ...entrada, importe: 30 },
   });
   assert.equal(actualizado.statusCode, 200);
@@ -231,6 +290,7 @@ test("INSERT, UPDATE y DELETE de pagos recalculan pagado y saldo del pedido", as
   const eliminado = await app.inject({
     method: "DELETE",
     url: `/pagos/${pedido.id_pedido}/1`,
+    headers: headersConRol(app, "RECEPCION"),
   });
   assert.equal(eliminado.statusCode, 204);
   estadoPedido = await myPool.query(
@@ -247,6 +307,7 @@ test("POST /pagos/:id_pedido valida el usuario registrante", async (t) => {
   const res = await app.inject({
     method: "POST",
     url: `/pagos/${pedido.id_pedido}`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: { importe: 25, metodo_pago: "EFECTIVO" },
   });
 
@@ -266,11 +327,13 @@ test("PUT /pagos/:id_pedido/:numero_pago modifica y rechaza pagos inexistentes",
   const actualizado = await app.inject({
     method: "PUT",
     url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: entrada,
   });
   const inexistente = await app.inject({
     method: "PUT",
     url: `/pagos/${pago.id_pedido}/2000000000`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: entrada,
   });
 
@@ -292,11 +355,13 @@ test("PATCH /pagos/:id_pedido/:numero_pago edita y rechaza pagos inexistentes", 
   const actualizado = await app.inject({
     method: "PATCH",
     url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: { importe },
   });
   const inexistente = await app.inject({
     method: "PATCH",
     url: `/pagos/${pago.id_pedido}/2000000000`,
+    headers: headersConRol(app, "RECEPCION"),
     payload: { importe },
   });
 
@@ -314,10 +379,12 @@ test("DELETE /pagos/:id_pedido/:numero_pago elimina y rechaza pagos inexistentes
   const eliminado = await app.inject({
     method: "DELETE",
     url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+    headers: headersConRol(app, "RECEPCION"),
   });
   const inexistente = await app.inject({
     method: "DELETE",
     url: `/pagos/${pago.id_pedido}/${pago.numero_pago}`,
+    headers: headersConRol(app, "RECEPCION"),
   });
 
   assert.equal(eliminado.statusCode, 204);

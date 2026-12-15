@@ -37,8 +37,15 @@ const clientes: FastifyPluginAsyncTypebox = async (
         200: Cliente,
       },
     },
-    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION", "CLIENTE"]),
     handler: async function (request, reply) {
+      // El cliente solo puede ver sus propios datos
+      if (
+        request.user.rol === "CLIENTE" &&
+        request.user.id_usuario !== request.params.id_cliente
+      ) {
+        return reply.forbidden("No tenés permiso para esta acción");
+      }
       const cliente = await clientesRepository.getById(
         request.params.id_cliente,
       );
