@@ -14,10 +14,12 @@ import {
   IonGrid,
   IonRow,
 } from '@ionic/angular';
+import { PdfFormComponent } from '../../../component/pdf-form/pdf-form.form';
 import type { Pedido } from '../../../models/pedidos-models';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
 import { Pago, PagosService } from '../../../services/api/services/api/pagos.service';
+import type { PdfDatoCabecera } from '../../../services/api/services/api/pdf.service';
 
 @Component({
   selector: 'app-pagos-listar',
@@ -37,6 +39,7 @@ import { Pago, PagosService } from '../../../services/api/services/api/pagos.ser
     IonBadge,
     RouterLink,
     DatePipe,
+    PdfFormComponent,
   ],
 })
 export class PagosListarPage {
@@ -94,6 +97,46 @@ export class PagosListarPage {
     if (this.saldoPendiente() === 0) return 'PAGO';
     if (this.totalPagado() > 0) return 'PAGO PARCIAL';
     return 'IMPAGO';
+  });
+
+  public datosClientePdf = computed<PdfDatoCabecera[]>(() => {
+    const c = this.clienteResource.value();
+    if (!c) return [];
+    return [
+      { etiqueta: 'ID Cliente', valor: `#${c.id_cliente}` },
+      { etiqueta: 'Nombre', valor: c.nombre },
+      { etiqueta: 'Usuario', valor: `@${c.username}` },
+      { etiqueta: 'Email', valor: c.email },
+      { etiqueta: 'Teléfono', valor: c.telefono },
+      { etiqueta: 'Saldo actual', valor: `$${c.saldo}` },
+      {
+        etiqueta: 'Último pedido',
+        valor: c.ultimo_pedido ? new Date(c.ultimo_pedido).toLocaleString('es-UY') : 'Sin pedidos',
+      },
+      {
+        etiqueta: 'Último pago',
+        valor: c.ultimo_pago ? new Date(c.ultimo_pago).toLocaleString('es-UY') : 'Sin pagos',
+      },
+    ];
+  });
+
+  public filasPagosPdf = computed<(string | number)[][]>(() => {
+    const pedido = this.pedidoResource.value();
+    const pagos = this.pagosResource.value() ?? [];
+    if (!pedido) return [];
+
+    return pagos.map((pago) => [
+      `#${pago.numero_pago}`,
+      pago.fecha ? new Date(pago.fecha).toLocaleDateString('es-UY') : '-',
+      `$${pago.importe}`,
+      pago.metodo_pago,
+      `#${pago.id_usuario}`,
+      `#${pedido.id_pedido}`,
+      pedido.estado,
+      `$${pedido.importe}`,
+      pedido.fecha_entrega ? new Date(pedido.fecha_entrega).toLocaleDateString('es-UY') : '-',
+      this.estadoPagoPedido(),
+    ]);
   });
 
   ionViewWillEnter(): void {
