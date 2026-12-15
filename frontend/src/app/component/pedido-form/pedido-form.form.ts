@@ -108,7 +108,7 @@ export class PedidoFormForm {
 
   public productosProduccionResource = resource({
     params: () => this.idProduccionSeleccionada(),
-    loader: async ({ params: idProduccion }) => this.produccionPedidosService.getProductosDisponibles(idProduccion),
+    loader: async ({ params: idProduccion }) => this.produccionPedidosService.getProductosActivos(idProduccion),
   });
 
   public fechasProduccionAbiertas = computed(
@@ -305,6 +305,17 @@ export class PedidoFormForm {
 
     if (pedido.productos.length === 0) {
       this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Agregá al menos un producto al pedido');
+      return;
+    }
+
+    const productosAsociados = new Set(
+      (this.productosProduccionResource.value() ?? []).map((producto) => producto.id_producto),
+    );
+    if (pedido.productos.some((producto) => !productosAsociados.has(producto.id_producto))) {
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.WARNING,
+        'Hay productos que no están asociados a la producción seleccionada. Volvé a seleccionarlos.',
+      );
       return;
     }
 

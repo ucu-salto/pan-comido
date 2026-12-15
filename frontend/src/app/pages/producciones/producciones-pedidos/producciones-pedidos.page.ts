@@ -13,10 +13,9 @@ import {
   IonItem,
   IonLabel,
   IonButton,
-  AlertController
+  AlertController,
 } from '@ionic/angular';
 
-import { PedidosService } from '../../../services/api/pedidos.service';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 
@@ -41,13 +40,11 @@ import { ProduccionPedidosService } from '../../../services/api/produccion-pedid
 })
 export class ProduccionPedidosPage {
   private produccionPedidosService = inject(ProduccionPedidosService);
-  private pedidosService = inject(PedidosService);
   private produccionesService = inject(ProduccionesService);
   private loc = inject(Location);
   private alertCtrl = inject(AlertController);
 
   public id_produccion = input.required<number>();
-
 
   public pedidosProductosResource = resource({
     params: () => this.id_produccion(),
@@ -135,22 +132,10 @@ export class ProduccionPedidosPage {
   });
 
   public async marcarProductoListo(id_pedido: number, id_producto: number) {
-    await this.pedidosService.marcarProducto(this.id_produccion(), id_pedido, id_producto, true);
-
-    const productosActuales = this.pedidosProductosResource.value() ?? [];
-    const todosListos =
-      productosActuales.length > 0 &&
-      productosActuales.every(
-        (p) => Boolean(p.envasado) || (p.id_pedido === id_pedido && p.id_producto === id_producto)
-      );
+    await this.produccionPedidosService.marcarProductoEnvasado(this.id_produccion(), id_pedido, id_producto, true);
 
     this.pedidosProductosResource.reload();
-
-    const prodActual = this.produccionResource.value();
-    if (todosListos && prodActual && !prodActual.fecha_fin) {
-      await this.produccionesService.cerrar(Number(this.id_produccion()));
-      this.produccionResource.reload();
-    }
+    this.produccionResource.reload();
   }
 
   public async confirmarAbortar() {
@@ -175,7 +160,6 @@ export class ProduccionPedidosPage {
 
     await alert.present();
   }
-  
 
   public volver() {
     this.loc.back();

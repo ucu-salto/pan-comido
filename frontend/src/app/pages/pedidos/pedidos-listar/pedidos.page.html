@@ -193,16 +193,26 @@
                   <ion-button
                     expand="block"
                     color="primary"
-                    [disabled]="pedido.estado === 'ENTREGADO'"
+                    [disabled]="pedido.estado !== 'INGRESADO'"
                     [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
                   >
                     Editar
                   </ion-button>
                 </ion-col>
 
+                @if (esAdmin) {
                 <ion-col size="6">
-                  <ion-button expand="block" color="danger">Eliminar</ion-button>
+                  <ion-button
+                    expand="block"
+                    color="danger"
+                    [disabled]="filtroVista() === 'pasados'"
+                    [title]="filtroVista() === 'pasados' ? 'No se pueden eliminar pedidos pasados' : ''"
+                    (click)="eliminarPedido(pedido)"
+                  >
+                    {{ filtroVista() === 'pasados' ? 'Pedido pasado' : produccionIniciada(pedido) ? 'Cancelar' : 'Eliminar' }}
+                  </ion-button>
                 </ion-col>
+                }
 
                 @if (puedeMarcarListo && pedido.estado === 'LISTO') {
                 <ion-col size="12">
