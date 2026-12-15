@@ -1,38 +1,37 @@
-import { Component, inject, input, resource } from '@angular/core';
+import { Component, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonCard,
   IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
   IonContent,
   IonHeader,
+  IonImg,
   IonItem,
   IonLabel,
   IonList,
-  IonTitle,
-  IonToolbar,
+  IonSpinner,
+  IonText,
 } from '@ionic/angular';
 import { ProductosService } from '../../../services/api/productos.service';
 
 @Component({
   selector: 'app-productos-ver',
   templateUrl: './productos-ver.page.html',
+  styleUrl: './productos-ver.page.scss',
   imports: [
     RouterLink,
     IonButton,
     IonCard,
     IonCardContent,
-    IonCardHeader,
-    IonCardTitle,
     IonContent,
     IonHeader,
+    IonImg,
     IonItem,
     IonLabel,
     IonList,
-    IonTitle,
-    IonToolbar,
+    IonSpinner,
+    IonText,
   ],
 })
 export class ProductosVerPage {
@@ -44,4 +43,12 @@ export class ProductosVerPage {
     params: () => ({ id: Number(this.id_producto()) }),
     loader: ({ params }) => this.productosService.getById(params.id),
   });
+
+  // true si el producto no tiene imagen en assets/images/productos
+  public sinImagen = signal(false);
+
+  // Si no existe la imagen del producto, se muestra sin-imagen.jpg
+  public imagenPorDefecto() {
+    this.sinImagen.set(true);
+  }
 }
