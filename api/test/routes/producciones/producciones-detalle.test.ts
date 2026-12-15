@@ -1,18 +1,18 @@
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert";
-import { build } from "../helper.js";
-import type { TestContext } from "../helper.ts";
-import { myPool } from "../../src/db/database.ts";
-import { ingredientesRepository } from "../../src/repositories/ingredientes-repository.ts";
-import { productoIngredientesRepository } from "../../src/repositories/producto-ingredientes-repository.ts";
+import { build } from "../../helper.js";
+import type { TestContext } from "../../helper.ts";
+import { myPool } from "../../../src/db/database.ts";
+import { ingredientesRepository } from "../../../src/repositories/ingredientes-repository.ts";
+import { productoIngredientesRepository } from "../../../src/repositories/producto-ingredientes-repository.ts";
 import {
   crearPedidoDePrueba,
   ponerEstado,
   prepararDatos,
   type DatosDePrueba,
-} from "../pedidos-helper.ts";
-import { ID_INEXISTENTE } from "../producciones-helper.ts";
+} from "../../pedidos-helper.ts";
+import { ID_INEXISTENTE } from "../../producciones-helper.ts";
 
 type Contexto = {
   datos: DatosDePrueba;
