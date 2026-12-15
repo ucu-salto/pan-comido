@@ -57,7 +57,7 @@ const OPCIONES_MENU: OpcionMenu[] = [
   { titulo: 'Usuarios', url: '/admin/usuarios', icono: 'people-outline', roles: ['ADMIN'] },
   { titulo: 'Ingredientes', url: '/admin/ingredientes', icono: 'restaurant-outline', roles: ['ADMIN'] },
   { titulo: 'Clientes', url: '/admin/clientes', icono: 'person-outline', roles: ['ADMIN'] },
-  { titulo: 'Deudores', url: '/admin/deudores', icono: 'wallet-outline', roles: ['ADMIN'] },
+  { titulo: 'Deudores', url: '/admin/deudores', icono: 'wallet-outline', roles: ['RECEPCION', 'ADMIN'] },
   { titulo: 'Producciones', url: '/admin/producciones', icono: 'server-outline', roles: ['ADMIN', 'PANADERO', 'RECEPCION'] },
   { titulo: 'Pedidos', url: '/admin/pedidos', icono: 'receipt-outline', roles: ['ADMIN', 'RECEPCION', 'PANADERO'] },
   { titulo: 'Mis datos', url: '/mis-datos', icono: 'person-outline', roles: ['CLIENTE'] },
