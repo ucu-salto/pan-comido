@@ -1,15 +1,16 @@
 import { Component, inject, input, numberAttribute, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonContent, IonText, IonTitle } from '@ionic/angular';
+import { IonContent, IonText } from '@ionic/angular';
+
+import { IngredienteFormComponent } from '../../../component/ingrediente-form/ingrediente-form.form';
+import type { IngredienteInput } from '../../../models/ingredientes.model';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
-import { IngredienteInput } from '../../../models/ingredientes.model';
-import { IngredienteFormForm } from '../../../component/ingrediente-form/ingrediente-form.form';
 
 @Component({
   selector: 'app-ingredientes-editar',
   templateUrl: './ingredientes-editar.page.html',
   styleUrls: ['./ingredientes-editar.page.scss'],
-  imports: [IonContent, IonText, IonTitle, IngredienteFormForm],
+  imports: [IonContent, IonText, IngredienteFormComponent],
 })
 export class IngredientesEditarPage {
   // viene de la ruta :id_ingrediente
@@ -19,6 +20,7 @@ export class IngredientesEditarPage {
   private router = inject(Router);
 
   public errorGuardado = signal<string | null>(null);
+  public guardando = signal(false);
 
   public ingredienteResource = resource({
     params: () => ({ id_ingrediente: this.id_ingrediente() }),
@@ -26,6 +28,11 @@ export class IngredientesEditarPage {
   });
 
   public async guardarCambios(ingrediente: IngredienteInput): Promise<void> {
+    // evita mandar el cambio dos veces con un doble clic
+    if (this.guardando()) {
+      return;
+    }
+    this.guardando.set(true);
     this.errorGuardado.set(null);
 
     try {
@@ -33,6 +40,7 @@ export class IngredientesEditarPage {
     } catch (error) {
       console.error('Error al actualizar el ingrediente:', error);
       this.errorGuardado.set('No se pudo guardar el ingrediente. Intentalo de nuevo');
+      this.guardando.set(false);
       return;
     }
 

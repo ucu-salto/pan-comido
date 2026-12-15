@@ -32,6 +32,7 @@ export default fastifyPlugin(async function (fastify, opt) {
         { name: "ingredientes", description: "Rutas de ingredientes" },
         { name: "producciones", description: "Rutas de Produccions" },
         { name: "clientes", description: "Rutas de Clientes" },
+        { name: "whatsapp", description: "Webhook de la WhatsApp Cloud API (lo llama Meta)" },
       ],
       components: {
         securitySchemes: {

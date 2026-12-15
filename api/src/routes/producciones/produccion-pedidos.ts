@@ -6,11 +6,38 @@ import { pedidosRepository } from "../../repositories/pedidos-repository.ts";
 import { ProduccionPedidoProductoSchema } from "../../models/produccion-pedido-model.ts";
 import { produccionesRepository } from "../../repositories/producciones-repository.ts";
 import { produccionPedidosRepository } from "../../repositories/produccion-pedidos-repository.ts";
+import { Producto as ProductoSchema } from "../../models/producto-model.ts";
 
 const producciones_pedidos: FastifyPluginAsyncTypebox = async (
   fastify,
   opts,
 ): Promise<void> => {
+  fastify.get("/:id_produccion/productos-disponibles", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Listar productos disponibles para pedidos de una producción",
+      params: Type.Object({
+        id_produccion: Type.Integer(),
+      }),
+      response: {
+        200: Type.Array(ProductoSchema),
+      },
+    },
+    handler: async function (request, reply) {
+      const produccion = await produccionesRepository.getById(
+        request.params.id_produccion,
+      );
+
+      if (!produccion) {
+        return reply.notFound("Producción no encontrada");
+      }
+
+      return await produccionPedidosRepository.getProductosDisponibles(
+        request.params.id_produccion,
+      );
+    },
+  });
+
   fastify.get("/:id_produccion/pedidos/:id_pedido", {
     schema: {
       tags: ["producciones"],
@@ -60,14 +87,14 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
   fastify.patch("/:id_produccion/pedidos/:id_pedido/productos", {
     schema: {
       tags: ["producciones"],
-      summary: "Marcar un producto del pedido como listo",
+      summary: "Marcar un producto del pedido como envasado",
       params: Type.Object({
         id_produccion: Type.Integer(),
         id_pedido: Type.Integer(),
       }),
       body: Type.Object({
         id_producto: Type.Integer(),
-        pronto: Type.Boolean(),
+        envasado: Type.Boolean(),
       }),
     },
     handler: async function (request, reply) {
@@ -75,7 +102,7 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
         request.params.id_produccion,
         request.params.id_pedido,
         request.body.id_producto,
-        request.body.pronto,
+        request.body.envasado,
       );
 
       if (!actualizado) {

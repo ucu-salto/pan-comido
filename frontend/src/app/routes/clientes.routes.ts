@@ -11,7 +11,7 @@ export const clientesRoutes: Routes = [
   },
   {
     path: 'crear',
-    title: 'Clientes',
+    title: 'Clientes Crear',
     loadComponent: () =>
       import('../pages/clientes/clientes-crear/clientes-crear.page').then(
         (m) => m.ClientesCrearPage,
@@ -19,7 +19,7 @@ export const clientesRoutes: Routes = [
   },
   {
     path: ':id_cliente/editar',
-    title: 'Clientes',
+    title: 'Clientes Editar',
     loadComponent: () =>
       import('../pages/clientes/clientes-editar/clientes-editar.page').then(
         (m) => m.ClientesEditarPage,
@@ -27,7 +27,7 @@ export const clientesRoutes: Routes = [
   },
   {
     path: ':id_cliente',
-    title: 'Clientes',
+    title: 'Clientes Ver',
     loadComponent: () =>
       import('../pages/clientes/clientes-ver/clientes-ver.page').then(
         (m) => m.ClientesVerPage,

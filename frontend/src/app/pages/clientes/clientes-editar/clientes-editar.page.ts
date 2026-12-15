@@ -26,6 +26,8 @@ export class ClientesEditarPage {
     email: '',
     telefono: '',
     saldo: 0,
+    ultimo_pedido: null,
+    ultimo_pago: null,
   };
 
   private clienteResource = resource({

@@ -2,8 +2,16 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import type { Cliente, ClienteInput } from "../../src/models/clientes-model.ts";
+import { authRepository } from "../../src/repositories/auth-repository.ts";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
+import { usuariosRepository } from "../../src/repositories/usuarios-repo.ts";
 import { build, type TestContext } from "../helper.js";
+import {
+  crearPedidoDePrueba,
+  ponerEstado,
+  prepararDatos,
+} from "../pedidos-helper.ts";
+import { datosAleatorios } from "../usuarios-helper.ts";
 
 function datosCliente(): ClienteInput {
   const username = randomBytes(10).toString("hex");
@@ -15,8 +23,19 @@ function datosCliente(): ClienteInput {
   };
 }
 
+function encabezadoAdmin(app: Awaited<ReturnType<typeof build>>) {
+  const token = app.jwt.sign({
+    id_usuario: 1,
+    username: "admin-test",
+    rol: "ADMIN",
+  });
+  return { authorization: `Bearer ${token}` };
+}
+
 async function crearCliente(t: TestContext): Promise<Cliente> {
-  const cliente = await clientesRepository.create(datosCliente());
+  const creado = await clientesRepository.create(datosCliente());
+  const { pin_inicial, ...cliente } = creado;
+  void pin_inicial;
   t.after(async () => {
     await clientesRepository.delete(cliente.id_cliente);
   });
@@ -27,12 +46,18 @@ test("GET /clientes lista los clientes del repositorio", async (t) => {
   const app = await build(t);
   const clienteCreado = await crearCliente(t);
 
-  const res = await app.inject({ url: "/clientes" });
+  const res = await app.inject({
+    url: "/clientes",
+    headers: encabezadoAdmin(app),
+  });
+
   const clientes: Cliente[] = JSON.parse(res.payload);
 
   assert.equal(res.statusCode, 200);
   assert.deepStrictEqual(
-    clientes.find((cliente) => cliente.id_cliente === clienteCreado.id_cliente),
+    clientes.find(
+      (cliente) => cliente.id_cliente === clienteCreado.id_cliente,
+    ),
     clienteCreado,
   );
 });
@@ -41,12 +66,36 @@ test("GET /clientes/:id_cliente encuentra y rechaza clientes inexistentes", asyn
   const app = await build(t);
   const cliente = await crearCliente(t);
 
-  const encontrado = await app.inject({ url: `/clientes/${cliente.id_cliente}` });
-  const inexistente = await app.inject({ url: "/clientes/2000000000" });
+  const encontrado = await app.inject({
+    url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
+  });
+  const inexistente = await app.inject({
+    url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
+  });
 
   assert.equal(encontrado.statusCode, 200);
   assert.deepStrictEqual(JSON.parse(encontrado.payload), cliente);
   assert.equal(inexistente.statusCode, 404);
+});
+
+test("ultimo_pedido refleja el pedido mas reciente no cancelado", async (t) => {
+  await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const pedido = await crearPedidoDePrueba(datos);
+
+  let cliente = await clientesRepository.getById(datos.id_cliente);
+  assert.ok(cliente?.ultimo_pedido);
+  assert.equal(
+    new Date(cliente.ultimo_pedido).toISOString(),
+    pedido.fecha_creacion,
+  );
+
+  await ponerEstado(pedido.id_pedido, "CANCELADO");
+  cliente = await clientesRepository.getById(datos.id_cliente);
+  assert.equal(cliente?.ultimo_pedido, null);
 });
 
 test("POST /clientes crea un cliente", async (t) => {
@@ -56,9 +105,10 @@ test("POST /clientes crea un cliente", async (t) => {
   const res = await app.inject({
     method: "POST",
     url: "/clientes",
+    headers: encabezadoAdmin(app),
     payload: entrada,
   });
-  const cliente: Cliente = JSON.parse(res.payload);
+  const cliente = JSON.parse(res.payload) as Cliente & { pin_inicial: string };
   t.after(async () => {
     await clientesRepository.delete(cliente.id_cliente);
   });
@@ -70,6 +120,87 @@ test("POST /clientes crea un cliente", async (t) => {
   assert.equal(cliente.email, entrada.email);
   assert.equal(cliente.telefono, entrada.telefono);
   assert.equal(cliente.rol, "CLIENTE");
+  assert.match(cliente.pin_inicial, /^\d{6}$/);
+  assert.ok(
+    await authRepository.telefonoLogin(cliente.telefono, cliente.pin_inicial),
+  );
+  const obtenido = await app.inject({
+    url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
+  });
+  assert.equal("pin_inicial" in JSON.parse(obtenido.payload), false);
+});
+
+test("POST /clientes requiere un usuario de gestión", async (t) => {
+  const app = await build(t);
+
+  const sinSesion = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    payload: datosCliente(),
+  });
+  const tokenCliente = app.jwt.sign({
+    id_usuario: 1,
+    username: "cliente-test",
+    rol: "CLIENTE",
+  });
+  const sinPermiso = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    headers: { authorization: `Bearer ${tokenCliente}` },
+    payload: datosCliente(),
+  });
+
+  assert.equal(sinSesion.statusCode, 401);
+  assert.equal(sinPermiso.statusCode, 403);
+});
+
+test("POST /clientes rechaza un username que ya pertenece a otro usuario", async (t) => {
+  const app = await build(t);
+  const usuario = await usuariosRepository.create(datosAleatorios());
+  t.after(async () => {
+    await usuariosRepository.delete(usuario.id_usuario);
+  });
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    headers: encabezadoAdmin(app),
+    payload: { ...datosCliente(), username: usuario.username },
+  });
+
+  assert.equal(res.statusCode, 409);
+});
+
+test("POST /clientes rechaza un email que ya pertenece a otro usuario", async (t) => {
+  const app = await build(t);
+  const usuario = await usuariosRepository.create(datosAleatorios());
+  t.after(async () => {
+    await usuariosRepository.delete(usuario.id_usuario);
+  });
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    headers: encabezadoAdmin(app),
+    payload: { ...datosCliente(), email: usuario.email },
+  });
+
+  assert.equal(res.statusCode, 409);
+});
+
+test("POST /clientes rechaza un teléfono que ya pertenece a otro cliente", async (t) => {
+  const app = await build(t);
+  const cliente = await crearCliente(t);
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/clientes",
+    headers: encabezadoAdmin(app),
+    payload: { ...datosCliente(), telefono: cliente.telefono },
+  });
+
+  assert.equal(res.statusCode, 409);
 });
 
 test("PUT /clientes/:id_cliente modifica y rechaza clientes inexistentes", async (t) => {
@@ -80,11 +211,13 @@ test("PUT /clientes/:id_cliente modifica y rechaza clientes inexistentes", async
   const actualizado = await app.inject({
     method: "PUT",
     url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
     payload: entrada,
   });
   const inexistente = await app.inject({
     method: "PUT",
     url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
     payload: entrada,
   });
 
@@ -102,11 +235,13 @@ test("PATCH /clientes/:id_cliente modifica parcialmente y rechaza clientes inexi
   const actualizado = await app.inject({
     method: "PATCH",
     url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
     payload: { nombre },
   });
   const inexistente = await app.inject({
     method: "PATCH",
     url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
     payload: { nombre },
   });
 
@@ -123,12 +258,16 @@ test("DELETE /clientes/:id_cliente desactiva y rechaza clientes inexistentes", a
   const eliminado = await app.inject({
     method: "DELETE",
     url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
   });
   const inexistente = await app.inject({
     method: "DELETE",
     url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
   });
-  const clienteDesactivado = await clientesRepository.getById(cliente.id_cliente);
+  const clienteDesactivado = await clientesRepository.getById(
+    cliente.id_cliente,
+  );
 
   assert.equal(eliminado.statusCode, 204);
   assert.equal(inexistente.statusCode, 404);

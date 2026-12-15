@@ -15,8 +15,18 @@
     <form [formRoot]="ingredienteForm">
       <ion-grid>
         <ion-row>
-          <ion-col size="12">
-            <ion-input label="Nombre" labelPlacement="floating" fill="outline" [formField]="ingredienteForm.nombre" />
+          <ion-col size="12" size-sm="12" size-md="8" size-lg="6" size-xl="4">
+            <!-- Ionic copia ng-* a ion-*: sin ng-invalid/ng-touched borra el borde rojo -->
+            <ion-input
+              label="Nombre"
+              labelPlacement="floating"
+              fill="outline"
+              [formField]="ingredienteForm.nombre"
+              [class.ng-invalid]="ingredienteForm.nombre().invalid()"
+              [class.ng-touched]="ingredienteForm.nombre().touched()"
+              [class.ion-invalid]="ingredienteForm.nombre().invalid()"
+              [class.ion-touched]="ingredienteForm.nombre().touched()"
+            />
             @if (ingredienteForm.nombre().touched()) { @for (error of ingredienteForm.nombre().errors(); track
             error.kind) {
             <ion-text color="danger"><small role="alert">{{ error.message }}</small></ion-text>
@@ -24,11 +34,13 @@
           </ion-col>
         </ion-row>
         <ion-row>
-          <ion-col size="12" size-sm="6">
+          <ion-col size="12" size-sm="6" size-md="4" size-lg="3" size-xl="2">
             <ion-button expand="block" type="button" color="light" (click)="cancelar.emit()">Cancelar</ion-button>
           </ion-col>
-          <ion-col size="12" size-sm="6">
-            <ion-button expand="block" type="submit" color="primary">Guardar</ion-button>
+          <ion-col size="12" size-sm="6" size-md="4" size-lg="3" size-xl="2">
+            <ion-button expand="block" type="submit" color="primary" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando...' : 'Guardar' }}
+            </ion-button>
           </ion-col>
         </ion-row>
       </ion-grid>

@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
-import { FormField, form, required } from '@angular/forms/signals';
+import { form, required } from '@angular/forms/signals';
 import { Location } from '@angular/common';
 import {
   IonButton,
@@ -7,46 +7,64 @@ import {
   IonCardContent,
   IonCardTitle,
   IonInput,
-  IonSelect,
-  IonSelectOption,
   IonGrid,
   IonRow,
   IonCol,
-  IonTextarea,
+  IonList,
+  IonItem,
+  IonLabel,
+  IonDatetime,
+  IonNote,
 } from '@ionic/angular';
 import type { PedidoInput } from '../../models/pedidos-models';
 import { ClientesService } from '../../services/api/services/api/clientes.service';
-import { ProductosService } from '../../services/api/productos.service';
+import { ProduccionPedidosService } from '../../services/api/produccion-pedido.service';
+import { ProduccionesService } from '../../services/api/producciones.service';
 import { ErrorService } from '../../services/notification/error.service';
 import { NOTIFICATION_TYPES } from '../../models/notifications';
+import { RouterLink } from '@angular/router';
+
+function fechaDiaAnterior(fecha: string): string | undefined {
+  const fechaAnterior = new Date(`${fecha}T00:00:00Z`);
+  if (Number.isNaN(fechaAnterior.getTime()) || fechaAnterior.toISOString().slice(0, 10) !== fecha) {
+    return undefined;
+  }
+
+  fechaAnterior.setUTCDate(fechaAnterior.getUTCDate() - 1);
+  return fechaAnterior.toISOString().slice(0, 10);
+}
 
 @Component({
   selector: 'app-pedido-form',
   templateUrl: './pedido-form.form.html',
   imports: [
-    FormField,
     IonButton,
     IonCard,
     IonCardContent,
     IonCardTitle,
     IonInput,
-    IonSelect,
-    IonSelectOption,
     IonGrid,
     IonRow,
     IonCol,
-    IonTextarea,
+    IonList,
+    IonItem,
+    IonLabel,
+    IonDatetime,
+    IonNote,
+    RouterLink,
   ],
 })
 export class PedidoFormForm {
   private clientesService = inject(ClientesService);
-  private productosService = inject(ProductosService);
+  private produccionPedidosService = inject(ProduccionPedidosService);
+  private produccionesService = inject(ProduccionesService);
   private errorService = inject(ErrorService);
   private locationService = inject(Location);
 
   public pedidoInicial = input<PedidoInput>({
     id_cliente: 0,
     fecha_entrega: '',
+    notas: null,
     productos: [],
   });
 
@@ -65,6 +83,16 @@ export class PedidoFormForm {
 
   public productoSeleccionado = signal<number | null>(null);
   public cantidadSeleccionada = signal<number | string>(1);
+  public busquedaCliente = signal('');
+  public mostrarClientes = signal(false);
+
+  // true cuando el pedido lo hace el propio cliente: no se muestra el buscador de cliente
+  // y se usa el id_cliente que viene en pedidoInicial
+  public ocultarCliente = input(false);
+
+  public restringirFechasProduccion = input(false);
+  public idProduccionInicial = input<number | null>(null);
+
   public guardar = output<PedidoInput>();
   public cancelar = output<void>();
 
@@ -72,60 +100,114 @@ export class PedidoFormForm {
     loader: async () => this.clientesService.getAll(),
   });
 
-  public productosResource = resource({
-    loader: async () => this.productosService.getAll(),
+  public produccionesResource = resource({
+    loader: async () => this.produccionesService.getAll(),
+  });
+
+  public idProduccionSeleccionada = computed(() => this.obtenerIdProduccionParaFecha(this.pedidoModel().fecha_entrega));
+
+  public productosProduccionResource = resource({
+    params: () => this.idProduccionSeleccionada(),
+    loader: async ({ params: idProduccion }) => this.produccionPedidosService.getProductosDisponibles(idProduccion),
+  });
+
+  public fechasProduccionAbiertas = computed(
+    () =>
+      new Set(
+        (this.produccionesResource.value() ?? [])
+          .filter((produccion) => produccion.abierta)
+          .map((produccion) => produccion.fecha.slice(0, 10)),
+      ),
+  );
+
+  public fechaHabilitada = computed(() => {
+    if (!this.restringirFechasProduccion()) {
+      return (_fecha: string) => true;
+    }
+
+    const fechasAbiertas = this.fechasProduccionAbiertas();
+    return (fecha: string) => fechasAbiertas.has(fecha.slice(0, 10));
   });
 
   public totalEstimado = computed(() => {
-    const productosDisponibles = this.productosResource.value() ?? [];
+    const productosDisponibles = this.productosProduccionResource.value() ?? [];
     return this.pedidoModel().productos.reduce((total, linea) => {
       const producto = productosDisponibles.find((item) => item.id_producto === linea.id_producto);
       return total + (producto?.precio_unitario ?? 0) * linea.cantidad;
     }, 0);
   });
 
-  public agregarProducto(): void {
-    const idProducto = Number(this.productoSeleccionado());
-    const cantidad = Number(this.cantidadSeleccionada());
-    const productoDisponible = (this.productosResource.value() ?? []).find(
-      (item) => item.id_producto === idProducto && item.activo,
-    );
-
-    if (!Number.isInteger(idProducto) || idProducto < 1 || !productoDisponible) {
-      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Seleccioná un producto activo');
-      return;
+  private obtenerIdProduccionParaFecha(fechaEntrega: string): number | undefined {
+    const fecha = fechaEntrega.slice(0, 10);
+    if (!fecha) {
+      return undefined;
     }
 
-    if (!Number.isInteger(cantidad) || cantidad < 1) {
-      this.errorService.addNotification(
-        NOTIFICATION_TYPES.WARNING,
-        'La cantidad debe ser un número entero mayor a cero',
-      );
-      return;
+    const idProduccionInicial = this.idProduccionInicial();
+    if (idProduccionInicial !== null && fecha === this.pedidoInicial().fecha_entrega.slice(0, 10)) {
+      return idProduccionInicial;
     }
 
+    const producciones = this.produccionesResource.value() ?? [];
+    const buscarProduccionAbierta = (fechaProduccion: string) =>
+      producciones
+        .filter((produccion) => produccion.abierta && produccion.fecha.slice(0, 10) === fechaProduccion)
+        .sort((a, b) => a.id_produccion - b.id_produccion)[0]?.id_produccion;
+
+    const idProduccionMismoDia = buscarProduccionAbierta(fecha);
+    if (idProduccionMismoDia !== undefined) {
+      return idProduccionMismoDia;
+    }
+
+    const fechaAnterior = fechaDiaAnterior(fecha);
+    return fechaAnterior ? buscarProduccionAbierta(fechaAnterior) : undefined;
+  }
+
+  public cantidadProducto(idProducto: number): number {
+    return this.pedidoModel().productos.find((linea) => linea.id_producto === idProducto)?.cantidad ?? 0;
+  }
+
+  public cambiarCantidad(idProducto: number, cambio: number): void {
     this.pedidoModel.update((pedido) => {
-      const lineaExistente = pedido.productos.some((linea) => linea.id_producto === idProducto);
+      const cantidadActual = pedido.productos.find((linea) => linea.id_producto === idProducto)?.cantidad ?? 0;
+
+      const nuevaCantidad = Math.max(0, cantidadActual + cambio);
+
+      const productos = pedido.productos.filter((linea) => linea.id_producto !== idProducto);
+
+      if (nuevaCantidad > 0) {
+        productos.push({
+          id_producto: idProducto,
+          cantidad: nuevaCantidad,
+        });
+      }
+
       return {
         ...pedido,
-        productos: lineaExistente
-          ? pedido.productos.map((linea) =>
-              linea.id_producto === idProducto ? { ...linea, cantidad: linea.cantidad + cantidad } : linea,
-            )
-          : [...pedido.productos, { id_producto: idProducto, cantidad }],
+        productos,
       };
     });
-
-    this.productoSeleccionado.set(null);
-    this.cantidadSeleccionada.set(1);
   }
 
-  public actualizarProductoSeleccionado(valor: unknown): void {
-    this.productoSeleccionado.set(valor === null || valor === undefined ? null : Number(valor));
-  }
+  public actualizarCantidad(idProducto: number, valor: string | null | undefined): void {
+    const cantidadTexto = (valor ?? '').replace(/[^0-9]/g, '');
+    const cantidad = Number(cantidadTexto) || 0;
 
-  public actualizarCantidadSeleccionada(valor: string | null | undefined): void {
-    this.cantidadSeleccionada.set(valor ?? '');
+    this.pedidoModel.update((pedido) => {
+      const productos = pedido.productos.filter((linea) => linea.id_producto !== idProducto);
+
+      if (cantidad > 0) {
+        productos.push({
+          id_producto: idProducto,
+          cantidad,
+        });
+      }
+
+      return {
+        ...pedido,
+        productos,
+      };
+    });
   }
 
   public quitarProducto(idProducto: number): void {
@@ -135,18 +217,67 @@ export class PedidoFormForm {
     }));
   }
 
-  public nombreProducto(idProducto: number): string {
-    return (
-      (this.productosResource.value() ?? []).find((producto) => producto.id_producto === idProducto)?.nombre ??
-      `Producto #${idProducto}`
-    );
+  public clientesCoincidentes = computed(() => {
+    const busqueda = this.busquedaCliente().trim().toLowerCase();
+
+    return (this.clientesResource.value() ?? []).filter((cliente) => cliente.nombre.toLowerCase().includes(busqueda));
+  });
+
+  public actualizarBusquedaCliente(valor: string | null | undefined): void {
+    this.busquedaCliente.set(valor ?? '');
+    this.mostrarClientes.set(true);
+
+    this.pedidoModel.update((pedido) => ({
+      ...pedido,
+      id_cliente: 0,
+    }));
   }
 
-  public precioProducto(idProducto: number): number {
-    return (
-      (this.productosResource.value() ?? []).find((producto) => producto.id_producto === idProducto)?.precio_unitario ??
-      0
-    );
+  public seleccionarCliente(id_cliente: number, nombre: string): void {
+    this.pedidoModel.update((pedido) => ({
+      ...pedido,
+      id_cliente,
+    }));
+
+    this.busquedaCliente.set(nombre);
+    this.mostrarClientes.set(false);
+  }
+
+  public fechaMinima = (() => {
+    const hoy = new Date();
+    const año = hoy.getFullYear();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+
+    return `${año}-${mes}-${dia}T00:00`;
+  })();
+
+  public actualizarNotas(valor: string | null | undefined): void {
+    this.pedidoModel.update((pedido) => ({
+      ...pedido,
+      notas: valor ?? '',
+    }));
+  }
+
+  public actualizarFechaEntrega(valor: string | string[] | null | undefined): void {
+    const fechaEntrega = typeof valor === 'string' ? valor : '';
+    const idProduccionAnterior = this.idProduccionSeleccionada();
+    const idProduccionNueva = this.obtenerIdProduccionParaFecha(fechaEntrega);
+    const cambioProduccion = idProduccionAnterior !== idProduccionNueva;
+    const teniaProductos = this.pedidoModel().productos.length > 0;
+
+    this.pedidoModel.update((pedido) => ({
+      ...pedido,
+      fecha_entrega: fechaEntrega,
+      productos: cambioProduccion ? [] : pedido.productos,
+    }));
+
+    if (cambioProduccion && teniaProductos) {
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.WARNING,
+        'Cambió la producción asociada; seleccioná nuevamente los productos',
+      );
+    }
   }
 
   public enviar(event: SubmitEvent): void {
@@ -154,8 +285,21 @@ export class PedidoFormForm {
     this.pedidoForm().markAsTouched();
 
     const pedido = this.pedidoModel();
-    if (!this.pedidoForm().valid() || pedido.id_cliente < 1) {
-      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Completa el cliente y la fecha de entrega');
+    const camposFaltantes: string[] = [];
+    if (Number(pedido.id_cliente) < 1) {
+      camposFaltantes.push('seleccionar un cliente');
+    }
+    if (!pedido.fecha_entrega.trim()) {
+      camposFaltantes.push('elegir fecha y hora de entrega');
+    }
+
+    if (camposFaltantes.length > 0) {
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, `Falta ${camposFaltantes.join(' y ')}`);
+      return;
+    }
+
+    if (this.restringirFechasProduccion() && !this.fechasProduccionAbiertas().has(pedido.fecha_entrega.slice(0, 10))) {
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Seleccioná una fecha con producción abierta');
       return;
     }
 
@@ -173,6 +317,7 @@ export class PedidoFormForm {
     this.guardar.emit({
       id_cliente: Number(pedido.id_cliente),
       fecha_entrega: fechaEntrega.toISOString(),
+      notas: pedido.notas?.trim() || undefined,
       productos: pedido.productos.map((producto) => ({
         id_producto: Number(producto.id_producto),
         cantidad: Number(producto.cantidad),

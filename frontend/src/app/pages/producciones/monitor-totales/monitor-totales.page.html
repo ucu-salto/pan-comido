@@ -1,0 +1,50 @@
+<ion-content class="ion-padding monitor-container">
+
+  @if (sinConexion()) {
+    <div class="alerta-conexion">
+      <ion-icon name="warning-outline"></ion-icon>
+      <span>SIN CONEXIÓN — Reintentando conectar automáticamente...</span>
+    </div>
+  }
+
+
+  <div class="header-monitor">
+    <div>
+      <h1>TOTALES DEL DÍA</h1>
+      <span class="subtitulo-hora">
+        Última actualización: {{ ultimaActualizacion() | date:'HH:mm:ss' }}
+      </span>
+    </div>
+
+    <ion-button fill="outline" color="medium" (click)="volver()">
+      Salir del monitor
+    </ion-button>
+  </div>
+
+    
+  <ion-card color="success" class="tarjeta-global">
+    <ion-card-content class="fila-producto">
+      <span class="nombre-gigante">TOTAL GLOBAL DEL DÍA</span>
+      <span class="total-numero">{{ totalGlobal() }} un.</span>
+    </ion-card-content>
+  </ion-card>
+
+
+  
+  <div class="grilla-productos">
+    @for (prod of totalesProductos(); track prod.nombre) {
+      <ion-card class="tarjeta-gigante">
+        <ion-card-content class="fila-producto">
+          <span class="nombre-gigante">{{ prod.nombre }}</span>
+          <ion-badge color="primary" class="cantidad-gigante">
+            {{ prod.cantidad }} un.
+          </ion-badge>
+        </ion-card-content>
+      </ion-card>
+    } @empty {
+      <div class="sin-datos">
+        <p>No hay productos registrados para la producción de hoy.</p>
+      </div>
+    }
+  </div>
+</ion-content>

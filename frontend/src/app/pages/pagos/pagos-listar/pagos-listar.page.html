@@ -1,5 +1,5 @@
 <ion-content class="ion-padding">
-  <ion-button color="light" [routerLink]="['/admin/deudores']">
+  <ion-button color="light" (click)="volver()">
     Volver
   </ion-button>
 
@@ -7,40 +7,82 @@
     Registrar pago
   </ion-button>
 
-  @for (pago of pagosResource.value(); track pago.numero_pago) {
-    <ion-card>
+  <app-pdf-form
+    [titulo]="'Historial de pagos - Pedido #' + id_pedido()"
+    [subtitulo]="'Pagos registrados: ' + filasPagosPdf().length"
+    [datosCabecera]="datosClientePdf()"
+    [columnas]="['N° Pago', 'Fecha Pago', 'Importe', 'Método', 'Usuario', 'Pedido', 'Estado Ped.', 'Total Ped.', 'Entrega', 'Pago']"
+    [filas]="filasPagosPdf()"
+    [nombreArchivo]="'historial-pagos-pedido-' + id_pedido()"
+    textoBoton="Exportar PDF"
+  />
+
+  @if (pedidoResource.value(); as pedido) {
+    <ion-card class="ion-margin-top">
       <ion-card-header>
-        <ion-card-title>Pago #{{ pago.numero_pago }}</ion-card-title>
-        <ion-card-subtitle>{{ pago.fecha | date: 'short' }}</ion-card-subtitle>
+        <ion-card-title>
+          Pedido #{{ pedido.id_pedido }}
+          <ion-badge [style]="getEstiloEstadoPago(estadoPagoPedido())" class="ion-margin-start">
+            {{ estadoPagoPedido() }}
+          </ion-badge>
+        </ion-card-title>
+        @if (clienteResource.value(); as cliente) {
+          <ion-card-subtitle>Cliente: {{ cliente.nombre }} (@{{ cliente.username }})</ion-card-subtitle>
+        }
       </ion-card-header>
 
       <ion-card-content>
-        <p>Pedido: {{ pago.id_pedido }}</p>
-        <p>Importe: {{ pago.importe }}</p>
-        <p>Método: {{ pago.metodo_pago }}</p>
-        <p>Registrado por usuario: {{ pago.id_usuario }}</p>
+        <p><strong>Estado del pedido:</strong> {{ pedido.estado }}</p>
+        <p><strong>Fecha del pedido:</strong> {{ pedido.fecha_creacion | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <p><strong>Fecha de entrega:</strong> {{ pedido.fecha_entrega | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <p><strong>Importe total:</strong> ${{ pedido.importe }}</p>
+        <p><strong>Deudor (saldo pendiente):</strong> ${{ saldoPendiente() }}</p>
       </ion-card-content>
-
-      <ion-button fill="outline" [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago]">
-        Ver
-      </ion-button>
-
-      <ion-button
-        color="primary"
-        [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago, 'editar']"
-      >
-        Editar
-      </ion-button>
-
-      <ion-button
-        color="danger"
-        [title]="'Pago #' + pago.numero_pago"
-        (click)="handleEliminar(pago.numero_pago)"
-      >
-        Eliminar
-      </ion-button>
     </ion-card>
-  } @empty {
-    <p>No hay pagos para este pedido.</p>
   }
+
+  <ion-grid>
+    <ion-row>
+      @for (pago of pagosResource.value(); track pago.numero_pago) {
+        <ion-col size="12" size-md="6" size-lg="4">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Pago #{{ pago.numero_pago }}</ion-card-title>
+              <ion-card-subtitle>{{ pago.fecha | date: 'short' }}</ion-card-subtitle>
+            </ion-card-header>
+
+            <ion-card-content>
+              <p>Pedido: {{ pago.id_pedido }}</p>
+              <p>Importe: {{ pago.importe }}</p>
+              <p>Método: {{ pago.metodo_pago }}</p>
+              <p>Registrado por usuario: {{ pago.id_usuario }}</p>
+            </ion-card-content>
+
+            <ion-button fill="outline" [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago]">
+              Ver
+            </ion-button>
+
+            <ion-button
+              color="primary"
+              [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago, 'editar']"
+            >
+              Editar
+            </ion-button>
+
+            <ion-button
+              color="danger"
+              [title]="'Pago #' + pago.numero_pago"
+              (click)="handleEliminar(pago.numero_pago)"
+            >
+              Eliminar
+            </ion-button>
+          </ion-card>
+        </ion-col>
+      } @empty {
+        <ion-col size="12">
+          <p>No hay pagos para este pedido.</p>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
 </ion-content>

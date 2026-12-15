@@ -1,15 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonContent, IonTitle } from '@ionic/angular';
+import { IonContent } from '@ionic/angular';
+
+import { IngredienteFormComponent } from '../../../component/ingrediente-form/ingrediente-form.form';
+import type { IngredienteInput } from '../../../models/ingredientes.model';
 import { IngredientesService } from '../../../services/api/ingredientes.service';
-import { IngredienteInput } from '../../../models/ingredientes.model';
-import { IngredienteFormForm } from '../../../component/ingrediente-form/ingrediente-form.form';
 
 @Component({
   selector: 'app-ingredientes-crear',
   templateUrl: './ingredientes-crear.page.html',
   styleUrls: ['./ingredientes-crear.page.scss'],
-  imports: [IonContent, IonTitle, IngredienteFormForm],
+  imports: [IonContent, IngredienteFormComponent],
 })
 export class IngredientesCrearPage {
   private ingredientesService = inject(IngredientesService);
@@ -18,8 +19,14 @@ export class IngredientesCrearPage {
   public ingredienteVacio = signal<IngredienteInput>({ nombre: '' });
 
   public errorGuardado = signal<string | null>(null);
+  public guardando = signal(false);
 
   public async crearIngrediente(ingrediente: IngredienteInput): Promise<void> {
+    // evita que un doble clic cree el ingrediente dos veces
+    if (this.guardando()) {
+      return;
+    }
+    this.guardando.set(true);
     this.errorGuardado.set(null);
 
     try {
@@ -27,6 +34,7 @@ export class IngredientesCrearPage {
     } catch (error) {
       console.error('Error al crear el ingrediente:', error);
       this.errorGuardado.set('No se pudo crear el ingrediente. Intentalo de nuevo');
+      this.guardando.set(false);
       return;
     }
 

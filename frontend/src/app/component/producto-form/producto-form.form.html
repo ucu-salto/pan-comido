@@ -16,7 +16,7 @@
       <ion-grid>
         <ion-row>
           <ion-col size="12" size-sm="12" size-md="12" size-lg="12" size-xl="12">
-            <ion-input label="Nombre" labelPlacement="floating" fill="outline" [formField]="productoForm.nombre" />
+            <ion-input id="producto-nombre" label="Nombre" labelPlacement="floating" fill="outline" [formField]="productoForm.nombre" />
             @if (productoForm.nombre().touched()) { @for (error of productoForm.nombre().errors(); track error.kind) {
             <ion-text color="danger"
               ><small role="alert">{{ error.message }}</small></ion-text
@@ -27,6 +27,7 @@
         <ion-row>
           <ion-col size="12" size-sm="12" size-md="12" size-lg="12" size-xl="12">
             <ion-textarea
+              id="producto-descripcion"
               label="Descripción"
               labelPlacement="floating"
               fill="outline"
@@ -37,6 +38,7 @@
         <ion-row>
           <ion-col size="12" size-sm="6" size-md="6" size-lg="3" size-xl="3">
             <ion-input
+              id="producto-peso-masa-pronta"
               type="number"
               label="Masa pronta por kg de harina (g)"
               labelPlacement="floating"
@@ -52,6 +54,7 @@
           </ion-col>
           <ion-col size="12" size-sm="6" size-md="6" size-lg="3" size-xl="3">
             <ion-input
+              id="producto-peso-unitario"
               type="number"
               label="Peso por unidad (g)"
               labelPlacement="floating"
@@ -67,6 +70,7 @@
           </ion-col>
           <ion-col size="12" size-sm="6" size-md="6" size-lg="3" size-xl="3">
             <ion-input
+              id="producto-precio-unitario"
               type="number"
               label="Precio por unidad ($)"
               labelPlacement="floating"
@@ -82,6 +86,7 @@
           </ion-col>
           <ion-col size="12" size-sm="6" size-md="6" size-lg="3" size-xl="3">
             <ion-input
+              id="producto-cantidad-por-lata"
               type="number"
               label="Unidades por lata"
               labelPlacement="floating"

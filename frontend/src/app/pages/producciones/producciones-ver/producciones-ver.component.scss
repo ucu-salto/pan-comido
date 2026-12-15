@@ -1,0 +1,141 @@
+app-ver-producciones .solo-pantalla {
+  ion-card-title {
+    font-size: 1.4rem !important;
+    font-weight: 700;
+  }
+
+  ion-card-content p {
+    font-size: 1.15rem !important;
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+
+  ion-item ion-label {
+    font-size: 1.2rem !important;
+  }
+
+  ion-item ion-note {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    color: var(--ion-text-color, #fff) !important;
+  }
+}
+
+
+
+.solo-impresion {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  ion-menu,
+  ion-header,
+  .solo-pantalla {
+    display: none !important;
+  }
+
+  /* Tapa toda la pantalla con fondo blanco y coloca la planilla arriba de todo */
+  .solo-impresion {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    min-height: 100vh !important;
+    background: #fff !important;
+    color: #000 !important;
+    z-index: 99999 !important;
+    font-family: Arial, sans-serif;
+    font-size: 11pt;
+  }
+
+  /* ...el resto de tus clases (.print-header, .print-table, .clientes-grid, .cliente-bloque) quedan exactamente igual... */
+
+
+  .print-header {
+    border-bottom: 2px solid #000;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+
+    h1 { margin: 0 0 4px 0; font-size: 16pt; }
+    p { margin: 0; font-size: 10pt; }
+  }
+
+  .print-section {
+    margin-bottom: 18px;
+
+    h2 {
+      font-size: 13pt;
+      margin: 0 0 8px 0;
+      border-bottom: 1px solid #666;
+      padding-bottom: 3px;
+    }
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th, td {
+      border: 1px solid #444;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #eee !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .col-cant {
+      width: 130px;
+      text-align: right;
+      font-weight: bold;
+    }
+  }
+
+  .clientes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .cliente-bloque {
+    border: 1px solid #444;
+    padding: 8px 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+
+    h3 {
+      margin: 0 0 6px 0;
+      font-size: 11pt;
+      border-bottom: 1px dashed #888;
+      padding-bottom: 4px;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        padding: 2px 0;
+        font-size: 10pt;
+
+        strong { white-space: nowrap; }
+      }
+    }
+  }
+}
+
+
+

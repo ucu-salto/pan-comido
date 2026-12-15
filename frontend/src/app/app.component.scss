@@ -56,14 +56,20 @@
 }
 
 ion-menu.app-sidebar {
-  --width: 180px;
-  width: 180px;
-  min-width: 180px;
+  --width: 210px;
+}
+
+// El ancho fijo solo cuando el menú está fijo al costado.
+// Si se abre por encima (pantalla chica), el ion-menu tiene que ocupar toda la pantalla
+// para que el fondo de atrás reciba el clic y lo cierre.
+ion-menu.app-sidebar.menu-pane-visible {
+  width: 210px;
+  min-width: 210px;
 }
 
 ion-split-pane {
-  --side-width: 180px;
-  --side-max-width: 180px;
+  --side-width: 210px;
+  --side-max-width: 210px;
 }
 
 ion-menu::part(container) {
@@ -125,6 +131,13 @@ ion-menu ion-content {
 
   ion-item:hover {
     --background: var(--dark-secondary);
+  }
+
+  ion-item.usuario-actual,
+  ion-item.cerrar-sesion {
+    --background: var(--mustard);
+    --color: var(--dark);
+    font-weight: 700;
   }
 
   ion-icon {

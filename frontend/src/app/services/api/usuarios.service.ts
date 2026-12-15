@@ -37,7 +37,7 @@ export class UsuariosService implements BaseApi<Usuario> {
   }
 
   async updateStatus(id: number, activo: boolean): Promise<boolean> {
-    const url = `${this.baseUrl}/${id}/activar`;
+    const url = `${this.baseUrl}/${id}`;
     await firstValueFrom(this.httpClient.patch(url, { activo }));
     return true;
   }

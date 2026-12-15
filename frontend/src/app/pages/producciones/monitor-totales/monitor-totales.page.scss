@@ -1,0 +1,88 @@
+.alerta-conexion {
+  background-color: #eb445a;
+  color: white;
+  font-size: 1.8rem;
+  font-weight: bold;
+  padding: 16px 24px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.header-monitor {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 0 8px;
+
+  h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .subtitulo-hora {
+    font-size: 1.2rem;
+    opacity: 0.8;
+  }
+}
+
+.grilla-productos {
+  display: grid;
+  // En monitor entran 2 o 3 columnas; en celular baja solo a 1 columna sin desbordar
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.tarjeta-gigante {
+  margin: 0;
+  border-radius: 14px;
+}
+
+.fila-producto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+}
+
+.nombre-gigante {
+  // Escala entre 1.4rem (celular) y 2rem (monitor)
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  font-weight: 700;
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+
+.cantidad-gigante {
+  // Evita que el badge azul se aplaste o se corte con nombres largos
+  flex-shrink: 0;
+  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+  font-weight: 800;
+  padding: 10px 20px;
+  border-radius: 12px;
+}
+
+
+.sin-datos {
+  font-size: 2rem;
+  text-align: center;
+  margin-top: 60px;
+  opacity: 0.7;
+}
+
+.tarjeta-global {
+  margin: 0 0 24px 0;
+  border-radius: 14px;
+
+  .total-numero {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+}
+

@@ -39,6 +39,7 @@ export class ProduccionFormComponent {
     abierta: true,
   });
 
+
   guardar = output<ProduccionInput>();
   cancelar = output<void>();
 
@@ -90,7 +91,6 @@ export class ProduccionFormComponent {
       fecha_fin: estaAbierta ? null : ahora,
     });
   }
-
 
 
   Cancelar() {

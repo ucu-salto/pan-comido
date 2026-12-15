@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
@@ -16,6 +17,7 @@ export class PagosCrearPage {
   public id_pedido = input.required<string>();
 
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly pagosService = inject(PagosService);
   private readonly errorService = inject(ErrorService);
 
@@ -48,6 +50,6 @@ export class PagosCrearPage {
   }
 
   public handleCancelar(): void {
-    this.router.navigate(['/admin/pagos', this.id_pedido()]);
+    this.location.back();
   }
 }

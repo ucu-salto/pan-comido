@@ -50,10 +50,10 @@ jobs:
       - name: Levantar Postgres 18 con los scripts del repo
         run: docker compose up -d --wait database
 
-      - name: Instalar Node 22
+      - name: Instalar Node 26
         uses: actions/setup-node@v6
         with:
-          node-version: "22"
+          node-version: "26"
           cache: npm
           cache-dependency-path: api/package-lock.json
 
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: "22"
+          node-version: "26"
           cache: npm
           cache-dependency-path: api/package-lock.json
       - working-directory: api

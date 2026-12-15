@@ -1,10 +1,9 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { myPool } from "../src/db/database.ts";
 import type { Pedido, PedidoInput } from "../src/models/pedido-model.ts";
 import { clientesRepository } from "../src/repositories/cliente-repo.ts";
 import { pagosRepository } from "../src/repositories/pagos-repository.ts";
 import { pedidosRepository } from "../src/repositories/pedidos-repository.ts";
-import { produccionesRepository } from "../src/repositories/producciones-repository.ts";
 import { productosRepository } from "../src/repositories/productos-repository.ts";
 import { usuariosRepository } from "../src/repositories/usuarios-repo.ts";
 
@@ -20,20 +19,6 @@ export type DatosDePrueba = {
   limpiar: () => Promise<void>;
 };
 
-// Fecha lejana y aleatoria para que los tests en paralelo no choquen
-function fechaAleatoria(): string {
-  const anio = randomInt(2100, 2999);
-  const mes = randomInt(1, 12);
-  const dia = randomInt(1, 28);
-  return (
-    anio +
-    "-" +
-    String(mes).padStart(2, "0") +
-    "-" +
-    String(dia).padStart(2, "0")
-  );
-}
-
 export async function prepararDatos(): Promise<DatosDePrueba> {
   const aleatorio: string = randomBytes(10).toString("hex");
   const telefono: string = randomBytes(4).readUInt32BE(0).toString();
@@ -43,11 +28,6 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
     nombre: aleatorio,
     email: aleatorio + "@test.com",
     telefono: telefono,
-  });
-  const fecha_produccion: string = fechaAleatoria();
-  const produccion = await produccionesRepository.create({
-    // fecha: fechaAleatoria(),
-    fecha: fecha_produccion,
   });
   const producto1 = await productosRepository.create({
     nombre: "Producto 1 " + aleatorio,
@@ -66,9 +46,29 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
     cantidad_por_lata: 20,
   });
 
+  const produccion = await myPool.query<{ id_produccion: number; fecha: string }>(
+    `SELECT id_produccion, fecha::text AS fecha
+     FROM produccion
+     WHERE fecha = CURRENT_DATE AND abierta
+     ORDER BY id_produccion
+     LIMIT 1`,
+  );
+  if (!produccion.rows[0]) {
+    throw new Error("No hay una producción abierta para la fecha actual");
+  }
+
+  const fecha_produccion = produccion.rows[0].fecha;
+  const id_produccion = produccion.rows[0].id_produccion;
+  await myPool.query(
+    `INSERT INTO produccion_productos (id_produccion, id_producto)
+     VALUES ($1, $2), ($1, $3)
+     ON CONFLICT DO NOTHING`,
+    [id_produccion, producto1.id_producto, producto2.id_producto],
+  );
+
   const datos: DatosDePrueba = {
     id_cliente: cliente.id_cliente,
-    id_produccion: produccion.id_produccion,
+    id_produccion,
     id_producto1: producto1.id_producto,
     id_producto2: producto2.id_producto,
     fecha_produccion: fecha_produccion,
@@ -85,7 +85,6 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
       }
       await productosRepository.delete(producto1.id_producto);
       await productosRepository.delete(producto2.id_producto);
-      await produccionesRepository.delete(produccion.id_produccion);
       await myPool.query("DELETE FROM clientes WHERE id_cliente = $1", [
         cliente.id_cliente,
       ]);

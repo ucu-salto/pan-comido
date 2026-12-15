@@ -13,6 +13,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { arrowBackOutline } from 'ionicons/icons';
+
 import { IngredientesService } from '../../../services/api/ingredientes.service';
 
 @Component({

@@ -1,6 +1,8 @@
+import { randomInt } from "node:crypto";
 import { myPool } from "../db/database.ts";
 import type {
   Cliente,
+  ClienteCreado,
   ClienteInput,
   ClienteUpdate,
 } from "../models/clientes-model.ts";
@@ -39,31 +41,59 @@ class ClientesRepository implements BaseRepository<Cliente> {
       `SELECT *
        FROM clientes C
        JOIN usuarios U ON C.id_cliente = U.id_usuario
-       WHERE C.id_cliente = $1
-         AND U.fecha_desactivado IS NULL`,
+       WHERE C.id_cliente = $1`,
       [id_cliente],
     );
     const cliente = resultado.rows[0];
     return cliente ? { ...cliente, saldo: Number(cliente.saldo) } : null;
   }
 
-  async create(cliente: ClienteInput): Promise<Cliente> {
-    const resultado = await myPool.query<Cliente>(
-      `WITH nuevos_usuarios AS (
-         INSERT INTO usuarios (username, nombre, email, rol)
+  async create(cliente: ClienteInput): Promise<ClienteCreado> {
+    const pin_inicial = randomInt(100000, 1000000).toString();
+    const client = await myPool.connect();
+    try {
+      await client.query("BEGIN");
+      const usuario = await client.query<{ id_usuario: number }>(
+        `INSERT INTO usuarios (username, nombre, email, rol)
          VALUES ($1, $2, $3, 'CLIENTE')
-         RETURNING id_usuario
-       )
-       INSERT INTO clientes (id_cliente, telefono)
-       SELECT id_usuario, $4
-       FROM nuevos_usuarios
-       RETURNING id_cliente`,
-      [cliente.username, cliente.nombre, cliente.email, cliente.telefono],
-    );
-    const id_creado = resultado.rows[0].id_cliente;
-    const clienteCreado = await this.getById(id_creado);
-    if (!clienteCreado) throw new Error("Error al crear el cliente");
-    return clienteCreado;
+         RETURNING id_usuario`,
+        [cliente.username, cliente.nombre, cliente.email],
+      );
+      const id_cliente = usuario.rows[0].id_usuario;
+
+      await client.query(
+        `INSERT INTO clientes (id_cliente, telefono)
+         VALUES ($1, $2)`,
+        [id_cliente, cliente.telefono],
+      );
+      await client.query(
+        `INSERT INTO credenciales (id_usuario, password_hash)
+         VALUES ($1, crypt($2, gen_salt('bf')))`,
+        [id_cliente, pin_inicial],
+      );
+
+      const resultado = await client.query<Cliente>(
+        `SELECT *
+         FROM clientes C
+         JOIN usuarios U ON C.id_cliente = U.id_usuario
+         WHERE C.id_cliente = $1`,
+        [id_cliente],
+      );
+      const clienteCreado = resultado.rows[0];
+      if (!clienteCreado) throw new Error("Error al crear el cliente");
+
+      await client.query("COMMIT");
+      return {
+        ...clienteCreado,
+        saldo: Number(clienteCreado.saldo),
+        pin_inicial,
+      };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   async update(

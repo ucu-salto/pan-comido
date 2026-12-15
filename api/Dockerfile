@@ -1,5 +1,5 @@
 # ---------- Etapa 1: build (compila TypeScript) ----------
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 # Primero solo los package*.json: si no cambian, Docker reutiliza la capa de npm ci
@@ -11,7 +11,7 @@ COPY api/src ./src
 RUN npm run build:ts
 
 # ---------- Etapa 2: imagen final (solo lo necesario para correr) ----------
-FROM node:22-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production \
     FASTIFY_ADDRESS=0.0.0.0 \
     PORT=3000
@@ -22,9 +22,10 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
 
-# Parche temporal (issue #2): app.ts hace loadEnvFile('../../.env') y falla si no existe.
-# Las variables reales llegan por entorno (Railway), este archivo queda vacío.
-RUN touch /.env
+# Migraciones de base (opt-in, ver infra/README.md). El pre-deploy de Railway
+# ejecuta "node infra/migrate.mjs": si database/migrations/ no tiene .sql, no hace nada.
+COPY infra/migrate.mjs ./infra/migrate.mjs
+COPY database/migrations ./database/migrations
 
 USER node
 EXPOSE 3000

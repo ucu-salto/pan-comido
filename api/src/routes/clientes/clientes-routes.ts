@@ -2,11 +2,11 @@ import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 import {
   Cliente,
+  ClienteCreado,
   ClienteInput,
   ClienteUpdate,
 } from "../../models/clientes-model.ts";
-import  { clientesRepository } from "../../repositories/cliente-repo.ts";
-
+import { clientesRepository } from "../../repositories/cliente-repo.ts";
 
 const clientes: FastifyPluginAsyncTypebox = async (
   fastify,
@@ -20,6 +20,7 @@ const clientes: FastifyPluginAsyncTypebox = async (
         200: Type.Array(Cliente),
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async function (request, reply) {
       return await clientesRepository.getAll();
     },
@@ -36,6 +37,7 @@ const clientes: FastifyPluginAsyncTypebox = async (
         200: Cliente,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async function (request, reply) {
       const cliente = await clientesRepository.getById(
         request.params.id_cliente,
@@ -51,9 +53,10 @@ const clientes: FastifyPluginAsyncTypebox = async (
       summary: "Crear un cliente",
       body: ClienteInput,
       response: {
-        201: Cliente,
+        201: ClienteCreado,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const cliente = await clientesRepository.create(request.body);
       return reply.code(201).send(cliente);
@@ -72,6 +75,7 @@ const clientes: FastifyPluginAsyncTypebox = async (
         200: Cliente,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const cliente = await clientesRepository.update(
         request.params.id_cliente,
@@ -94,6 +98,7 @@ const clientes: FastifyPluginAsyncTypebox = async (
         200: Cliente,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const cliente = await clientesRepository.update(
         request.params.id_cliente,
@@ -112,6 +117,7 @@ const clientes: FastifyPluginAsyncTypebox = async (
         id_cliente: Type.Integer(),
       }),
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const desactivado = await clientesRepository.delete(
         request.params.id_cliente,

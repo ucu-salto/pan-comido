@@ -9,6 +9,7 @@ import {
   IonCardHeader,
   IonCardTitle,
   IonContent,
+  IonImg,
   IonInput,
   IonText,
 } from '@ionic/angular';
@@ -18,7 +19,7 @@ import { AuthService, type LoginInput } from '../../services/api/auth.service';
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
-  styleUrl: './login.page.scss',
+  styleUrl: './login.page.css',
   imports: [
     FormField,
     FormRoot,
@@ -28,6 +29,7 @@ import { AuthService, type LoginInput } from '../../services/api/auth.service';
     IonCardHeader,
     IonCardTitle,
     IonContent,
+    IonImg,
     IonInput,
     IonText,
   ],
@@ -43,7 +45,7 @@ export class LoginPage {
   public loginForm = form(
     this.modelo,
     (login) => {
-      required(login.username, { message: 'El usuario es obligatorio' });
+      required(login.username, { message: 'El usuario o teléfono es obligatorio' });
       required(login.password, { message: 'La contraseña es obligatoria' });
     },
     { submission: { action: async () => this.ingresar() } },
@@ -58,12 +60,27 @@ export class LoginPage {
       this.modelo.set({ username: '', password: '' });
       this.loginForm().reset();
 
-      await this.router.navigate(['/home']);
+      await this.router.navigate([this.paginaDeInicio()]);
     } catch (error) {
       const datosIncorrectos = error instanceof HttpErrorResponse && error.status === 401;
       this.errorLogin.set(
-        datosIncorrectos ? 'Usuario o contraseña incorrectos.' : 'No se pudo iniciar sesión. Intentá de nuevo.',
+        datosIncorrectos ? 'Usuario, teléfono o contraseña incorrectos.' : 'No se pudo iniciar sesión. Intentá de nuevo.',
       );
+    }
+  }
+
+  // Página donde arranca cada rol después del login
+  private paginaDeInicio(): string {
+    const usuario = this.authService.usuario();
+    switch (usuario?.rol) {
+      case 'PANADERO':
+        return '/admin/producciones';
+      case 'RECEPCION':
+        return '/admin/pedidos';
+      case 'CLIENTE':
+        return `/clientes/${usuario.id_usuario}/pedidos`;
+      default:
+        return '/home';
     }
   }
 }

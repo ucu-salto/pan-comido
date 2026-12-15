@@ -1,12 +1,10 @@
 <ion-content class="ion-padding">
-
-  <ion-title>Nuevo ingrediente</ion-title>
-
   <app-ingrediente-form
+    titulo="Nuevo ingrediente"
     [ingredienteInicial]="ingredienteVacio()"
     [mensajeError]="errorGuardado()"
+    [guardando]="guardando()"
     (guardar)="crearIngrediente($event)"
     (cancelar)="volverAlListado()"
   ></app-ingrediente-form>
-
 </ion-content>

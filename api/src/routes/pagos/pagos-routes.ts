@@ -17,6 +17,19 @@ const PagoParams = Type.Object({
 });
 
 const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
+  fastify.get("/", {
+    schema: {
+      tags: ["pagos"],
+      summary: "Obtener todos los pagos",
+      response: {
+        200: Type.Array(Pago),
+      },
+    },
+    handler: async () => {
+      return pagosRepository.getAll();
+    },
+  });
+
   fastify.get("/:id_pedido", {
     schema: {
       tags: ["pagos"],
@@ -84,6 +97,30 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
     schema: {
       tags: ["pagos"],
       summary: "Actualizar un pago de un pedido",
+      params: PagoParams,
+      body: PagoUpdate,
+      response: {
+        200: Pago,
+      },
+    },
+    handler: async (request, reply) => {
+      const { id_pedido, numero_pago } = request.params;
+      const actualizado = await pagosRepository.update(
+        id_pedido,
+        numero_pago,
+        request.body,
+      );
+      if (!actualizado) {
+        return reply.notFound("Pago no encontrado");
+      }
+      return actualizado;
+    },
+  });
+
+  fastify.patch("/:id_pedido/:numero_pago", {
+    schema: {
+      tags: ["pagos"],
+      summary: "Editar parcialmente un pago",
       params: PagoParams,
       body: PagoUpdate,
       response: {

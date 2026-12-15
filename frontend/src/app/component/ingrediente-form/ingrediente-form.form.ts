@@ -34,10 +34,12 @@ import type { IngredienteInput } from '../../models/ingredientes.model';
     IonText,
   ],
 })
-export class IngredienteFormForm {
+export class IngredienteFormComponent {
   public titulo = input('Ingrediente');
   public ingredienteInicial = input.required<IngredienteInput>();
   public mensajeError = input<string | null>(null);
+  // la página lo pone en true mientras espera a la API: deshabilita Guardar
+  public guardando = input(false);
 
   public guardar = output<IngredienteInput>();
   public cancelar = output<void>();

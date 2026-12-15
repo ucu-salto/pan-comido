@@ -1,5 +1,4 @@
 <ion-content class="ion-padding">
-
   <ion-grid>
     <ion-row class="ion-justify-content-end">
       <ion-col size="auto">
@@ -10,90 +9,75 @@
 
   @if (ingredientesResource.error()) {
 
-    <ion-card>
-      <ion-card-content>
-        No se pudieron cargar los ingredientes.
-      </ion-card-content>
-    </ion-card>
+  <ion-card>
+    <ion-card-content> No se pudieron cargar los ingredientes. </ion-card-content>
+  </ion-card>
 
   } @else if (ingredientesResource.isLoading()) {
 
-    <ion-card>
-      <ion-card-content>
-        Cargando ingredientes...
-      </ion-card-content>
-    </ion-card>
+  <ion-card>
+    <ion-card-content> Cargando ingredientes... </ion-card-content>
+  </ion-card>
 
   } @else {
 
-    <!-- Grilla con una tarjeta por ingrediente -->
-    <ion-grid>
-      <ion-row>
+  <!-- Grilla con una tarjeta por ingrediente -->
+  <ion-grid>
+    <ion-row>
+      @for (ingrediente of ingredientesResource.value() ?? []; track ingrediente.id_ingrediente) {
 
-        @for (ingrediente of ingredientesResource.value() ?? []; track ingrediente.id_ingrediente) {
+      <ion-col size="12" size-sm="6" size-md="4">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-subtitle> ID: {{ ingrediente.id_ingrediente }} </ion-card-subtitle>
 
-          <ion-col size="12" size-sm="6" size-md="4">
-            <ion-card>
+            <ion-card-title> {{ ingrediente.nombre }} </ion-card-title>
+          </ion-card-header>
 
-              <ion-card-header>
-                <ion-card-subtitle>
-                  ID: {{ ingrediente.id_ingrediente }}
-                </ion-card-subtitle>
+          <ion-card-content>
+            <ion-button
+              expand="block"
+              fill="outline"
+              [routerLink]="['/admin/ingredientes', ingrediente.id_ingrediente]"
+            >
+              <ion-icon slot="start" name="eye-outline"></ion-icon>
+              Ver
+            </ion-button>
 
-                <ion-card-title>
-                  {{ ingrediente.nombre }}
-                </ion-card-title>
-              </ion-card-header>
+            <ion-button
+              expand="block"
+              color="primary"
+              [routerLink]="['/admin/ingredientes', ingrediente.id_ingrediente, 'editar']"
+            >
+              <ion-icon slot="start" name="create-outline"></ion-icon>
+              Editar
+            </ion-button>
 
-              <ion-card-content>
-                <ion-button
-                  expand="block"
-                  fill="outline"
-                  [routerLink]="['/admin/ingredientes', ingrediente.id_ingrediente]"
-                >
-                  <ion-icon slot="start" name="eye-outline"></ion-icon>
-                  Ver
-                </ion-button>
+            <ion-button
+              expand="block"
+              color="danger"
+              [title]="ingrediente.nombre"
+              (click)="confirmarEliminacion(ingrediente)"
+            >
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
+              Eliminar
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
 
-                <ion-button
-                  expand="block"
-                  color="primary"
-                  [routerLink]="['/admin/ingredientes', ingrediente.id_ingrediente, 'editar']"
-                >
-                  <ion-icon slot="start" name="create-outline"></ion-icon>
-                  Editar
-                </ion-button>
+      } @empty {
 
-                <ion-button
-                  expand="block"
-                  color="danger"
-                  [title]="ingrediente.nombre"
-                  (click)="confirmarEliminacion(ingrediente)"
-                >
-                  <ion-icon slot="start" name="trash-outline"></ion-icon>
-                  Eliminar
-                </ion-button>
-              </ion-card-content>
+      <!-- Se muestra si no hay ingredientes -->
+      <ion-col size="12">
+        <ion-card>
+          <ion-card-content> Todavía no hay ingredientes registrados. </ion-card-content>
+        </ion-card>
+      </ion-col>
 
-            </ion-card>
-          </ion-col>
-
-        } @empty {
-
-          <!-- Se muestra si no hay ingredientes -->
-          <ion-col size="12">
-            <ion-card>
-              <ion-card-content>
-                Todavía no hay ingredientes registrados.
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-
-        }
-
-      </ion-row>
-    </ion-grid>
+      }
+    </ion-row>
+  </ion-grid>
 
   }
-
 </ion-content>
