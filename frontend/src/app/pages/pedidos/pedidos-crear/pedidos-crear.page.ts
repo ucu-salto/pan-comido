@@ -12,7 +12,7 @@ import { NOTIFICATION_TYPES } from '../../../models/notifications';
   selector: 'app-pedidos-crear',
   templateUrl: './pedidos-crear.page.html',
   styleUrls: ['./pedidos-crear.page.scss'],
-  imports: [IonContent, PedidoFormForm, IonTitle],
+  imports: [IonContent, PedidoFormForm],
 })
 export class PedidosCrearPage {
   private pedidosService = inject(PedidosService);
@@ -27,9 +27,14 @@ export class PedidosCrearPage {
 
   public async crearPedido(pedido: PedidoInput): Promise<void> {
     try {
-      await this.pedidosService.create(pedido);
+      const pedidoCreado = await this.pedidosService.create(pedido);
+
       this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Pedido creado correctamente');
-      await this.router.navigate(['/admin/pedidos']);
+
+      await this.router.navigate(
+        ['/admin/pedidos/producciones', pedidoCreado.id_produccion, 'pedidos', pedidoCreado.id_pedido],
+        { replaceUrl: true },
+      );
     } catch (error: any) {
       this.errorService.addErrorFromError(error);
     }

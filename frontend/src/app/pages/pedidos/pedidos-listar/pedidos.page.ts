@@ -1,5 +1,6 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import {
+  AlertController,
   IonButton,
   IonCard,
   IonCardContent,
@@ -22,6 +23,8 @@ import type { Pedido } from '../../../models/pedidos-models';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { AuthService } from '../../../services/api/auth.service';
 import { ProduccionesService } from '../../../services/api/producciones.service';
+import { ErrorService } from '../../../services/notification/error.service';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { DatePipe } from '@angular/common';
 
 @Component({
@@ -53,6 +56,8 @@ export class PedidosPage {
   private clientesService = inject(ClientesService);
   private authService = inject(AuthService);
   private produccionesService = inject(ProduccionesService);
+  private alertController = inject(AlertController);
+  private errorService = inject(ErrorService);
 
   public filtroVista = signal<'hoy' | 'futuros' | 'pasados'>('hoy');
 
@@ -207,6 +212,42 @@ export class PedidosPage {
 
   public puedeMarcarListo =
     this.authService.usuario()?.rol === 'ADMIN' || this.authService.usuario()?.rol === 'RECEPCION';
+  public esAdmin = this.authService.usuario()?.rol === 'ADMIN';
+
+  public produccionIniciada(pedido: Pedido): boolean {
+    return !!this.produccionesResource.value()?.find((produccion) => produccion.id_produccion === pedido.id_produccion)
+      ?.fecha_inicio;
+  }
+
+  public async eliminarPedido(pedido: Pedido): Promise<void> {
+    if (this.filtroVista() === 'pasados') return;
+
+    const iniciado = this.produccionIniciada(pedido);
+    const alert = await this.alertController.create({
+      header: iniciado ? 'Cancelar pedido' : 'Eliminar pedido',
+      message: iniciado
+        ? `La producción ya comenzó. El pedido #${pedido.id_pedido} se cancelará y sus productos pasaran a mostrador`
+        : `¿Querés eliminar completamente el pedido #${pedido.id_pedido}?`,
+      buttons: [
+        { text: 'Volver', role: 'cancel' },
+        { text: iniciado ? 'Cancelar pedido' : 'Eliminar pedido', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'destructive') return;
+
+    try {
+      await this.pedidosService.delete(pedido.id_pedido);
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.INFO,
+        iniciado ? 'Pedido cancelado' : 'Pedido eliminado correctamente',
+      );
+      this.pedidosResource.reload();
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
+    }
+  }
 
   public async entregarPedido(pedido: Pedido): Promise<void> {
     await this.pedidosService.cambiarEstado(pedido.id_pedido, 'ENTREGADO');
