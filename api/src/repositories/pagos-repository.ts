@@ -16,6 +16,13 @@ type PagoRow = {
   id_usuario: number | string | null;
 };
 
+export class PagoClienteError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PagoClienteError";
+  }
+}
+
 function mapearPago(fila: PagoRow): Pago {
   return {
     id_pedido: Number(fila.id_pedido),
@@ -118,11 +125,13 @@ class PagosRepository {
       );
 
       if (pedidosPendientes.length === 0) {
-        throw new Error("El cliente no tiene pedidos con saldo pendiente");
+        throw new PagoClienteError(
+          "El cliente no tiene pedidos con saldo pendiente",
+        );
       }
 
       if (datos.importe > deudaTotal) {
-        throw new Error(
+        throw new PagoClienteError(
           `El importe (${datos.importe}) supera el saldo pendiente total (${deudaTotal})`,
         );
       }

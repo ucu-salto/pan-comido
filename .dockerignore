@@ -4,5 +4,7 @@
 .github
 .env
 frontend
-database
+# database/ queda afuera, salvo las migraciones (las aplica el pre-deploy)
+database/*
+!database/migrations
 documentacion

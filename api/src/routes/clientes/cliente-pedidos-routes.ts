@@ -1,6 +1,11 @@
 import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import Type from "typebox";
+import { Pago, PagoInput } from "../../models/pagos-model.ts";
 import { Pedido } from "../../models/pedido-model.ts";
+import {
+  PagoClienteError,
+  pagosRepository,
+} from "../../repositories/pagos-repository.ts";
 import { pedidosRepository } from "../../repositories/pedidos-repository.ts";
 
 const pedidosClientes: FastifyPluginAsyncTypebox = async (fastify) => {
@@ -51,6 +56,41 @@ const pedidosClientes: FastifyPluginAsyncTypebox = async (fastify) => {
       }
 
       return pedido;
+    },
+  );
+
+  fastify.post(
+    "/:id_cliente/pagos",
+    {
+      schema: {
+        tags: ["clientes"],
+        summary: "Registrar un pago aplicado a los pedidos de un cliente",
+        params: Type.Object({
+          id_cliente: Type.Integer(),
+        }),
+        body: PagoInput,
+        response: {
+          201: Type.Array(Pago),
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const pagos = await pagosRepository.createByCliente(
+          request.params.id_cliente,
+          request.body,
+          {
+            fecha: new Date().toISOString(),
+            id_usuario: request.body.id_usuario,
+          },
+        );
+        return reply.code(201).send(pagos);
+      } catch (error) {
+        if (error instanceof PagoClienteError) {
+          return reply.badRequest(error.message);
+        }
+        throw error;
+      }
     },
   );
 };
