@@ -57,22 +57,27 @@
                   VER
                 </ion-button>
 
-                <!-- Botones exclusivos del PANADERO (conmuta INICIAR -> ANOTAR -> desaparece al cerrar) -->
+                <!-- Botones exclusivos del PANADERO -->
                 @if (esPanadero) {
-                  @if (!prod.fecha_inicio){
+                  @if (!prod.fecha_inicio) {
                     <ion-button color="success" size="small" (click)="iniciar(prod)">
                       INICIAR
                     </ion-button>
                   } @else if (prod.fecha_inicio && !prod.fecha_fin) {
-                    <ion-button color="warning" size="small" [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']">
-                      ANOTAR
+                    <ion-button
+                      size="small"
+                      [color]="hayAlgunProductoHorneado() ? 'warning' : 'medium'"
+                      [disabled]="!hayAlgunProductoHorneado()"
+                      [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']"
+                    >
+                      {{ hayAlgunProductoHorneado() ? 'ANOTAR' : '⏳ EN HORNO' }}
                     </ion-button>
                   }
                 }
 
-                
+                <!-- Botones exclusivos del ADMIN -->
                 @if (!esPanadero) {
-                    @if (prod.fecha_inicio && !prod.fecha_fin) {
+                  @if (prod.fecha_inicio && !prod.fecha_fin) {
                     <ion-button color="warning" size="small" (click)="confirmarAbortar(prod)">
                       Cancelar
                     </ion-button>
@@ -81,7 +86,6 @@
                   <ion-button color="danger" size="small" (click)="Eliminar(prod.id_produccion)">
                     ELIMINAR
                   </ion-button>
-
                 }
               </div>
             </ion-card-content>
@@ -106,6 +110,7 @@
     (didDismiss)="mostrarAvisoError = false"
   ></ion-alert>
 </ion-content>
+
 
 
 
