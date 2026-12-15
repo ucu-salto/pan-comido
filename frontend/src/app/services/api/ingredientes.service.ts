@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import type { Ingrediente, IngredienteInput } from '../../models/ingredientes.model';
 
 import type { BaseApi } from './base-api';
+import { environment } from '../../../environments/environment';
 
 @Service()
 export class IngredientesService implements BaseApi<Ingrediente> {
@@ -12,7 +13,7 @@ export class IngredientesService implements BaseApi<Ingrediente> {
   // La API publica las rutas en /ingredientes (minúscula) sin importar si la carpeta
   // de la API se llama Ingredientes o ingredientes: lo fija autoPrefix en
   // api/src/routes/.../ingredientes-routes.ts. /Ingredientes devuelve 404.
-  private url = '${environment.apiURL}/ingredientes';
+  private url = `${environment.apiUrl}/ingredientes`;
 
   getAll(): Promise<Ingrediente[]> {
     return firstValueFrom(this.http.get<Ingrediente[]>(this.url));
