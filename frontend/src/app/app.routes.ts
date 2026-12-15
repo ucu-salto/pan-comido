@@ -34,7 +34,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin/clientes',
-    canActivate: [verificarRol(['ADMIN', 'RECEPCION'])],
+    canActivate: [verificarRol(['ADMIN'])],
     title: 'Clientes',
     loadChildren: () => import('./routes/clientes.routes').then((m) => m.clientesRoutes),
   },
