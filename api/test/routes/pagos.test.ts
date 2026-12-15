@@ -102,6 +102,62 @@ test("POST /pagos/:id_pedido crea el siguiente pago", async (t) => {
   assert.ok(pago.fecha);
 });
 
+test("POST /clientes/:id_cliente/pagos reparte el pago y rechaza un importe mayor al saldo", async (t) => {
+  const app = await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const pedido1 = await crearPedidoConProductos(datos);
+  const pedido2 = await crearPedidoConProductos(datos);
+
+  await myPool.query(
+    "UPDATE pedidos SET importe = 1000 WHERE id_pedido = ANY($1::int[])",
+    [[pedido1.id_pedido, pedido2.id_pedido]],
+  );
+
+  const exceso = await app.inject({
+    method: "POST",
+    url: `/clientes/${datos.id_cliente}/pagos`,
+    payload: {
+      importe: 2100,
+      metodo_pago: "EFECTIVO",
+      id_usuario: datos.id_cliente,
+    },
+  });
+  assert.equal(exceso.statusCode, 400);
+
+  const pago = await app.inject({
+    method: "POST",
+    url: `/clientes/${datos.id_cliente}/pagos`,
+    payload: {
+      importe: 1500,
+      metodo_pago: "EFECTIVO",
+      id_usuario: datos.id_cliente,
+    },
+  });
+  const pagos: Pago[] = JSON.parse(pago.payload);
+
+  assert.equal(pago.statusCode, 201);
+  assert.deepStrictEqual(
+    pagos.map(({ id_pedido, importe }) => ({ id_pedido, importe })),
+    [
+      { id_pedido: pedido1.id_pedido, importe: 1000 },
+      { id_pedido: pedido2.id_pedido, importe: 500 },
+    ],
+  );
+
+  const saldos = await myPool.query(
+    `SELECT id_pedido, pagado::float, saldo::float
+     FROM pedidos
+     WHERE id_pedido = ANY($1::int[])
+     ORDER BY id_pedido`,
+    [[pedido1.id_pedido, pedido2.id_pedido]],
+  );
+  assert.deepStrictEqual(saldos.rows, [
+    { id_pedido: pedido1.id_pedido, pagado: 1000, saldo: 0 },
+    { id_pedido: pedido2.id_pedido, pagado: 500, saldo: 500 },
+  ]);
+});
+
 test("ultimo_pago conserva la fecha maxima y retrocede al eliminar el pago mas reciente", async (t) => {
   const app = await build(t);
   const pedido = await crearPedidoDePrueba(t);

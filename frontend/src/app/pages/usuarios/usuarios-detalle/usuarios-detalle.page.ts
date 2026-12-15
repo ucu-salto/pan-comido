@@ -1,6 +1,5 @@
 import { DatePipe, Location } from '@angular/common';
 import { Component, inject, input, numberAttribute, resource } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent } from '@ionic/angular';
 import { UsuariosService } from '../../../services/api/usuarios.service';
 
@@ -8,16 +7,7 @@ import { UsuariosService } from '../../../services/api/usuarios.service';
   selector: 'app-usuarios-detalle',
   templateUrl: './usuarios-detalle.page.html',
   styleUrls: ['./usuarios-detalle.page.scss'],
-  imports: [
-    DatePipe,
-    RouterLink,
-    IonButton,
-    IonCard,
-    IonCardContent,
-    IonCardHeader,
-    IonCardTitle,
-    IonContent,
-  ],
+  imports: [DatePipe, IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent],
 })
 export class UsuariosDetallePage {
   private usuariosService = inject(UsuariosService);

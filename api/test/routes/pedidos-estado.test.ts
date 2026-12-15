@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { headersAdmin, headersConRol } from "../auth-helper.ts";
 import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
 import {
   crearPedidoDePrueba,
@@ -13,6 +14,7 @@ async function patchEstado(app: any, id: number, estado: string) {
   return await app.inject({
     method: "PATCH",
     url: "/pedidos/" + id + "/estado",
+    headers: headersAdmin(app),
     payload: { estado: estado },
   });
 }
@@ -166,8 +168,64 @@ test("PATCH /pedidos/:id/estado con texto como id devuelve 400", async (t) => {
   const res = await app.inject({
     method: "PATCH",
     url: "/pedidos/abc/estado",
+    headers: headersAdmin(app),
     payload: { estado: "CANCELADO" },
   });
 
   assert.strictEqual(res.statusCode, 400);
+});
+
+test("PATCH /pedidos/:id/estado cancelar sin token devuelve 401 y no cancela", async (t) => {
+  const app = await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const pedido = await crearPedidoDePrueba(datos);
+
+  const res = await app.inject({
+    method: "PATCH",
+    url: "/pedidos/" + pedido.id_pedido + "/estado",
+    payload: { estado: "CANCELADO" },
+  });
+  const enBase = await pedidosRepository.getById(pedido.id_pedido);
+
+  assert.strictEqual(res.statusCode, 401);
+  assert.strictEqual(enBase?.estado, "INGRESADO");
+});
+
+for (const rol of ["RECEPCION", "PANADERO", "CLIENTE"] as const) {
+  test("PATCH /pedidos/:id/estado cancelar con rol " + rol + " devuelve 403 y no cancela", async (t) => {
+    const app = await build(t);
+    const datos = await prepararDatos();
+    t.after(datos.limpiar);
+    const pedido = await crearPedidoDePrueba(datos);
+
+    const res = await app.inject({
+      method: "PATCH",
+      url: "/pedidos/" + pedido.id_pedido + "/estado",
+      headers: headersConRol(app, rol),
+      payload: { estado: "CANCELADO" },
+    });
+    const enBase = await pedidosRepository.getById(pedido.id_pedido);
+
+    assert.strictEqual(res.statusCode, 403);
+    assert.strictEqual(enBase?.estado, "INGRESADO");
+  });
+}
+
+test("PATCH /pedidos/:id/estado entregar no exige ser admin", async (t) => {
+  const app = await build(t);
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const pedido = await crearPedidoDePrueba(datos);
+  await ponerEstado(pedido.id_pedido, "LISTO");
+
+  const res = await app.inject({
+    method: "PATCH",
+    url: "/pedidos/" + pedido.id_pedido + "/estado",
+    headers: headersConRol(app, "RECEPCION"),
+    payload: { estado: "ENTREGADO" },
+  });
+
+  assert.strictEqual(res.statusCode, 200);
+  assert.strictEqual(JSON.parse(res.payload).estado, "ENTREGADO");
 });

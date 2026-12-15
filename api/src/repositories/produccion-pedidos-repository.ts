@@ -1,7 +1,24 @@
 import { myPool } from "../db/database.ts";
 import type { ProduccionPedidoProducto } from "../models/produccion-pedido-model.ts";
+import type { Producto } from "../models/producto-model.ts";
 
 class ProduccionPedidosRepository {
+  async getProductosDisponibles(
+    id_produccion: number,
+  ): Promise<Producto[]> {
+    const resultado = await myPool.query<Producto>(
+      `SELECT p.*
+         FROM produccion_productos pp
+         JOIN productos p ON p.id_producto = pp.id_producto
+        WHERE pp.id_produccion = $1
+          AND p.activo
+        ORDER BY p.nombre`,
+      [id_produccion],
+    );
+
+    return resultado.rows;
+  }
+
   async getPedidosProductos(
     id_produccion: number,
   ): Promise<ProduccionPedidoProducto[]> {
