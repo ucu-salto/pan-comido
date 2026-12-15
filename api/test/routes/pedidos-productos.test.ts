@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { myPool } from "../../src/db/database.ts";
 import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
 import {
   crearPedidoDePrueba,
@@ -9,27 +10,36 @@ import {
   prepararDatos,
 } from "../pedidos-helper.ts";
 
-async function patchPronto(
+// marcarProducto exige la produccion ya iniciada (fecha_inicio cargada)
+async function iniciarProduccion(id_produccion: number) {
+  await myPool.query(
+    "UPDATE produccion SET fecha_inicio = now() WHERE id_produccion = $1",
+    [id_produccion],
+  );
+}
+
+async function patchEnvasado(
   app: any,
   id_pedido: number,
   id_producto: number,
-  pronto: boolean,
+  envasado: boolean,
 ) {
   return await app.inject({
     method: "PATCH",
     url: "/pedidos/" + id_pedido + "/productos/" + id_producto,
-    payload: { pronto: pronto },
+    payload: { envasado: envasado },
   });
 }
 
-test("PATCH /pedidos/:id/productos/:id marca un producto como pronto", async (t) => {
+test("PATCH /pedidos/:id/productos/:id marca un producto como envasado", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
   const pedido = await crearPedidoDePrueba(datos);
+  await iniciarProduccion(datos.id_produccion);
   await ponerEstado(pedido.id_pedido, "ELABORACION");
 
-  const res = await patchPronto(app, pedido.id_pedido, datos.id_producto1, true);
+  const res = await patchEnvasado(app, pedido.id_pedido, datos.id_producto1, true);
   const modificado = JSON.parse(res.payload);
   const producto1 = modificado.productos.find(
     (p: any) => p.id_producto === datos.id_producto1,
@@ -39,21 +49,22 @@ test("PATCH /pedidos/:id/productos/:id marca un producto como pronto", async (t)
   );
 
   assert.strictEqual(res.statusCode, 200);
-  assert.strictEqual(producto1.pronto, true);
-  assert.strictEqual(producto2.pronto, false);
+  assert.strictEqual(producto1.envasado, true);
+  assert.strictEqual(producto2.envasado, false);
   // Falta un producto, el pedido sigue en ELABORACION
   assert.strictEqual(modificado.estado, "ELABORACION");
 });
 
-test("PATCH /pedidos/:id/productos/:id con todos prontos pasa el pedido a LISTO", async (t) => {
+test("PATCH /pedidos/:id/productos/:id con todos envasados pasa el pedido a LISTO", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
   const pedido = await crearPedidoDePrueba(datos);
+  await iniciarProduccion(datos.id_produccion);
   await ponerEstado(pedido.id_pedido, "ELABORACION");
 
-  await patchPronto(app, pedido.id_pedido, datos.id_producto1, true);
-  const res = await patchPronto(app, pedido.id_pedido, datos.id_producto2, true);
+  await patchEnvasado(app, pedido.id_pedido, datos.id_producto1, true);
+  const res = await patchEnvasado(app, pedido.id_pedido, datos.id_producto2, true);
 
   assert.strictEqual(res.statusCode, 200);
   assert.strictEqual(JSON.parse(res.payload).estado, "LISTO");
@@ -64,11 +75,12 @@ test("PATCH /pedidos/:id/productos/:id desmarcar un producto vuelve el pedido a 
   const datos = await prepararDatos();
   t.after(datos.limpiar);
   const pedido = await crearPedidoDePrueba(datos);
+  await iniciarProduccion(datos.id_produccion);
   await ponerEstado(pedido.id_pedido, "ELABORACION");
-  await patchPronto(app, pedido.id_pedido, datos.id_producto1, true);
-  await patchPronto(app, pedido.id_pedido, datos.id_producto2, true);
+  await patchEnvasado(app, pedido.id_pedido, datos.id_producto1, true);
+  await patchEnvasado(app, pedido.id_pedido, datos.id_producto2, true);
 
-  const res = await patchPronto(app, pedido.id_pedido, datos.id_producto1, false);
+  const res = await patchEnvasado(app, pedido.id_pedido, datos.id_producto1, false);
   const enBase = await pedidosRepository.getById(pedido.id_pedido);
 
   assert.strictEqual(res.statusCode, 200);
@@ -81,8 +93,11 @@ test("PATCH /pedidos/:id/productos/:id no marca productos de un pedido INGRESADO
   const datos = await prepararDatos();
   t.after(datos.limpiar);
   const pedido = await crearPedidoDePrueba(datos);
+  await iniciarProduccion(datos.id_produccion);
+  // Al iniciar la produccion el pedido pasa a ELABORACION: lo devolvemos a INGRESADO
+  await ponerEstado(pedido.id_pedido, "INGRESADO");
 
-  const res = await patchPronto(app, pedido.id_pedido, datos.id_producto1, true);
+  const res = await patchEnvasado(app, pedido.id_pedido, datos.id_producto1, true);
 
   assert.strictEqual(res.statusCode, 409);
 });
@@ -92,9 +107,10 @@ test("PATCH /pedidos/:id/productos/:id con un producto que no es del pedido devu
   const datos = await prepararDatos();
   t.after(datos.limpiar);
   const pedido = await crearPedidoDePrueba(datos);
+  await iniciarProduccion(datos.id_produccion);
   await ponerEstado(pedido.id_pedido, "ELABORACION");
 
-  const res = await patchPronto(app, pedido.id_pedido, ID_INEXISTENTE, true);
+  const res = await patchEnvasado(app, pedido.id_pedido, ID_INEXISTENTE, true);
 
   assert.strictEqual(res.statusCode, 404);
 });
@@ -102,16 +118,17 @@ test("PATCH /pedidos/:id/productos/:id con un producto que no es del pedido devu
 test("PATCH /pedidos/:id/productos/:id con pedido inexistente devuelve 404", async (t) => {
   const app = await build(t);
 
-  const res = await patchPronto(app, ID_INEXISTENTE, 1, true);
+  const res = await patchEnvasado(app, ID_INEXISTENTE, 1, true);
 
   assert.strictEqual(res.statusCode, 404);
 });
 
-test("PATCH /pedidos/:id/productos/:id sin el campo pronto devuelve 400", async (t) => {
+test("PATCH /pedidos/:id/productos/:id sin el campo envasado devuelve 400", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
   const pedido = await crearPedidoDePrueba(datos);
+  await iniciarProduccion(datos.id_produccion);
   await ponerEstado(pedido.id_pedido, "ELABORACION");
 
   const res = await app.inject({

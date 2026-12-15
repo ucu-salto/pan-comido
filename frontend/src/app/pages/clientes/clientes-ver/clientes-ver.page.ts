@@ -24,11 +24,14 @@ import type { Pedido } from '../../../models/pedidos-models';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import type { Cliente } from '../../../services/api/services/api/clientes.service';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
+import type { Pago } from '../../../services/api/services/api/pagos.service';
 import { PagosService } from '../../../services/api/services/api/pagos.service';
+import type { PdfDatoCabecera } from '../../../services/api/services/api/pdf.service';
 
 interface PedidoConPago extends Pedido {
   deudor: number;
   estadoPago: 'IMPAGO' | 'PAGO PARCIAL' | 'PAGADO';
+  pagos: Pago[];
 }
 
 @Component({
@@ -63,15 +66,42 @@ export class ClientesVerPage implements ViewWillEnter {
   public cliente = signal<Cliente | null>(null);
   public pedidos = signal<PedidoConPago[]>([]);
 
-  public filasPedidosPdf = computed<(string | number)[][]>(() =>
-    this.pedidos().map((p) => [
-      `#${p.id_pedido}`,
-      p.estado,
-      `$${p.deudor}`,
-      p.estadoPago,
-      p.fecha_creacion ? new Date(p.fecha_creacion).toLocaleDateString('es-UY') : '-',
-      p.fecha_entrega ? new Date(p.fecha_entrega).toLocaleDateString('es-UY') : '-',
-    ]),
+  public datosClientePdf = computed<PdfDatoCabecera[]>(() => {
+    const c = this.cliente();
+    if (!c) return [];
+    return [
+      { etiqueta: 'ID Cliente', valor: `#${c.id_cliente}` },
+      { etiqueta: 'Nombre', valor: c.nombre },
+      { etiqueta: 'Usuario', valor: `@${c.username}` },
+      { etiqueta: 'Email', valor: c.email },
+      { etiqueta: 'Teléfono', valor: c.telefono },
+      { etiqueta: 'Saldo actual', valor: `$${c.saldo}` },
+      {
+        etiqueta: 'Último pedido',
+        valor: c.ultimo_pedido ? new Date(c.ultimo_pedido).toLocaleString('es-UY') : 'Sin pedidos',
+      },
+      {
+        etiqueta: 'Último pago',
+        valor: c.ultimo_pago ? new Date(c.ultimo_pago).toLocaleString('es-UY') : 'Sin pagos',
+      },
+    ];
+  });
+
+  public filasHistorialPagosPdf = computed<(string | number)[][]>(() =>
+    this.pedidos().flatMap((pedido) =>
+      pedido.pagos.map((pago) => [
+        `#${pago.numero_pago}`,
+        pago.fecha ? new Date(pago.fecha).toLocaleDateString('es-UY') : '-',
+        `$${pago.importe}`,
+        pago.metodo_pago,
+        `#${pago.id_usuario}`,
+        `#${pedido.id_pedido}`,
+        pedido.estado,
+        `$${pedido.importe}`,
+        pedido.fecha_entrega ? new Date(pedido.fecha_entrega).toLocaleDateString('es-UY') : '-',
+        pedido.estadoPago,
+      ]),
+    ),
   );
 
   constructor() {
@@ -92,14 +122,14 @@ export class ClientesVerPage implements ViewWillEnter {
 
         const pedidosConDetalle = await Promise.all(
           pedidosCliente.map(async (p): Promise<PedidoConPago> => {
-            let totalPagado = 0;
+            let pagos: Pago[] = [];
             try {
-              const pagos = await this.pagosService.getByPedido(String(p.id_pedido));
-              totalPagado = pagos.reduce((acc, pago) => acc + Number(pago.importe), 0);
+              pagos = await this.pagosService.getByPedido(String(p.id_pedido));
             } catch {
-              totalPagado = 0;
+              pagos = [];
             }
 
+            const totalPagado = pagos.reduce((acc, pago) => acc + Number(pago.importe), 0);
             const importeTotal = Number(p.importe) || 0;
             const deudor = Math.max(0, importeTotal - totalPagado);
             const estadoPago: 'IMPAGO' | 'PAGO PARCIAL' | 'PAGADO' =
@@ -109,6 +139,7 @@ export class ClientesVerPage implements ViewWillEnter {
               ...p,
               deudor,
               estadoPago,
+              pagos,
             };
           }),
         );

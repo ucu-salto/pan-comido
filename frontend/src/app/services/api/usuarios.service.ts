@@ -41,4 +41,14 @@ export class UsuariosService implements BaseApi<Usuario> {
     await firstValueFrom(this.httpClient.patch(url, { activo }));
     return true;
   }
+
+  async restablecerPassword(id: number, password: string): Promise<void> {
+    const url = `${this.baseUrl}/${id}/password`;
+    await firstValueFrom(this.httpClient.put<void>(url, { password }));
+  }
+
+  async revocarSesiones(id: number): Promise<void> {
+    const url = `${this.baseUrl}/${id}/sesiones`;
+    await firstValueFrom(this.httpClient.delete<void>(url));
+  }
 }

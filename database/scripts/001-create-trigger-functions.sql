@@ -28,25 +28,16 @@ DECLARE
     v_fecha DATE := NEW.fecha_entrega::date;   -- fecha_entrega es TIMESTAMP, produccion.fecha es DATE
     v_id_produccion INTEGER;
 BEGIN
-    IF TG_OP = 'INSERT' THEN
-        IF NEW.id_produccion IS NOT NULL
-           AND NOT EXISTS (SELECT 1 FROM produccion WHERE id_produccion = NEW.id_produccion) THEN
-            RAISE EXCEPTION 'La produccion % no existe', NEW.id_produccion
-                USING ERRCODE = 'foreign_key_violation';
-        END IF;
-    ELSE
-        -- UPDATE: sin id_produccion se mantiene la actual, y un cambio explicito se respeta
-        IF NEW.id_produccion IS NULL THEN
-            NEW.id_produccion := OLD.id_produccion;
-        END IF;
-        IF NEW.id_produccion IS DISTINCT FROM OLD.id_produccion
-           OR v_fecha = OLD.fecha_entrega::date THEN
-            RETURN NEW;
-        END IF;
+    -- Si se actualiza el pedido y no cambia la fecha,
+    -- se mantiene la producción actual
+    IF TG_OP = 'UPDATE'
+       AND v_fecha = OLD.fecha_entrega::date THEN
+        NEW.id_produccion := OLD.id_produccion;
+        RETURN NEW;
     END IF;
 
-    -- Primero la produccion del dia de entrega (fecha DESC) y si no hay, la del dia anterior.
-    -- Si hubiera varias abiertas el mismo dia se usa la de menor id.
+    -- Buscar la producción abierta del día de entrega
+    -- o, si no existe, la del día anterior
     SELECT id_produccion INTO v_id_produccion
     FROM produccion
     WHERE fecha IN (v_fecha, v_fecha - 1)
@@ -90,7 +81,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 3) Cuando todos los productos de un pedido estan prontos, el pedido pasa a LISTO.
+-- 3) Cuando todos los productos de un pedido estan envasados, el pedido pasa a LISTO.
 --    Solo pasa si estaba en ELABORACION (un pedido INGRESADO no salta a LISTO).
 CREATE OR REPLACE FUNCTION fn_pedido_a_listo()
 RETURNS TRIGGER AS $$
@@ -98,7 +89,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pedido_productos
         WHERE id_pedido = NEW.id_pedido
-          AND NOT pronto
+          AND NOT envasado
     ) THEN
         UPDATE pedidos SET estado = 'LISTO'
         WHERE id_pedido = NEW.id_pedido

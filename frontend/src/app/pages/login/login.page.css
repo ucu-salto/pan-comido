@@ -1,0 +1,22 @@
+/* Centra la tarjeta y sirve de referencia para el logo de fondo */
+.login {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+}
+
+.login-fondo {
+  position: absolute;
+  /* Grande para que la tarjeta no tape "Pan Comido" ni "Panadería" */
+  width: min(45rem, 100%, 95vh);
+  opacity: 0.3;
+}
+
+/* position: relative deja la tarjeta por encima del logo */
+.login ion-card {
+  position: relative;
+  width: 100%;
+  max-width: 20rem;
+}

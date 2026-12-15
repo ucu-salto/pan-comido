@@ -33,7 +33,9 @@ function encabezadoAdmin(app: Awaited<ReturnType<typeof build>>) {
 }
 
 async function crearCliente(t: TestContext): Promise<Cliente> {
-  const cliente = await clientesRepository.create(datosCliente());
+  const creado = await clientesRepository.create(datosCliente());
+  const { pin_inicial, ...cliente } = creado;
+  void pin_inicial;
   t.after(async () => {
     await clientesRepository.delete(cliente.id_cliente);
   });
@@ -44,12 +46,18 @@ test("GET /clientes lista los clientes del repositorio", async (t) => {
   const app = await build(t);
   const clienteCreado = await crearCliente(t);
 
-  const res = await app.inject({ url: "/clientes" });
+  const res = await app.inject({
+    url: "/clientes",
+    headers: encabezadoAdmin(app),
+  });
+
   const clientes: Cliente[] = JSON.parse(res.payload);
 
   assert.equal(res.statusCode, 200);
   assert.deepStrictEqual(
-    clientes.find((cliente) => cliente.id_cliente === clienteCreado.id_cliente),
+    clientes.find(
+      (cliente) => cliente.id_cliente === clienteCreado.id_cliente,
+    ),
     clienteCreado,
   );
 });
@@ -60,8 +68,12 @@ test("GET /clientes/:id_cliente encuentra y rechaza clientes inexistentes", asyn
 
   const encontrado = await app.inject({
     url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
   });
-  const inexistente = await app.inject({ url: "/clientes/2000000000" });
+  const inexistente = await app.inject({
+    url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
+  });
 
   assert.equal(encontrado.statusCode, 200);
   assert.deepStrictEqual(JSON.parse(encontrado.payload), cliente);
@@ -112,7 +124,10 @@ test("POST /clientes crea un cliente", async (t) => {
   assert.ok(
     await authRepository.telefonoLogin(cliente.telefono, cliente.pin_inicial),
   );
-  const obtenido = await app.inject({ url: `/clientes/${cliente.id_cliente}` });
+  const obtenido = await app.inject({
+    url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
+  });
   assert.equal("pin_inicial" in JSON.parse(obtenido.payload), false);
 });
 
@@ -196,11 +211,13 @@ test("PUT /clientes/:id_cliente modifica y rechaza clientes inexistentes", async
   const actualizado = await app.inject({
     method: "PUT",
     url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
     payload: entrada,
   });
   const inexistente = await app.inject({
     method: "PUT",
     url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
     payload: entrada,
   });
 
@@ -218,11 +235,13 @@ test("PATCH /clientes/:id_cliente modifica parcialmente y rechaza clientes inexi
   const actualizado = await app.inject({
     method: "PATCH",
     url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
     payload: { nombre },
   });
   const inexistente = await app.inject({
     method: "PATCH",
     url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
     payload: { nombre },
   });
 
@@ -244,6 +263,7 @@ test("DELETE /clientes/:id_cliente desactiva y rechaza clientes inexistentes", a
   const inexistente = await app.inject({
     method: "DELETE",
     url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
   });
   const clienteDesactivado = await clientesRepository.getById(
     cliente.id_cliente,

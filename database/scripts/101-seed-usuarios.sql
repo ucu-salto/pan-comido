@@ -25,3 +25,16 @@ INSERT INTO credenciales (id_usuario, password_hash)
 SELECT id_usuario, crypt('5678', gen_salt('bf'))
 FROM usuarios
 ;
+
+-- Mostrador: cliente que recibe los pedidos cancelados despues de iniciada la produccion
+-- (se conservan sus productos para vender en mostrador).
+-- Va despues de las credenciales a proposito: no es una persona, no tiene contraseña ni inicia sesion.
+WITH mostrador AS (
+    INSERT INTO usuarios (username, nombre, email, rol)
+    VALUES ('mostrador', 'Mostrador', 'mostrador@example.com', 'CLIENTE')
+    RETURNING id_usuario
+)
+INSERT INTO clientes (id_cliente, telefono)
+SELECT id_usuario, '000000000'
+FROM mostrador
+;

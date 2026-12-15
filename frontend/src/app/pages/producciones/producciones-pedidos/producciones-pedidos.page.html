@@ -4,9 +4,9 @@
   <!-- Resumen de bandejas -->
   <ion-card color="light">
     <ion-card-content>
-      <h2>Progreso de horneado</h2>
+      <h2>Progreso de envasado</h2>
       <p>
-        <strong>Bandejas listas:</strong> {{ bandejasListas() }} de {{ totalBandejas() }}
+        <strong>Bandejas envasadas:</strong> {{ bandejasListas() }} de {{ totalBandejas() }}
       </p>
     </ion-card-content>
   </ion-card>
@@ -37,14 +37,16 @@
                     {{ producto.cantidad }} {{ producto.cantidad === 1 ? 'unidad' : 'unidades' }}
                   </ion-text>
 
-                  @if (producto.pronto) {
-                    <ion-text slot="end" color="success">Listo</ion-text>
+                  @if (producto.envasado) {
+                    <ion-text slot="end" color="success">Envasado</ion-text>
+                  } @else if (!producto.horneado) {
+                    <ion-text slot="end" color="medium">Pendiente de horneado</ion-text>
                   } @else {
                     <ion-button
                       slot="end"
                       color="success"
                       (click)="marcarProductoListo(pedido.id_pedido, producto.id_producto)">
-                      Marcar como listo
+                      Marcar envasado
                     </ion-button>
                   }
                 </ion-item>
@@ -58,11 +60,6 @@
     }
   }
 
-    @if (!produccionResource.value()?.fecha_fin) {
-    <ion-button expand="block" color="danger" class="ion-margin-top" (click)="confirmarAbortar()">
-      Abortar producción
-    </ion-button>
-  }
 
   <ion-button expand="block" color="primary" (click)="volver()">Volver</ion-button>
 </ion-content>

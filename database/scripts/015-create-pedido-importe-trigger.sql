@@ -1,7 +1,6 @@
 -- Recalcula pedidos.importe cuando cambia una fila de pedido_productos.
 -- Solo toca el/los pedidos de la fila que se inserto, modifico o borro.
--- El saldo lo actualiza solo el trigger de 012-create-pedido-saldo-trigger.sql
--- (AFTER UPDATE OF importe ON pedidos).
+-- El saldo se calcula automaticamente con la columna generada de pedidos.
 CREATE OR REPLACE FUNCTION fn_recalcular_importe_pedido()
 RETURNS TRIGGER AS $$
 BEGIN

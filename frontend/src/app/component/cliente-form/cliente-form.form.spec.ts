@@ -1,14 +1,13 @@
-import type { ComponentFixture} from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-
-import { ClienteFormForm } from './cliente-form.form';
+import { ClienteFormComponent } from './cliente-form.form';
 
 describe('ClienteFormForm', () => {
-  let component: ClienteFormForm;
-  let fixture: ComponentFixture<ClienteFormForm>;
+  let component: ClienteFormComponent;
+  let fixture: ComponentFixture<ClienteFormComponent>;
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ClienteFormForm);
+    fixture = TestBed.createComponent(ClienteFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

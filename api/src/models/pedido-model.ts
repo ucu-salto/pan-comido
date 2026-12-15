@@ -8,7 +8,8 @@ export const PedidoProducto = Type.Object({
   peso_unitario: Type.Integer(),
   precio_unitario: Type.Number(),
   importe: Type.Number(),
-  pronto: Type.Boolean(),
+  envasado: Type.Boolean(),
+  horneado: Type.Boolean(),
 });
 export type PedidoProducto = Type.Static<typeof PedidoProducto>;
 
@@ -30,9 +31,6 @@ export type Pedido = Type.Static<typeof Pedido>;
 
 export const PedidoInput = Type.Object({
   id_cliente: Type.Integer(),
-  // Opcional: un trigger de la base la asigna segun fecha_entrega (la produccion abierta
-  // de ese dia o, si no hay, la del dia anterior). Si viene, se ignora.
-  id_produccion: Type.Optional(Type.Integer()),
   fecha_entrega: Type.String({ minLength: 1 }),
   notas: Type.Optional(Type.String()),
   productos: Type.Array(
@@ -67,8 +65,9 @@ export const PedidoProductoParams = Type.Object({
   id_pedido: Type.Integer(),
   id_producto: Type.Integer(),
 });
-export const PedidoProductoProntoInput = Type.Object({
-  pronto: Type.Boolean(),
+
+export const PedidoProductoEnvasadoInput = Type.Object({
+  envasado: Type.Boolean(),
 });
 
 // GET /pedidos?estado=&fecha=&id_cliente=   (los tres son opcionales)

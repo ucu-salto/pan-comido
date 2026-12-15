@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonCard, IonCardContent, IonContent, IonTitle } from '@ionic/angular';
+import { IonCard, IonCardContent, IonContent, IonText, IonTitle } from '@ionic/angular';
 import type { Pedido, PedidoInput } from '../../../models/pedidos-models';
 import { PedidoFormForm } from '../../../component/pedido-form/pedido-form.form';
 import { PedidosService } from '../../../services/api/pedidos.service';
@@ -11,7 +11,7 @@ import { NOTIFICATION_TYPES } from '../../../models/notifications';
   selector: 'app-pedidos-editar',
   templateUrl: './pedidos-editar.page.html',
   styleUrls: ['./pedidos-editar.page.scss'],
-  imports: [IonContent, PedidoFormForm, IonTitle],
+  imports: [IonContent, PedidoFormForm, IonText, IonTitle],
 })
 export class PedidosEditarPage {
   public id_pedido = input.required<number>();
@@ -44,7 +44,14 @@ export class PedidosEditarPage {
     return this.convertirPedido(pedido);
   });
 
+  public idProduccionInicial = computed(() => this.pedidoResource.value()?.id_produccion ?? null);
+
   public async actualizarPedido(pedido: PedidoInput): Promise<void> {
+    if (this.pedidoResource.value()?.estado !== 'INGRESADO') {
+      this.errorService.addNotification(NOTIFICATION_TYPES.ERROR, 'Solo se pueden editar pedidos en estado INGRESADO');
+      return;
+    }
+
     try {
       const actualizado = await this.pedidosService.update(this.id_pedido(), pedido);
       if (!actualizado) {

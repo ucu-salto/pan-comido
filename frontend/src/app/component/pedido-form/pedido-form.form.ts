@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
-import { DatePipe, Location } from '@angular/common';
+import { Location } from '@angular/common';
 import {
   IonButton,
   IonCard,
@@ -18,11 +18,21 @@ import {
 } from '@ionic/angular';
 import type { PedidoInput } from '../../models/pedidos-models';
 import { ClientesService } from '../../services/api/services/api/clientes.service';
-import { ProductosService } from '../../services/api/productos.service';
+import { ProduccionPedidosService } from '../../services/api/produccion-pedido.service';
 import { ProduccionesService } from '../../services/api/producciones.service';
 import { ErrorService } from '../../services/notification/error.service';
 import { NOTIFICATION_TYPES } from '../../models/notifications';
 import { RouterLink } from '@angular/router';
+
+function fechaDiaAnterior(fecha: string): string | undefined {
+  const fechaAnterior = new Date(`${fecha}T00:00:00Z`);
+  if (Number.isNaN(fechaAnterior.getTime()) || fechaAnterior.toISOString().slice(0, 10) !== fecha) {
+    return undefined;
+  }
+
+  fechaAnterior.setUTCDate(fechaAnterior.getUTCDate() - 1);
+  return fechaAnterior.toISOString().slice(0, 10);
+}
 
 @Component({
   selector: 'app-pedido-form',
@@ -46,7 +56,7 @@ import { RouterLink } from '@angular/router';
 })
 export class PedidoFormForm {
   private clientesService = inject(ClientesService);
-  private productosService = inject(ProductosService);
+  private produccionPedidosService = inject(ProduccionPedidosService);
   private produccionesService = inject(ProduccionesService);
   private errorService = inject(ErrorService);
   private locationService = inject(Location);
@@ -81,6 +91,7 @@ export class PedidoFormForm {
   public ocultarCliente = input(false);
 
   public restringirFechasProduccion = input(false);
+  public idProduccionInicial = input<number | null>(null);
 
   public guardar = output<PedidoInput>();
   public cancelar = output<void>();
@@ -89,12 +100,15 @@ export class PedidoFormForm {
     loader: async () => this.clientesService.getAll(),
   });
 
-  public productosResource = resource({
-    loader: async () => this.productosService.getAll(),
-  });
-
   public produccionesResource = resource({
     loader: async () => this.produccionesService.getAll(),
+  });
+
+  public idProduccionSeleccionada = computed(() => this.obtenerIdProduccionParaFecha(this.pedidoModel().fecha_entrega));
+
+  public productosProduccionResource = resource({
+    params: () => this.idProduccionSeleccionada(),
+    loader: async ({ params: idProduccion }) => this.produccionPedidosService.getProductosActivos(idProduccion),
   });
 
   public fechasProduccionAbiertas = computed(
@@ -116,12 +130,38 @@ export class PedidoFormForm {
   });
 
   public totalEstimado = computed(() => {
-    const productosDisponibles = this.productosResource.value() ?? [];
+    const productosDisponibles = this.productosProduccionResource.value() ?? [];
     return this.pedidoModel().productos.reduce((total, linea) => {
       const producto = productosDisponibles.find((item) => item.id_producto === linea.id_producto);
       return total + (producto?.precio_unitario ?? 0) * linea.cantidad;
     }, 0);
   });
+
+  private obtenerIdProduccionParaFecha(fechaEntrega: string): number | undefined {
+    const fecha = fechaEntrega.slice(0, 10);
+    if (!fecha) {
+      return undefined;
+    }
+
+    const idProduccionInicial = this.idProduccionInicial();
+    if (idProduccionInicial !== null && fecha === this.pedidoInicial().fecha_entrega.slice(0, 10)) {
+      return idProduccionInicial;
+    }
+
+    const producciones = this.produccionesResource.value() ?? [];
+    const buscarProduccionAbierta = (fechaProduccion: string) =>
+      producciones
+        .filter((produccion) => produccion.abierta && produccion.fecha.slice(0, 10) === fechaProduccion)
+        .sort((a, b) => a.id_produccion - b.id_produccion)[0]?.id_produccion;
+
+    const idProduccionMismoDia = buscarProduccionAbierta(fecha);
+    if (idProduccionMismoDia !== undefined) {
+      return idProduccionMismoDia;
+    }
+
+    const fechaAnterior = fechaDiaAnterior(fecha);
+    return fechaAnterior ? buscarProduccionAbierta(fechaAnterior) : undefined;
+  }
 
   public cantidadProducto(idProducto: number): number {
     return this.pedidoModel().productos.find((linea) => linea.id_producto === idProducto)?.cantidad ?? 0;
@@ -220,10 +260,24 @@ export class PedidoFormForm {
   }
 
   public actualizarFechaEntrega(valor: string | string[] | null | undefined): void {
+    const fechaEntrega = typeof valor === 'string' ? valor : '';
+    const idProduccionAnterior = this.idProduccionSeleccionada();
+    const idProduccionNueva = this.obtenerIdProduccionParaFecha(fechaEntrega);
+    const cambioProduccion = idProduccionAnterior !== idProduccionNueva;
+    const teniaProductos = this.pedidoModel().productos.length > 0;
+
     this.pedidoModel.update((pedido) => ({
       ...pedido,
-      fecha_entrega: typeof valor === 'string' ? valor : '',
+      fecha_entrega: fechaEntrega,
+      productos: cambioProduccion ? [] : pedido.productos,
     }));
+
+    if (cambioProduccion && teniaProductos) {
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.WARNING,
+        'Cambió la producción asociada; seleccioná nuevamente los productos',
+      );
+    }
   }
 
   public enviar(event: SubmitEvent): void {
@@ -251,6 +305,17 @@ export class PedidoFormForm {
 
     if (pedido.productos.length === 0) {
       this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Agregá al menos un producto al pedido');
+      return;
+    }
+
+    const productosAsociados = new Set(
+      (this.productosProduccionResource.value() ?? []).map((producto) => producto.id_producto),
+    );
+    if (pedido.productos.some((producto) => !productosAsociados.has(producto.id_producto))) {
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.WARNING,
+        'Hay productos que no están asociados a la producción seleccionada. Volvé a seleccionarlos.',
+      );
       return;
     }
 

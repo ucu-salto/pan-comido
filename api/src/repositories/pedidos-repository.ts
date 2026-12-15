@@ -6,6 +6,7 @@
 // - `create`, `update`, `delete`: usan transacción (`BEGIN`, `COMMIT`, `ROLLBACK`) porque tocan dos tablas. Si algo falla a mitad, no queda un pedido a medias.
 // - `update` reemplaza todas las líneas: borra las anteriores y reinserta las nuevas.
 // - `delete` se niega si el pedido tiene pagos (hay una FK), y respeta RNF-02: un pedido con pagos no debe desaparecer.
+// - `eliminar` es lo que usa `DELETE /pedidos/:id`: borra si la produccion esta abierta; si ya inicio, cancela el pedido y lo pasa al cliente Mostrador.
 
 import type { PoolClient } from "pg";
 import { myPool } from "../db/database.ts";
@@ -20,6 +21,55 @@ function errorHttp(status: number, mensaje: string) {
   const error: any = new Error(mensaje);
   error.status = status;
   return error;
+}
+
+// Usuario/cliente que recibe los pedidos cancelados despues de iniciada la produccion.
+// Existe en los datos de prueba; si falta (base nueva sin seed) se crea sin credenciales.
+export const USERNAME_MOSTRADOR = "mostrador";
+
+async function obtenerIdMostrador(client: PoolClient): Promise<number> {
+  const existe = await client.query(
+    "SELECT id_usuario FROM usuarios WHERE username = $1",
+    [USERNAME_MOSTRADOR],
+  );
+  if (existe.rows.length > 0) {
+    return existe.rows[0].id_usuario;
+  }
+  const usuario = await client.query(
+    `INSERT INTO usuarios (username, nombre, email, rol)
+     VALUES ($1, 'Mostrador', 'mostrador@example.com', 'CLIENTE')
+     RETURNING id_usuario`,
+    [USERNAME_MOSTRADOR],
+  );
+  const id = usuario.rows[0].id_usuario;
+  await client.query(
+    "INSERT INTO clientes (id_cliente, telefono) VALUES ($1, '000000000')",
+    [id],
+  );
+  return id;
+}
+
+async function verificarSinPagos(client: PoolClient, id_pedido: number) {
+  const pagos = await client.query("SELECT 1 FROM pagos WHERE id_pedido = $1", [
+    id_pedido,
+  ]);
+  if (pagos.rows.length > 0) {
+    throw errorHttp(409, "El pedido tiene pagos y no se puede eliminar");
+  }
+}
+
+async function borrarPedido(
+  client: PoolClient,
+  id_pedido: number,
+): Promise<boolean> {
+  await verificarSinPagos(client, id_pedido);
+  await client.query("DELETE FROM pedido_productos WHERE id_pedido = $1", [
+    id_pedido,
+  ]);
+  const res = await client.query("DELETE FROM pedidos WHERE id_pedido = $1", [
+    id_pedido,
+  ]);
+  return res.rowCount !== null && res.rowCount > 0;
 }
 
 function armarPedido(fila: any, lineas: any[]): Pedido {
@@ -42,7 +92,8 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
       peso_unitario: l.peso_unitario,
       precio_unitario: Number(l.precio_unitario),
       importe: Number(l.importe),
-      pronto: l.pronto,
+      envasado: l.envasado,
+      horneado: l.horneado,
     })),
   };
 }
@@ -134,7 +185,12 @@ export const pedidosRepository = {
     );
     const ids = pedidos.rows.map((p) => p.id_pedido);
     const lineas = await myPool.query(
-      "SELECT * FROM pedido_productos WHERE id_pedido = ANY($1)",
+      `SELECT pp.*, (prp.fecha_horneado IS NOT NULL) AS horneado
+         FROM pedido_productos pp
+         JOIN produccion_productos prp
+           ON prp.id_produccion = pp.id_produccion
+          AND prp.id_producto = pp.id_producto
+        WHERE pp.id_pedido = ANY($1)`,
       [ids],
     );
     return pedidos.rows.map((p) =>
@@ -154,7 +210,12 @@ export const pedidosRepository = {
       return null;
     }
     const lineas = await myPool.query(
-      "SELECT * FROM pedido_productos WHERE id_pedido = $1",
+      `SELECT pp.*, (prp.fecha_horneado IS NOT NULL) AS horneado
+         FROM pedido_productos pp
+         JOIN produccion_productos prp
+           ON prp.id_produccion = pp.id_produccion
+          AND prp.id_producto = pp.id_producto
+        WHERE pp.id_pedido = $1`,
       [id_pedido],
     );
     return armarPedido(pedido.rows[0], lineas.rows);
@@ -173,7 +234,12 @@ export const pedidosRepository = {
     const ids = pedidos.rows.map((p) => p.id_pedido);
 
     const lineas = await myPool.query(
-      "SELECT * FROM pedido_productos WHERE id_pedido = ANY($1)",
+      `SELECT pp.*, (prp.fecha_horneado IS NOT NULL) AS horneado
+         FROM pedido_productos pp
+         JOIN produccion_productos prp
+           ON prp.id_produccion = pp.id_produccion
+          AND prp.id_producto = pp.id_producto
+        WHERE pp.id_pedido = ANY($1)`,
       [ids],
     );
 
@@ -191,13 +257,8 @@ export const pedidosRepository = {
     try {
       await client.query("BEGIN");
       const res = await client.query(
-        "INSERT INTO pedidos (id_cliente, id_produccion, fecha_entrega, notas) VALUES ($1, $2, $3, $4) RETURNING id_pedido",
-        [
-          datos.id_cliente,
-          datos.id_produccion,
-          datos.fecha_entrega,
-          datos.notas ?? null,
-        ],
+        "INSERT INTO pedidos (id_cliente, fecha_entrega, notas) VALUES ($1, $2, $3) RETURNING id_pedido",
+        [datos.id_cliente, datos.fecha_entrega, datos.notas ?? null],
       );
       id_pedido = res.rows[0].id_pedido;
       await insertarLineas(client, id_pedido, datos.productos);
@@ -213,26 +274,54 @@ export const pedidosRepository = {
 
   async update(id_pedido: number, datos: PedidoInput): Promise<Pedido | null> {
     const client = await myPool.connect();
+
     try {
       await client.query("BEGIN");
-      const res = await client.query(
-        "UPDATE pedidos SET id_cliente = $2, id_produccion = COALESCE($3, id_produccion), fecha_entrega = $4, notas = $5 WHERE id_pedido = $1",
-        [
-          id_pedido,
-          datos.id_cliente,
-          datos.id_produccion,
-          datos.fecha_entrega,
-          datos.notas ?? null,
-        ],
+
+      // Verificar que el pedido pertenezca a una producción abierta
+      const produccion = await client.query(
+        `SELECT pr.abierta
+         FROM pedidos p
+         JOIN produccion pr ON pr.id_produccion = p.id_produccion
+         WHERE p.id_pedido = $1
+         FOR UPDATE OF p, pr`,
+        [id_pedido],
       );
+
+      if (produccion.rows.length === 0) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+
+      if (!produccion.rows[0].abierta) {
+        throw errorHttp(
+          409,
+          "No se puede modificar un pedido cuya producción ya comenzó",
+        );
+      }
+
+      // Actualizar los datos del pedido
+      const res = await client.query(
+        `UPDATE pedidos
+         SET id_cliente = $2,
+           fecha_entrega = $3,
+           notas = $4
+         WHERE id_pedido = $1`,
+        [id_pedido, datos.id_cliente, datos.fecha_entrega, datos.notas ?? null],
+      );
+
       if (res.rowCount === 0) {
         await client.query("ROLLBACK");
         return null;
       }
+
+      // Reemplazar los productos del pedido
       await client.query("DELETE FROM pedido_productos WHERE id_pedido = $1", [
         id_pedido,
       ]);
+
       await insertarLineas(client, id_pedido, datos.productos);
+
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");
@@ -240,40 +329,18 @@ export const pedidosRepository = {
     } finally {
       client.release();
     }
+
     return await pedidosRepository.getById(id_pedido);
   },
 
+  // Borra el pedido y sus lineas. No si tiene pagos (RNF-02).
   async delete(id_pedido: number): Promise<boolean> {
     const client = await myPool.connect();
     try {
       await client.query("BEGIN");
-      // Solo se elimina un pedido INGRESADO. Los demas se cancelan (PATCH estado)
-      const actual = await client.query(
-        "SELECT estado FROM pedidos WHERE id_pedido = $1",
-        [id_pedido],
-      );
-      if (actual.rows.length > 0 && actual.rows[0].estado !== "INGRESADO") {
-        throw errorHttp(
-          409,
-          "Solo se puede eliminar un pedido INGRESADO, los demas se cancelan",
-        );
-      }
-      const pagos = await client.query(
-        "SELECT 1 FROM pagos WHERE id_pedido = $1",
-        [id_pedido],
-      );
-      if (pagos.rows.length > 0) {
-        throw errorHttp(409, "El pedido tiene pagos y no se puede eliminar");
-      }
-      await client.query("DELETE FROM pedido_productos WHERE id_pedido = $1", [
-        id_pedido,
-      ]);
-      const res = await client.query(
-        "DELETE FROM pedidos WHERE id_pedido = $1",
-        [id_pedido],
-      );
+      const borrado = await borrarPedido(client, id_pedido);
       await client.query("COMMIT");
-      return res.rowCount !== null && res.rowCount > 0;
+      return borrado;
     } catch (error) {
       await client.query("ROLLBACK");
       throw error;
@@ -282,9 +349,66 @@ export const pedidosRepository = {
     }
   },
 
+  // Eliminar un pedido segun el estado de su produccion:
+  // - produccion abierta (sin fecha_inicio): se borra el pedido y sus lineas -> "ELIMINADO".
+  // - produccion iniciada: no se borra. Pasa a CANCELADO y al cliente Mostrador, conservando
+  //   productos y cantidades (quedan para vender en mostrador) -> "CANCELADO".
+  // Devuelve null si el pedido no existe.
+  async eliminar(
+    id_pedido: number,
+  ): Promise<{ accion: "ELIMINADO" | "CANCELADO"; pedido?: Pedido } | null> {
+    const client = await myPool.connect();
+    try {
+      await client.query("BEGIN");
+      const actual = await client.query(
+        `SELECT p.estado, pr.abierta
+         FROM pedidos p
+         JOIN produccion pr ON pr.id_produccion = p.id_produccion
+         WHERE p.id_pedido = $1
+         FOR UPDATE OF p`,
+        [id_pedido],
+      );
+      if (actual.rows.length === 0) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+
+      if (actual.rows[0].abierta) {
+        await borrarPedido(client, id_pedido);
+        await client.query("COMMIT");
+        return { accion: "ELIMINADO" };
+      }
+
+      if (actual.rows[0].estado === "ENTREGADO") {
+        throw errorHttp(
+          409,
+          "Un pedido ENTREGADO no se puede eliminar ni cancelar",
+        );
+      }
+      await verificarSinPagos(client, id_pedido);
+      const id_mostrador = await obtenerIdMostrador(client);
+      await client.query(
+        `UPDATE pedidos
+         SET estado = 'CANCELADO', id_cliente = $2, fecha_entregado = NULL
+         WHERE id_pedido = $1`,
+        [id_pedido, id_mostrador],
+      );
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    return {
+      accion: "CANCELADO",
+      pedido: (await pedidosRepository.getById(id_pedido))!,
+    };
+  },
+
   // Cambia el estado del pedido. Al pasar a ENTREGADO guarda la fecha, al salir de ENTREGADO la borra.
   // La ruta ya chequeo que el pedido existe y que el cambio esta permitido.
-  // Si vuelve a ELABORACION, todos sus productos quedan como no prontos.
+  // Si vuelve a ELABORACION, todos sus productos quedan como no envasados.
   async cambiarEstado(id_pedido: number, estado: string): Promise<Pedido> {
     const client = await myPool.connect();
 
@@ -305,7 +429,7 @@ export const pedidosRepository = {
       if (estado === "ELABORACION") {
         await client.query(
           `UPDATE pedido_productos
-           SET pronto = false
+           SET envasado = false
            WHERE id_pedido = $1`,
           [id_pedido],
         );
@@ -320,81 +444,5 @@ export const pedidosRepository = {
     }
 
     return (await pedidosRepository.getById(id_pedido))!;
-  },
-
-  // Marca o desmarca un producto del pedido como pronto. Devuelve false si el pedido no tiene ese producto.
-  // Al marcar, el trigger de la base pasa el pedido a LISTO si ya estan todos prontos.
-  // Al desmarcar, si el pedido estaba LISTO vuelve a ELABORACION.
-  async marcarProducto(
-    id_produccion: number,
-    id_pedido: number,
-    id_producto: number,
-    pronto: boolean,
-  ): Promise<boolean> {
-    // Verifica que la producción exista y esté abierta
-    const produccion = await myPool.query(
-      `SELECT abierta
-       FROM produccion
-       WHERE id_produccion = $1`,
-      [id_produccion],
-    );
-
-    if (produccion.rows.length === 0) {
-      throw errorHttp(404, "No se encontró la producción");
-    }
-
-    if (produccion.rows[0].abierta) {
-      throw errorHttp(
-        409,
-        "No se puede marcar el producto: la producción todavía está abierta",
-      );
-    }
-
-    // Verificar que el pedido pertenezca a la producción y esté en ELABORACION
-    const pedido = await myPool.query(
-      `SELECT estado
-     FROM pedidos
-     WHERE id_pedido = $1
-     AND id_produccion = $2`,
-      [id_pedido, id_produccion],
-    );
-
-    if (pedido.rows.length === 0) {
-      throw errorHttp(404, "No se encontró el pedido en la producción");
-    }
-
-    if (
-      (pronto && pedido.rows[0].estado !== "ELABORACION") ||
-      (!pronto && !["ELABORACION", "LISTO"].includes(pedido.rows[0].estado))
-    ) {
-      throw errorHttp(
-        409,
-        "No se puede modificar el producto en el estado actual del pedido",
-      );
-    }
-
-    // Actualiza el producto si pertenece al pedido y a la producción
-    const res = await myPool.query(
-      `UPDATE pedido_productos
-       SET pronto = $4
-       FROM pedidos
-       WHERE pedido_productos.id_pedido = $1
-       AND pedido_productos.id_producto = $2
-       AND pedidos.id_pedido = pedido_productos.id_pedido
-       AND pedidos.id_produccion = $3`,
-      [id_pedido, id_producto, id_produccion, pronto],
-    );
-
-    if (res.rowCount === 0) {
-      return false;
-    }
-
-    if (!pronto) {
-      await myPool.query(
-        "UPDATE pedidos SET estado = 'ELABORACION' WHERE id_pedido = $1 AND estado = 'LISTO'",
-        [id_pedido],
-      );
-    }
-    return true;
   },
 };

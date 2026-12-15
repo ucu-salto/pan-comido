@@ -37,6 +37,10 @@ export class PagosService {
     return firstValueFrom(this.http.post<Pago>(`${this.url}/${id_pedido}`, pago));
   }
 
+  createByCliente(id_cliente: string | number, pago: PagoInput): Promise<Pago[]> {
+    return firstValueFrom(this.http.post<Pago[]>(`/api/clientes/${id_cliente}/pagos`, pago));
+  }
+
   update(id_pedido: string | number, numero_pago: number, pago: PagoInput): Promise<Pago> {
     return firstValueFrom(this.http.put<Pago>(`${this.url}/${id_pedido}/${numero_pago}`, pago));
   }
