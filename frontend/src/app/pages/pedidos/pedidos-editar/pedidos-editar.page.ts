@@ -44,6 +44,8 @@ export class PedidosEditarPage {
     return this.convertirPedido(pedido);
   });
 
+  public idProduccionInicial = computed(() => this.pedidoResource.value()?.id_produccion ?? null);
+
   public async actualizarPedido(pedido: PedidoInput): Promise<void> {
     try {
       const actualizado = await this.pedidosService.update(this.id_pedido(), pedido);

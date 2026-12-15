@@ -53,11 +53,13 @@
                 </ion-col>
                 <ion-col size="auto">
                   <app-pdf-form
-                    [titulo]="'Pedidos de ' + c.nombre"
-                    [subtitulo]="'Total de pedidos: ' + pedidos().length"
-                    [columnas]="['Pedido', 'Estado', 'Deuda', 'Pago', 'Fecha del pedido', 'Fecha de entrega']"
-                    [filas]="filasPedidosPdf()"
-                    [nombreArchivo]="'pedidos-cliente-' + c.id_cliente"
+                    [titulo]="'Historial de pagos - ' + c.nombre"
+                    [subtitulo]="'Total de pagos registrados: ' + filasHistorialPagosPdf().length"
+                    [datosCabecera]="datosClientePdf()"
+                    [columnas]="['N° Pago', 'Fecha Pago', 'Importe', 'Método', 'Usuario', 'Pedido', 'Estado Ped.', 'Total Ped.', 'Entrega', 'Pago']"
+                    [filas]="filasHistorialPagosPdf()"
+                    [nombreArchivo]="'historial-pagos-cliente-' + c.id_cliente"
+                    textoBoton="Exportar historial de pagos"
                   />
                 </ion-col>
               </ion-row>

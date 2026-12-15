@@ -1,67 +1,174 @@
-<ion-content class="ion-padding">
-  
+<!-- VISTA NORMAL EN PANTALLA (OPTIMIZADA PARA MÓVIL CON PESTAÑAS) -->
+<ion-content class="ion-padding solo-pantalla">
   @if (produccion(); as p) {
     <ion-card>
       <ion-card-header>
-        <ion-card-title>Producción #{{ p.id_produccion }}</ion-card-title>
+        <ion-card-title>Producción #{{ p.numero }}</ion-card-title>
       </ion-card-header>
-            <!-- En la tarjeta principal de información de la producción -->
+
       <ion-card-content>
-        <p><strong>Fecha:</strong> {{ p.fecha | date:'dd/MM/yyyy' }}</p>
+        <p><strong>Fecha:</strong> {{ p.fecha | date:'dd/MM/yyyy':'UTC' }}</p>
         <p>
-          <strong>Fecha Inicio:</strong> 
+          <strong>Fecha Inicio:</strong>
           {{ p.fecha_inicio ? (p.fecha_inicio | date:'dd/MM/yyyy HH:mm') + ' hs' : 'Sin iniciar' }}
         </p>
         <p>
-          <strong>Fecha Fin:</strong> 
+          <strong>Fecha Fin:</strong>
           {{ p.fecha_fin ? (p.fecha_fin | date:'dd/MM/yyyy HH:mm') + ' hs' : 'Sin definir' }}
         </p>
         <p><strong>Estado:</strong> {{ obtenerEstado(p) }}</p>
-        <strong>Bandejas necesarias:</strong> {{ totalBandejas() }} {{ totalBandejas() === 1 ? 'bandeja' : 'bandejas' }}
+        <p>
+          <strong>Bandejas necesarias:</strong> {{ totalBandejas() }} {{ totalBandejas() === 1 ? 'bandeja' : 'bandejas' }}
+        </p>
+
+        @if (!esPanadero) {
+          <div class="ion-margin-top">
+            <ion-button color="dark" size="small" (click)="imprimirPlanilla()">
+              🖨️ IMPRIMIR / Guardar PDF
+            </ion-button>
+          </div>
+        }
       </ion-card-content>
-
     </ion-card>
-  
 
+    <!-- 2. Pestañas para navegar rápido sin scroll largo -->
+    <ion-segment [value]="vistaActiva" (ionChange)="cambiarVista($event)" class="ion-margin-vertical">
+      <ion-segment-button value="productos">
+        <ion-label>Productos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="ingredientes">
+        <ion-label>Ingredientes</ion-label>
+      </ion-segment-button>
+      @if (!esPanadero) {
+        <ion-segment-button value="pedidos">
+          <ion-label>Pedidos</ion-label>
+        </ion-segment-button>
+      }
+    </ion-segment>
 
-    
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Productos a Elaborar</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-list>
-          @for (prod of productosResource.value(); track prod.id_producto) {
-            <ion-item>
-              <ion-label>{{ prod.nombre }}</ion-label>
-              <ion-note slot="end">{{ prod.cantidad }} un.</ion-note>
-            </ion-item>
+    <!-- 3. Contenido dinámico según la pestaña seleccionada -->
+    @if (vistaActiva === 'productos') {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Productos a Elaborar</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            @for (prod of productosResource.value(); track prod.id_producto) {
+              <ion-item>
+                <ion-label>{{ prod.nombre }}</ion-label>
+                <ion-note slot="end">{{ prod.cantidad }} un.</ion-note>
+              </ion-item>
+            } @empty {
+              <p>No hay productos asociados a esta producción.</p>
+            }
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    @if (vistaActiva === 'ingredientes') {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Ingredientes Necesarios</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            @for (ing of ingredientesResource.value(); track ing.id_ingrediente) {
+              <ion-item>
+                <ion-label>{{ ing.nombre }}</ion-label>
+                <ion-note slot="end">{{ formatearCantidad(ing.cantidad) }}</ion-note>
+              </ion-item>
+            } @empty {
+              <p>No hay ingredientes calculados.</p>
+            }
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    @if (vistaActiva === 'pedidos' && !esPanadero) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Pedidos Asociados</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @for (pedido of pedidosPorCliente(); track pedido.id_pedido) {
+            <div class="ion-margin-bottom">
+              <h3><strong>{{ pedido.nombre_cliente }}</strong> (Pedido #{{ pedido.id_pedido }})</h3>
+              <ion-list>
+                @for (item of pedido.productos; track item.nombre_producto) {
+                  <ion-item>
+                    <ion-label>{{ item.nombre_producto }}</ion-label>
+                    <ion-note slot="end">{{ item.cantidad }} un.</ion-note>
+                  </ion-item>
+                }
+              </ion-list>
+            </div>
           } @empty {
-            <p>No hay productos asociados a esta producción.</p>
+            <p>No hay pedidos asociados a esta producción.</p>
           }
-        </ion-list>
-      </ion-card-content>
-    </ion-card>
-
-    
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Ingredientes Necesarios</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-list>
-          @for (ing of ingredientesResource.value(); track ing.id_ingrediente) {
-            <ion-item>
-            <ion-label>{{ ing.nombre }}</ion-label>
-            <ion-note slot="end">{{ formatearCantidad(ing.cantidad) }}</ion-note>
-            </ion-item>
-          
-
-          } @empty {
-            <p>No hay ingredientes calculados.</p>
-          }
-        </ion-list>
-      </ion-card-content>
-    </ion-card>
-
+        </ion-card-content>
+      </ion-card>
+    }
   }
+</ion-content>
+
+<!-- PLANILLA FORMATEADA PARA HOJA A4 (OCULTA EN PANTALLA, COMPLETA AL IMPRIMIR) -->
+@if (produccion(); as p) {
+  <div class="solo-impresion">
+    <header class="print-header">
+      <h1>Planilla de Producción #{{ p.numero }}</h1>
+      <p><strong>Fecha:</strong> {{ p.fecha | date:'dd/MM/yyyy':'UTC' }} | <strong>Estado:</strong> {{ obtenerEstado(p) }}</p>
+    </header>
+
+    <!-- 1. TOTALES PRIMERO -->
+    <section class="print-section">
+      <h2>1. Totales a Producir</h2>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th class="col-cant">Cantidad Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (prod of productosResource.value(); track prod.id_producto) {
+            <tr>
+              <td>{{ prod.nombre }}</td>
+              <td class="col-cant">{{ prod.cantidad }} un.</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2">Sin productos registrados</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 2. UN BLOQUE POR CLIENTE -->
+    <section class="print-section">
+      <h2>2. Detalle por Cliente</h2>
+      <div class="clientes-grid">
+        @for (pedido of pedidosPorCliente(); track pedido.id_pedido) {
+          <div class="cliente-bloque">
+            <h3>{{ pedido.nombre_cliente }} <small>(Pedido #{{ pedido.id_pedido }})</small></h3>
+            <ul>
+              @for (item of pedido.productos; track item.nombre_producto) {
+                <li>
+                  <span>{{ item.nombre_producto }}</span>
+                  <strong>{{ item.cantidad }} un.</strong>
+                </li>
+              }
+            </ul>
+          </div>
+        } @empty {
+          <p>No hay pedidos de clientes asociados.</p>
+        }
+      </div>
+    </section>
+  </div>
+}
+
+

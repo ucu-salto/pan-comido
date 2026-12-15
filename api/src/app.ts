@@ -1,5 +1,6 @@
 import * as path from "node:path";
 import AutoLoad, { type AutoloadPluginOptions } from "@fastify/autoload";
+import sensible from "@fastify/sensible";
 import { type FastifyPluginAsync } from "fastify";
 import { fileURLToPath } from "node:url";
 import { loadEnvFile } from "node:process";
@@ -70,6 +71,8 @@ const app: FastifyPluginAsync<AppOptions> = async (
 
     return reply.send(error);
   });
+
+  await fastify.register(sensible);
 
   // Do not touch the following lines
 

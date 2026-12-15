@@ -1,6 +1,7 @@
 import { myPool } from "../db/database.ts";
 import type {
   Produccion,
+  ProduccionFiltro,
   ProduccionIngrediente,
   ProduccionInput,
   ProduccionProducto,
@@ -9,9 +10,16 @@ import type {
 import type { BaseRepository } from "./base-repo.ts";
 
 class ProduccionesRepository implements BaseRepository<Produccion> {
-  async getAll(): Promise<Produccion[]> {
+  async getAll(filtro?: ProduccionFiltro): Promise<Produccion[]> {
+    const condiciones: Record<ProduccionFiltro, string> = {
+      hoy: "fecha = CURRENT_DATE",
+      pasadas: "fecha < CURRENT_DATE",
+      futuras: "fecha > CURRENT_DATE",
+    };
+    const where = filtro ? `WHERE ${condiciones[filtro]}` : "";
+
     const resultado = await myPool.query<Produccion>(
-      "SELECT * FROM produccion ORDER BY fecha DESC, numero DESC",
+      `SELECT * FROM produccion ${where} ORDER BY fecha DESC, numero DESC`,
     );
     return resultado.rows;
   }

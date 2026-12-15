@@ -37,7 +37,7 @@
                     {{ producto.cantidad }} {{ producto.cantidad === 1 ? 'unidad' : 'unidades' }}
                   </ion-text>
 
-                  @if (producto.pronto) {
+                  @if (producto.envasado) {
                     <ion-text slot="end" color="success">Listo</ion-text>
                   } @else {
                     <ion-button
@@ -58,11 +58,6 @@
     }
   }
 
-    @if (!produccionResource.value()?.fecha_fin) {
-    <ion-button expand="block" color="danger" class="ion-margin-top" (click)="confirmarAbortar()">
-      Abortar producción
-    </ion-button>
-  }
 
   <ion-button expand="block" color="primary" (click)="volver()">Volver</ion-button>
 </ion-content>

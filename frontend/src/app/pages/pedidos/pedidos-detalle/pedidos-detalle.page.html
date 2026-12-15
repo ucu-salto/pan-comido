@@ -71,13 +71,13 @@
           @if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {
           <ion-select
             slot="end"
-            [value]="producto.pronto"
+            [value]="producto.envasado"
             (ionChange)="cambiarEstadoProducto(producto.id_producto, $event.detail.value)"
           >
             <ion-select-option [value]="true">Listo</ion-select-option>
             <ion-select-option [value]="false">No listo</ion-select-option>
           </ion-select>
-          } @else if (producto.pronto) {
+          } @else if (producto.envasado) {
           <ion-text slot="end" color="success">Listo</ion-text>
           } @else {
           <ion-text slot="end" color="medium">No listo</ion-text>

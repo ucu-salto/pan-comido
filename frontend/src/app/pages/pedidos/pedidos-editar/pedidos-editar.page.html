@@ -3,6 +3,7 @@
   @if (pedidoInicial(); as pedido) {
   <app-pedido-form
     [pedidoInicial]="pedido"
+    [idProduccionInicial]="idProduccionInicial()"
     (guardar)="actualizarPedido($event)"
     (cancelar)="cancelarPedido()"
   ></app-pedido-form>
