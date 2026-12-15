@@ -33,10 +33,10 @@ export class PedidosService {
     const url = `${this.baseUrl}/${id}`;
     return firstValueFrom(this.httpClient.put<Pedido>(url, entity));
   }
-  async delete(id: number): Promise<boolean> {
+  async delete(id: number): Promise<void> {
     const url = `${this.baseUrl}/${id}`;
-    await firstValueFrom(this.httpClient.delete(url));
-    return true;
+    // La API devuelve 204 al eliminar o 200 al cancelar; el front solo necesita saber si tuvo éxito.
+    await firstValueFrom(this.httpClient.delete<void>(url));
   }
   public async cambiarEstado(id_pedido: number, estado: string): Promise<Pedido> {
     return await firstValueFrom(this.httpClient.patch<Pedido>(`${this.baseUrl}/${id_pedido}/estado`, { estado }));
