@@ -14,8 +14,40 @@
           </ion-card-header>
 
           <ion-card-content>
-            <p><strong>Email:</strong> {{ cliente.email }}</p>
-            <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+            <ion-list lines="full">
+              <ion-item>
+                <ion-icon slot="start" name="mail-outline"></ion-icon>
+                <ion-label>
+                  <p>Email</p>
+                  <h2>{{ cliente.email }}</h2>
+                </ion-label>
+              </ion-item>
+
+              <ion-item>
+                <ion-icon slot="start" name="call-outline"></ion-icon>
+                <ion-label>
+                  <p>Teléfono</p>
+                  <h2>{{ cliente.telefono }}</h2>
+                </ion-label>
+              </ion-item>
+
+              <ion-item lines="none">
+                <ion-icon slot="start" name="wallet-outline"></ion-icon>
+                <ion-label>
+                  <p>Saldo</p>
+                  @if (cliente.saldo > 0) {
+                  <h2><ion-text color="danger">Debés $ {{ formatearSaldo(cliente.saldo) }}</ion-text></h2>
+                  } @else {
+                  <h2><ion-text color="success">Al día</ion-text></h2>
+                  }
+                </ion-label>
+              </ion-item>
+            </ion-list>
+
+            <ion-button expand="block" class="ion-margin-top" routerLink="/cambiar-password">
+              <ion-icon slot="start" name="key-outline"></ion-icon>
+              Cambiar contraseña
+            </ion-button>
           </ion-card-content>
         </ion-card>
         }

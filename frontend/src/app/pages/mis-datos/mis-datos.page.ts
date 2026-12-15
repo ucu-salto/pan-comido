@@ -1,5 +1,7 @@
 import { Component, inject, resource } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
+  IonButton,
   IonCard,
   IonCardContent,
   IonCardHeader,
@@ -8,9 +10,15 @@ import {
   IonCol,
   IonContent,
   IonGrid,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
   IonRow,
   IonText,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { callOutline, keyOutline, mailOutline, walletOutline } from 'ionicons/icons';
 
 import { AuthService } from '../../services/api/auth.service';
 import { ClientesService } from '../../services/api/services/api/clientes.service';
@@ -28,7 +36,13 @@ import { ClientesService } from '../../services/api/services/api/clientes.servic
     IonCardTitle,
     IonCardSubtitle,
     IonCardContent,
+    IonList,
+    IonItem,
+    IonLabel,
+    IonIcon,
+    IonButton,
     IonText,
+    RouterLink,
   ],
 })
 export class MisDatosPage {
@@ -45,4 +59,13 @@ export class MisDatosPage {
       return await this.clientesService.getById(usuario.id_usuario);
     },
   });
+
+  constructor() {
+    addIcons({ mailOutline, callOutline, walletOutline, keyOutline });
+  }
+
+  // Muestra el saldo con un decimal y coma (ej: 150,0)
+  public formatearSaldo(saldo: number): string {
+    return Number(saldo).toFixed(1).replace('.', ',');
+  }
 }
