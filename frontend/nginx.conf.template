@@ -1,0 +1,54 @@
+# ============================================================================
+#  nginx · Frontend de Pan Comido (Angular/Ionic) en Railway
+# ----------------------------------------------------------------------------
+#  · Sirve la app compilada (www/) como sitio estático.
+#  · /api/* se reenvía a la API, quitando el prefijo /api: igual que el proxy
+#    de "ng serve" en desarrollo (src/proxy.conf.json). Así front y API quedan
+#    en el MISMO dominio, que es lo que la app espera: la cookie de sesión de
+#    la API usa path=/api/auth y sameSite=strict.
+#
+#  Variables (las reemplaza la imagen de nginx al arrancar):
+#    ${PORT}          puerto donde escucha (Railway lo define)
+#    ${API_UPSTREAM}  URL interna de la API, sin barra final,
+#                     ej.: http://pan-comido.railway.internal:3000
+# ============================================================================
+server {
+    listen ${PORT};
+    server_name _;
+
+    root  /usr/share/nginx/html;
+    index index.html;
+
+    # Cuerpo máximo de los pedidos a la API (por defecto nginx permite 1 MB)
+    client_max_body_size 10m;
+
+    # ---- API: /api/xxx → ${API_UPSTREAM}/xxx -------------------------------
+    location /api/ {
+        proxy_pass ${API_UPSTREAM}/;            # la barra final quita el /api
+        proxy_http_version 1.1;
+        proxy_set_header Host              $proxy_host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_ssl_server_name on;               # por si el upstream es https
+        proxy_read_timeout 60s;
+    }
+
+    # ---- Archivos con hash en el nombre (main-AB12.js): caché larga --------
+    location ~* \.(?:js|css|woff2?|ttf|svg|png|jpe?g|gif|ico|webp)$ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    # ---- index.html nunca se cachea (así cada deploy se ve al instante) ----
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    # ---- Rutas de Angular (/pedidos, /login, ...): siempre index.html ------
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

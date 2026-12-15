@@ -166,3 +166,41 @@ jobs:
         working-directory: api
         continue-on-error: true
         run: npm audit
+
+  frontend-docker:
+    name: Frontend · build + imagen Docker + smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Construir imagen (compila Angular en modo producción)
+        run: docker build -t pancomido-front:ci frontend
+
+      - name: Escanear la imagen con Trivy
+        run: |
+          docker save pancomido-front:ci -o imagen-front.tar
+          docker run --rm -v "$PWD:/work" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image \
+            --input /work/imagen-front.tar \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --no-progress
+
+      - name: Smoke test (¿nginx sirve la app?)
+        run: |
+          # API_UPSTREAM apunta a un puerto vacío: acá solo se prueba que nginx
+          # arranque y sirva la app (el /api se prueba en el smoke de producción)
+          docker run -d --name front -p 8080:8080 \
+            -e API_UPSTREAM=http://127.0.0.1:9 \
+            pancomido-front:ci
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:8080/ | grep -q '<app-root>'; then
+              echo "✅ El frontend respondió en el intento $i"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "❌ El frontend no respondió en 15 s. Logs del contenedor:"
+          docker logs front
+          exit 1
