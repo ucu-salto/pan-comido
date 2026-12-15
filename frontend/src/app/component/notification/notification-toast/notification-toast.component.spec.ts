@@ -1,13 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { NotificationToastComponent } from './notification-toast.component';
+import { NotificationToast } from './notification-toast.component';
 
 describe('NotificationToastComponent', () => {
-  let component: NotificationToastComponent;
-  let fixture: ComponentFixture<NotificationToastComponent>;
+  let component: NotificationToast;
+  let fixture: ComponentFixture<NotificationToast>;
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NotificationToastComponent);
+    fixture = TestBed.createComponent(NotificationToast);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
