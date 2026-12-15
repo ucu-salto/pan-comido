@@ -96,7 +96,7 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
 
       // Igual que el ejemplo de la documentación de Meta: fecha y cuerpo completo.
       const timestamp = new Date().toISOString().replace("T", " ").slice(0, 19);
-      fastify.log.info(`\n\nWebhook received ${timestamp}\n\n${JSON.stringify(request.body, null, 2)}`);
+      // fastify.log.info(`\n\nWebhook received ${timestamp}\n\n${JSON.stringify(request.body, null, 2)}`);
 
       // Respondemos 200 enseguida para que Meta no reintente;
       //    el procesamiento sigue después.
