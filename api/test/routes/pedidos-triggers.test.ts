@@ -45,7 +45,7 @@ test("Al iniciar la produccion sus pedidos pasan a ELABORACION", async (t) => {
   assert.strictEqual(enBase?.estado, "ELABORACION");
 });
 
-test("Con todos los productos prontos el pedido pasa a LISTO y se cierra la produccion", async (t) => {
+test("Con todos los productos envasados el pedido pasa a LISTO y se cierra la produccion", async (t) => {
   await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
@@ -55,9 +55,9 @@ test("Con todos los productos prontos el pedido pasa a LISTO y se cierra la prod
     [datos.id_produccion],
   );
 
-  // Un solo producto pronto: todavia falta el otro
+  // Un solo producto envasado: todavia falta el otro
   await myPool.query(
-    "UPDATE pedido_productos SET pronto = true WHERE id_pedido = $1 AND id_producto = $2",
+    "UPDATE pedido_productos SET envasado = true WHERE id_pedido = $1 AND id_producto = $2",
     [pedido.id_pedido, datos.id_producto1],
   );
   const aMedias = await pedidosRepository.getById(pedido.id_pedido);
@@ -68,7 +68,7 @@ test("Con todos los productos prontos el pedido pasa a LISTO y se cierra la prod
 
   // Ahora los dos
   await myPool.query(
-    "UPDATE pedido_productos SET pronto = true WHERE id_pedido = $1",
+    "UPDATE pedido_productos SET envasado = true WHERE id_pedido = $1",
     [pedido.id_pedido],
   );
   const listo = await pedidosRepository.getById(pedido.id_pedido);
@@ -83,14 +83,14 @@ test("Con todos los productos prontos el pedido pasa a LISTO y se cierra la prod
   assert.notStrictEqual(produccionCerrada.rows[0].fecha_fin, null);
 });
 
-test("Un pedido INGRESADO no pasa a LISTO aunque sus productos esten prontos", async (t) => {
+test("Un pedido INGRESADO no pasa a LISTO aunque sus productos esten envasados", async (t) => {
   await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
   const pedido = await crearPedidoDePrueba(datos);
 
   await myPool.query(
-    "UPDATE pedido_productos SET pronto = true WHERE id_pedido = $1",
+    "UPDATE pedido_productos SET envasado = true WHERE id_pedido = $1",
     [pedido.id_pedido],
   );
   const enBase = await pedidosRepository.getById(pedido.id_pedido);

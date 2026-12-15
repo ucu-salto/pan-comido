@@ -33,7 +33,9 @@ function encabezadoAdmin(app: Awaited<ReturnType<typeof build>>) {
 }
 
 async function crearCliente(t: TestContext): Promise<Cliente> {
-  const cliente = await clientesRepository.create(datosCliente());
+  const creado = await clientesRepository.create(datosCliente());
+  const { pin_inicial, ...cliente } = creado;
+  void pin_inicial;
   t.after(async () => {
     await clientesRepository.delete(cliente.id_cliente);
   });
@@ -244,6 +246,7 @@ test("DELETE /clientes/:id_cliente desactiva y rechaza clientes inexistentes", a
   const inexistente = await app.inject({
     method: "DELETE",
     url: "/clientes/2000000000",
+    headers: encabezadoAdmin(app),
   });
   const clienteDesactivado = await clientesRepository.getById(
     cliente.id_cliente,
