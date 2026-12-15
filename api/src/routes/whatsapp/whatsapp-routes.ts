@@ -2,6 +2,7 @@ import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 import { verificarFirma } from "../../services/whatsapp-service.ts";
 import { dividirEnMensajes, responderMensaje } from "../../services/chatbot.ts";
+import { crearPedidoDesdeFlow, leerRespuestaFlow } from "../../services/pedido-flow.ts";
 
 // Webhook de la WhatsApp Cloud API.
 // Por el autoload, queda en /whatsapp/webhook (el prefijo sale del nombre de la carpeta).
@@ -14,6 +15,10 @@ type MensajeEntrante = {
   id: string;
   type: string;
   text?: { body: string };
+  interactive?: {
+    type: string;
+    nfm_reply?: { response_json?: string };
+  };
 };
 type EstadoMensaje = {
   id: string;
@@ -94,10 +99,6 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
         return reply.forbidden("Firma inválida");
       }
 
-      // Igual que el ejemplo de la documentación de Meta: fecha y cuerpo completo.
-      const timestamp = new Date().toISOString().replace("T", " ").slice(0, 19);
-      // fastify.log.info(`\n\nWebhook received ${timestamp}\n\n${JSON.stringify(request.body, null, 2)}`);
-
       // Respondemos 200 enseguida para que Meta no reintente;
       //    el procesamiento sigue después.
       reply.code(200).send();
@@ -128,12 +129,38 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
             //  El chatbot decide la respuesta: un comando (menú, precios...)
             //    o, si no reconoce el mensaje, la lista de comandos
             try {
+              if (msg.interactive?.type === "nfm_reply") {
+                const respuestaFlow = msg.interactive.nfm_reply?.response_json
+                  ? leerRespuestaFlow(msg.interactive.nfm_reply.response_json)
+                  : null;
+
+                if (!respuestaFlow) {
+                  fastify.log.warn(`WhatsApp: respuesta de Flow inválida de ${quien}`);
+                  await fastify.whatsapp.enviarTexto(
+                    msg.from,
+                    "No pudimos procesar tu pedido. Escribí *menú* para intentarlo de nuevo.",
+                  );
+                  continue;
+                }
+
+                const confirmacion = await crearPedidoDesdeFlow(msg.from, respuestaFlow);
+                fastify.log.info(`📤 WhatsApp | a ${quien}: pedido recibido desde Flow`);
+                await fastify.whatsapp.enviarTexto(msg.from, confirmacion);
+                continue;
+              }
+
               const respuesta = await responderMensaje(texto);
               fastify.log.info(
                 `📤 WhatsApp | a ${quien}: ${respuesta.comando ? `comando "${respuesta.comando}"` : "lista de comandos (no reconoció el mensaje)"}`,
               );
               for (const parte of dividirEnMensajes(respuesta.texto)) {
                 await fastify.whatsapp.enviarTexto(msg.from, parte);
+              }
+
+              //  Después del menú, mandamos el botón "Hacer pedido" que abre el
+              //    formulario (WhatsApp Flow). La respuesta llega como nfm_reply (arriba).
+              if (respuesta.comando === "menu") {
+                await fastify.whatsapp.enviarFlow(msg.from);
               }
             } catch (err) {
               fastify.log.error({ err }, "WhatsApp: error respondiendo");
