@@ -1,17 +1,43 @@
--- Agrega pagos de prueba a los pedidos creados por 102-seed-pedidos.sql.
--- Los pedidos 1 y 2 quedan pagos por completo, el pedido 3 queda con un pago
--- parcial (50% del importe) y los pedidos 4 y 5 quedan impagos.
+-- Agrega pagos de prueba a los pedidos de los cuatro clientes creados por
+-- 101-seed-usuarios.sql. Se generan pagos completos primero, un pago parcial
+-- y se dejan sin pagos los pedidos restantes.
 WITH pedidos_prueba AS (
     SELECT
         p.id_pedido,
-        p.id_cliente,
-        CASE
-            WHEN p.id_pedido <= 2 THEN p.importe
-            WHEN p.id_pedido = 3 THEN ROUND(p.importe * 0.5, 2)
-        END AS importe_pago
+        c.id_cliente,
+        u.username,
+        p.importe,
+        ROW_NUMBER() OVER (
+            PARTITION BY c.id_cliente
+            ORDER BY p.id_pedido
+        ) AS orden_cliente
     FROM pedidos p
-    WHERE p.id_pedido <= 5
+    JOIN clientes c ON c.id_cliente = p.id_cliente
+    JOIN usuarios u ON u.id_usuario = c.id_cliente
+    WHERE u.username IN ('cliente1', 'cliente2', 'cliente3', 'cliente4')
       AND p.importe > 0
+),
+pagos_prueba AS (
+    SELECT
+        id_pedido,
+        id_cliente,
+        orden_cliente,
+        CASE
+            WHEN username = 'cliente1' AND orden_cliente <= 2 THEN importe
+            WHEN username = 'cliente2' AND orden_cliente <= 3 THEN importe
+            WHEN username = 'cliente3' AND orden_cliente = 1 THEN importe
+            WHEN username = 'cliente4' AND orden_cliente <= 4 THEN importe
+            WHEN username = 'cliente2' AND orden_cliente = 4 THEN ROUND(importe * 0.5, 2)
+        END AS importe_pago,
+        CASE
+            WHEN username = 'cliente2' AND orden_cliente = 4 THEN 2
+            ELSE 1
+        END AS orden_tipo
+    FROM pedidos_prueba
+    WHERE (username = 'cliente1' AND orden_cliente <= 2)
+       OR (username = 'cliente2' AND orden_cliente <= 4)
+       OR (username = 'cliente3' AND orden_cliente = 1)
+       OR (username = 'cliente4' AND orden_cliente <= 4)
 )
 INSERT INTO pagos (
     id_pedido,
@@ -32,6 +58,6 @@ SELECT
         ELSE 'DEBITO'::metodo_pago
     END,
     id_cliente
-FROM pedidos_prueba
+FROM pagos_prueba
 WHERE importe_pago IS NOT NULL
-ORDER BY id_pedido;
+ORDER BY orden_tipo, id_cliente, orden_cliente;
