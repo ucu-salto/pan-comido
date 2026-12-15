@@ -41,17 +41,4 @@ export class PedidosService {
   public async cambiarEstado(id_pedido: number, estado: string): Promise<Pedido> {
     return await firstValueFrom(this.httpClient.patch<Pedido>(`${this.baseUrl}/${id_pedido}/estado`, { estado }));
   }
-  public async marcarProducto(
-    id_produccion: number,
-    id_pedido: number,
-    id_producto: number,
-    envasado: boolean,
-  ): Promise<{ actualizado: boolean }> {
-    return await firstValueFrom(
-      this.httpClient.patch<{ actualizado: boolean }>(
-        `${environment.apiUrl}/producciones/${id_produccion}/pedidos/${id_pedido}/productos`,
-        { id_producto, envasado },
-      ),
-    );
-  }
 }

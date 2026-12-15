@@ -2,7 +2,6 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import {
   IonContent,
-  IonTitle,
   IonText,
   IonCard,
   IonCardHeader,
@@ -24,6 +23,7 @@ import { ProductosService } from '../../../services/api/productos.service';
 import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ProduccionesService } from '../../../services/api/producciones.service';
+import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 
 @Component({
   selector: 'app-pedidos-detalle',
@@ -31,7 +31,6 @@ import { ProduccionesService } from '../../../services/api/producciones.service'
   styleUrls: ['./pedidos-detalle.page.scss'],
   imports: [
     IonContent,
-    IonTitle,
     IonText,
     IonCard,
     IonCardHeader,
@@ -56,6 +55,7 @@ export class PedidosDetallePage {
   private productosService = inject(ProductosService);
   private loc = inject(Location);
   private produccionesService = inject(ProduccionesService);
+  private produccionPedidosService = inject(ProduccionPedidosService);
 
   public id_pedido = input.required<number>();
   public id_produccion = input.required<number>();
@@ -97,6 +97,9 @@ export class PedidosDetallePage {
       return 'Pendiente';
     }
 
+    console.log('Fecha recibida:', fecha);
+    console.log('Fecha interpretada:', new Date(fecha).toString());
+
     return new Intl.DateTimeFormat('es-UY', {
       dateStyle: 'short',
       timeStyle: 'short',
@@ -125,12 +128,14 @@ export class PedidosDetallePage {
 
   public async cambiarEstadoProducto(id_producto: number, envasado: boolean) {
     const pedidoActual = this.pedido();
+    if (!pedidoActual) return;
 
-    if (!pedidoActual) {
-      return;
-    }
-
-    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, envasado);
+    await this.produccionPedidosService.marcarProductoEnvasado(
+      pedidoActual.id_produccion,
+      pedidoActual.id_pedido,
+      id_producto,
+      envasado,
+    );
 
     this.pedidoResource.reload();
   }

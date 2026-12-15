@@ -1,6 +1,4 @@
 <ion-content>
-  <ion-title>Detalle del pedido</ion-title>
-
   @if (pedido(); as pedido) {
 
   <ion-card>
@@ -68,19 +66,21 @@
 
           <ion-text slot="end"> ${{ producto.importe }} </ion-text>
 
-          @if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {
+          @if (produccion()?.abierta === false && pedido.estado === "ELABORACION" && producto.horneado) {
           <ion-select
             slot="end"
             [value]="producto.envasado"
             (ionChange)="cambiarEstadoProducto(producto.id_producto, $event.detail.value)"
           >
-            <ion-select-option [value]="true">Listo</ion-select-option>
-            <ion-select-option [value]="false">No listo</ion-select-option>
+            <ion-select-option [value]="true">Envasado</ion-select-option>
+            <ion-select-option [value]="false">Para envasar</ion-select-option>
           </ion-select>
+          } @else if (produccion()?.abierta === false && pedido.estado === "ELABORACION" && !producto.horneado) {
+          <ion-text slot="end" color="medium">Pendiente de horneado</ion-text>
           } @else if (producto.envasado) {
-          <ion-text slot="end" color="success">Listo</ion-text>
+          <ion-text slot="end" color="success">Envasado</ion-text>
           } @else {
-          <ion-text slot="end" color="medium">No listo</ion-text>
+          <ion-text slot="end" color="medium">Para envasar</ion-text>
           }
         </ion-item>
         }

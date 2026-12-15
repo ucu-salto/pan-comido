@@ -108,7 +108,7 @@ export class PedidoFormForm {
 
   public productosProduccionResource = resource({
     params: () => this.idProduccionSeleccionada(),
-    loader: async ({ params: idProduccion }) => this.produccionPedidosService.getProductosDisponibles(idProduccion),
+    loader: async ({ params: idProduccion }) => this.produccionPedidosService.getProductosActivos(idProduccion),
   });
 
   public fechasProduccionAbiertas = computed(
