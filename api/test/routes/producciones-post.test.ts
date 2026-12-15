@@ -34,12 +34,15 @@ test("POST /producciones crea una producción con valores por defecto", async (t
 test("POST /producciones incrementa el número para la misma fecha", async (t) => {
   const app = await build(t);
   const fecha = fechaAleatoria();
-  const primera = await crearProduccionDePrueba(t, { fecha });
+  const primera = await crearProduccionDePrueba(t, {
+    fecha,
+    fecha_inicio: new Date().toISOString(),
+  });
 
   const res = await app.inject({
     method: "POST",
     url: "/producciones",
-    payload: { fecha },
+    payload: { fecha, fecha_inicio: new Date().toISOString() },
   });
   const segunda: Produccion = JSON.parse(res.payload);
   borrarAlFinal(t, segunda.id_produccion);
