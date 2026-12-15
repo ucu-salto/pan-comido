@@ -88,3 +88,38 @@ export function enviarPlantilla(
     template: { name: nombre, language: { code: idioma } },
   });
 }
+
+// Envía el formulario de pedido (WhatsApp Flow) como mensaje interactivo.
+// Solo llega si el cliente escribió en las últimas 24 horas.
+// modo "draft" manda la versión en borrador (sirve mientras el flujo no está publicado).
+export function enviarFlow(
+  config: WhatsappConfig,
+  to: string,
+  flowId: string,
+  flowToken: string,
+  modo: "published" | "draft" = "published",
+): Promise<ResultadoEnvio> {
+  return enviar(config, {
+    recipient_type: "individual",
+    to,
+    type: "interactive",
+    interactive: {
+      type: "flow",
+      header: { type: "text", text: "Pan Comido 🥖" },
+      body: { text: "Tocá el botón para armar tu pedido." },
+      footer: { text: "Elegí productos, cantidades y fecha" },
+      action: {
+        name: "flow",
+        parameters: {
+          flow_message_version: "3",
+          flow_id: flowId,
+          flow_token: flowToken,
+          flow_cta: "Hacer pedido",
+          flow_action: "navigate",
+          flow_action_payload: { screen: "PEDIDO" },
+          mode: modo,
+        },
+      },
+    },
+  });
+}
