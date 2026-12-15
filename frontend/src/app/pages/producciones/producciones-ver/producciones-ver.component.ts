@@ -15,7 +15,6 @@ import { ProduccionesService } from '../../../services/api/producciones.service'
 import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 import { AuthService } from '../../../services/api/auth.service';
 import { Produccion } from '../../../models/produccion.model';
-import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-ver-producciones',
@@ -101,7 +100,7 @@ export class VerProducciones implements OnInit {
       if (
         detalles &&
         detalles.length > 0 &&
-        detalles.every((item) => Boolean(item.envasado)) &&
+        detalles.every((item) => Boolean(item.pronto)) &&
         prod &&
         !prod.fecha_fin
       ) {
@@ -125,6 +124,7 @@ export class VerProducciones implements OnInit {
   async ionViewWillEnter() {
     this.pedidosProductosResource.reload();
     this.productosResource.reload();
+    this.ingredientesResource.reload();
     const data = await this.produccionesService.getById(this.id);
     this.produccion.set(data);
   }
@@ -184,7 +184,7 @@ export class VerProducciones implements OnInit {
 
     const pendientesPorVariedad = new Map<string, number>();
     for (const item of detalles) {
-      if (!item.envasado) {
+      if (!item.pronto) {
         const actual = pendientesPorVariedad.get(item.nombre_producto) ?? 0;
         pendientesPorVariedad.set(item.nombre_producto, actual + item.cantidad);
       }

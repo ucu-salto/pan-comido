@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { build } from "../helper.js";
-import { myPool } from "../../src/db/database.ts";
+import { build } from "../../helper.js";
+import { myPool } from "../../../src/db/database.ts";
 import {
   crearProduccionDePrueba,
   sumarDias,
-} from "../producciones-helper.ts";
-import type { Produccion } from "../../src/models/produccion-model.ts";
+} from "../../producciones-helper.ts";
+import type { Produccion } from "../../../src/models/produccion-model.ts";
 
 // Se lee la fecha desde PostgreSQL para que coincida con CURRENT_DATE.
 async function fechaDeHoy(): Promise<string> {
