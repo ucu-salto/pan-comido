@@ -6,22 +6,22 @@ import {
   IonCard,
   IonCardHeader,
   IonCardTitle,
-  IonCardSubtitle,
   IonCardContent,
   IonList,
   IonItem,
-  IonLabel,
   IonGrid,
   IonRow,
   IonCol,
   IonButton,
   IonSelect,
   IonSelectOption,
+  IonTitle,
+  IonChip,
+  IonLabel,
 } from '@ionic/angular';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { ProductosService } from '../../../services/api/productos.service';
-import { Location } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 
@@ -35,11 +35,9 @@ import { ProduccionPedidosService } from '../../../services/api/produccion-pedid
     IonCard,
     IonCardHeader,
     IonCardTitle,
-    IonCardSubtitle,
     IonCardContent,
     IonList,
     IonItem,
-    IonLabel,
     IonGrid,
     IonRow,
     IonCol,
@@ -47,15 +45,18 @@ import { ProduccionPedidosService } from '../../../services/api/produccion-pedid
     RouterLink,
     IonSelect,
     IonSelectOption,
+    IonTitle,
+    IonChip,
+    IonLabel,
   ],
 })
 export class PedidosDetallePage {
   private pedidosService = inject(PedidosService);
   private clientesService = inject(ClientesService);
   private productosService = inject(ProductosService);
-  private loc = inject(Location);
   private produccionesService = inject(ProduccionesService);
   private produccionPedidosService = inject(ProduccionPedidosService);
+  private router = inject(Router);
 
   public id_pedido = input.required<number>();
   public id_produccion = input.required<number>();
@@ -145,7 +146,7 @@ export class PedidosDetallePage {
     this.pedidoResource.reload();
   }
 
-  public volver() {
-    this.loc.back();
+  public async volver() {
+    await this.router.navigate(['/admin/pedidos']);
   }
 }
