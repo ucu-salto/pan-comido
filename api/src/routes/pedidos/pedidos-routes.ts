@@ -3,7 +3,7 @@
 // - `GET /` y `GET /:id_pedido`: listan y consultan.
 // - `POST /`: crea y responde 201 con el pedido completo.
 // - `PUT /:id_pedido`: reemplaza el pedido completo. El front debe mandar siempre el body entero (cliente, fecha y todos los productos).
-// - `DELETE /:id_pedido`: responde 204 sin contenido.
+// - `DELETE /:id_pedido`: solo ADMIN. Produccion abierta: borra y responde 204. Produccion iniciada: cancela el pedido, lo pasa al cliente Mostrador y responde 200 con el pedido.
 // - Todas llevan `tags: ["pedidos"]` para agruparse en Swagger.
 
 import { type FastifyPluginAsync } from "fastify";
@@ -114,14 +114,24 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
     },
   });
 
+  // Solo ADMIN. Produccion abierta: borra el pedido (204).
+  // Produccion iniciada: lo cancela y lo pasa a Mostrador (200 con el pedido).
   fastify.delete("/:id_pedido", {
-    schema: { tags: ["pedidos"], params: PedidoParams },
+    schema: {
+      tags: ["pedidos"],
+      params: PedidoParams,
+      response: { 200: Pedido, 204: Type.Null() },
+    },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request: any, reply) {
       const id = Number(request.params.id_pedido);
       try {
-        const borrado = await pedidosRepository.delete(id);
-        if (!borrado) {
+        const resultado = await pedidosRepository.eliminar(id);
+        if (!resultado) {
           return reply.notFound("Pedido no encontrado");
+        }
+        if (resultado.accion === "CANCELADO") {
+          return reply.code(200).send(resultado.pedido);
         }
         return reply.code(204).send();
       } catch (error: any) {
@@ -141,6 +151,13 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
     handler: async function (request: any, reply) {
       const id = Number(request.params.id_pedido);
       const nuevoEstado = request.body.estado;
+      // Cancelar es solo del administrador
+      if (nuevoEstado === "CANCELADO") {
+        await fastify.tieneRol(["ADMIN"])(request, reply);
+        if (reply.sent) {
+          return reply;
+        }
+      }
       const pedido = await pedidosRepository.getById(id);
       if (!pedido) {
         return reply.notFound("Pedido no encontrado");

@@ -6,6 +6,7 @@
 // - `create`, `update`, `delete`: usan transacción (`BEGIN`, `COMMIT`, `ROLLBACK`) porque tocan dos tablas. Si algo falla a mitad, no queda un pedido a medias.
 // - `update` reemplaza todas las líneas: borra las anteriores y reinserta las nuevas.
 // - `delete` se niega si el pedido tiene pagos (hay una FK), y respeta RNF-02: un pedido con pagos no debe desaparecer.
+// - `eliminar` es lo que usa `DELETE /pedidos/:id`: borra si la produccion esta abierta; si ya inicio, cancela el pedido y lo pasa al cliente Mostrador.
 
 import type { PoolClient } from "pg";
 import { myPool } from "../db/database.ts";
@@ -20,6 +21,55 @@ function errorHttp(status: number, mensaje: string) {
   const error: any = new Error(mensaje);
   error.status = status;
   return error;
+}
+
+// Usuario/cliente que recibe los pedidos cancelados despues de iniciada la produccion.
+// Existe en los datos de prueba; si falta (base nueva sin seed) se crea sin credenciales.
+export const USERNAME_MOSTRADOR = "mostrador";
+
+async function obtenerIdMostrador(client: PoolClient): Promise<number> {
+  const existe = await client.query(
+    "SELECT id_usuario FROM usuarios WHERE username = $1",
+    [USERNAME_MOSTRADOR],
+  );
+  if (existe.rows.length > 0) {
+    return existe.rows[0].id_usuario;
+  }
+  const usuario = await client.query(
+    `INSERT INTO usuarios (username, nombre, email, rol)
+     VALUES ($1, 'Mostrador', 'mostrador@example.com', 'CLIENTE')
+     RETURNING id_usuario`,
+    [USERNAME_MOSTRADOR],
+  );
+  const id = usuario.rows[0].id_usuario;
+  await client.query(
+    "INSERT INTO clientes (id_cliente, telefono) VALUES ($1, '000000000')",
+    [id],
+  );
+  return id;
+}
+
+async function verificarSinPagos(client: PoolClient, id_pedido: number) {
+  const pagos = await client.query("SELECT 1 FROM pagos WHERE id_pedido = $1", [
+    id_pedido,
+  ]);
+  if (pagos.rows.length > 0) {
+    throw errorHttp(409, "El pedido tiene pagos y no se puede eliminar");
+  }
+}
+
+async function borrarPedido(
+  client: PoolClient,
+  id_pedido: number,
+): Promise<boolean> {
+  await verificarSinPagos(client, id_pedido);
+  await client.query("DELETE FROM pedido_productos WHERE id_pedido = $1", [
+    id_pedido,
+  ]);
+  const res = await client.query("DELETE FROM pedidos WHERE id_pedido = $1", [
+    id_pedido,
+  ]);
+  return res.rowCount !== null && res.rowCount > 0;
 }
 
 function armarPedido(fila: any, lineas: any[]): Pedido {
@@ -243,43 +293,77 @@ export const pedidosRepository = {
     return await pedidosRepository.getById(id_pedido);
   },
 
+  // Borra el pedido y sus lineas. No si tiene pagos (RNF-02).
   async delete(id_pedido: number): Promise<boolean> {
     const client = await myPool.connect();
     try {
       await client.query("BEGIN");
-      // Solo se elimina un pedido INGRESADO. Los demas se cancelan (PATCH estado)
-      const actual = await client.query(
-        "SELECT estado FROM pedidos WHERE id_pedido = $1",
-        [id_pedido],
-      );
-      if (actual.rows.length > 0 && actual.rows[0].estado !== "INGRESADO") {
-        throw errorHttp(
-          409,
-          "Solo se puede eliminar un pedido INGRESADO, los demas se cancelan",
-        );
-      }
-      const pagos = await client.query(
-        "SELECT 1 FROM pagos WHERE id_pedido = $1",
-        [id_pedido],
-      );
-      if (pagos.rows.length > 0) {
-        throw errorHttp(409, "El pedido tiene pagos y no se puede eliminar");
-      }
-      await client.query("DELETE FROM pedido_productos WHERE id_pedido = $1", [
-        id_pedido,
-      ]);
-      const res = await client.query(
-        "DELETE FROM pedidos WHERE id_pedido = $1",
-        [id_pedido],
-      );
+      const borrado = await borrarPedido(client, id_pedido);
       await client.query("COMMIT");
-      return res.rowCount !== null && res.rowCount > 0;
+      return borrado;
     } catch (error) {
       await client.query("ROLLBACK");
       throw error;
     } finally {
       client.release();
     }
+  },
+
+  // Eliminar un pedido segun el estado de su produccion:
+  // - produccion abierta (sin fecha_inicio): se borra el pedido y sus lineas -> "ELIMINADO".
+  // - produccion iniciada: no se borra. Pasa a CANCELADO y al cliente Mostrador, conservando
+  //   productos y cantidades (quedan para vender en mostrador) -> "CANCELADO".
+  // Devuelve null si el pedido no existe.
+  async eliminar(
+    id_pedido: number,
+  ): Promise<{ accion: "ELIMINADO" | "CANCELADO"; pedido?: Pedido } | null> {
+    const client = await myPool.connect();
+    try {
+      await client.query("BEGIN");
+      const actual = await client.query(
+        `SELECT p.estado, pr.abierta
+         FROM pedidos p
+         JOIN produccion pr ON pr.id_produccion = p.id_produccion
+         WHERE p.id_pedido = $1
+         FOR UPDATE OF p`,
+        [id_pedido],
+      );
+      if (actual.rows.length === 0) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+
+      if (actual.rows[0].abierta) {
+        await borrarPedido(client, id_pedido);
+        await client.query("COMMIT");
+        return { accion: "ELIMINADO" };
+      }
+
+      if (actual.rows[0].estado === "ENTREGADO") {
+        throw errorHttp(
+          409,
+          "Un pedido ENTREGADO no se puede eliminar ni cancelar",
+        );
+      }
+      await verificarSinPagos(client, id_pedido);
+      const id_mostrador = await obtenerIdMostrador(client);
+      await client.query(
+        `UPDATE pedidos
+         SET estado = 'CANCELADO', id_cliente = $2, fecha_entregado = NULL
+         WHERE id_pedido = $1`,
+        [id_pedido, id_mostrador],
+      );
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    return {
+      accion: "CANCELADO",
+      pedido: (await pedidosRepository.getById(id_pedido))!,
+    };
   },
 
   // Cambia el estado del pedido. Al pasar a ENTREGADO guarda la fecha, al salir de ENTREGADO la borra.
