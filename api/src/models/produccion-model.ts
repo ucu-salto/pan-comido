@@ -28,6 +28,7 @@ export const ProduccionProductoSchema = Type.Object({
   id_producto: Type.Integer(),
   nombre: Type.String(),
   cantidad: Type.Integer(),
+  horneado: Type.Boolean(),
 });
 
 export const ProduccionIngredienteSchema = Type.Object({
