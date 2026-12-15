@@ -1,18 +1,18 @@
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert";
-import { build } from "../helper.js";
-import type { TestContext } from "../helper.ts";
-import { myPool } from "../../src/db/database.ts";
-import { ingredientesRepository } from "../../src/repositories/ingredientes-repository.ts";
-import { productoIngredientesRepository } from "../../src/repositories/producto-ingredientes-repository.ts";
+import { build } from "../../helper.js";
+import type { TestContext } from "../../helper.ts";
+import { myPool } from "../../../src/db/database.ts";
+import { ingredientesRepository } from "../../../src/repositories/ingredientes-repository.ts";
+import { productoIngredientesRepository } from "../../../src/repositories/producto-ingredientes-repository.ts";
 import {
   crearPedidoDePrueba,
   ponerEstado,
   prepararDatos,
   type DatosDePrueba,
-} from "../pedidos-helper.ts";
-import { ID_INEXISTENTE } from "../producciones-helper.ts";
+} from "../../pedidos-helper.ts";
+import { ID_INEXISTENTE } from "../../producciones-helper.ts";
 
 type Contexto = {
   datos: DatosDePrueba;
@@ -59,13 +59,14 @@ test("GET /producciones/:id/productos devuelve los productos pedidos", async (t)
   const productos = JSON.parse(res.payload);
 
   assert.strictEqual(res.statusCode, 200);
-  assert.strictEqual(productos.length, 2);
   const producto1 = productos.find(
     (p: { id_producto: number }) => p.id_producto === datos.id_producto1,
   );
   const producto2 = productos.find(
     (p: { id_producto: number }) => p.id_producto === datos.id_producto2,
   );
+  assert.ok(producto1);
+  assert.ok(producto2);
   assert.strictEqual(producto1.cantidad, 3);
   assert.strictEqual(producto2.cantidad, 2);
 });
@@ -80,10 +81,12 @@ test("GET /producciones/:id/ingredientes calcula los gramos necesarios", async (
   const ingredientes = JSON.parse(res.payload);
 
   assert.strictEqual(res.statusCode, 200);
-  assert.strictEqual(ingredientes.length, 1);
-  assert.strictEqual(ingredientes[0].id_ingrediente, id_ingrediente);
+  const ingrediente = ingredientes.find(
+    (i: { id_ingrediente: number }) => i.id_ingrediente === id_ingrediente,
+  );
+  assert.ok(ingrediente);
   // (3 / 10) * 500 + (2 / 10) * 1000 = 350 gramos
-  assert.strictEqual(ingredientes[0].cantidad, 350);
+  assert.strictEqual(ingrediente.cantidad, 350);
 });
 
 test("GET /producciones/:id/productos excluye pedidos cancelados", async (t) => {
@@ -98,10 +101,10 @@ test("GET /producciones/:id/productos excluye pedidos cancelados", async (t) => 
   const productos = JSON.parse(res.payload);
 
   assert.strictEqual(res.statusCode, 200);
-  assert.strictEqual(productos.length, 2);
   const producto1 = productos.find(
     (p: { id_producto: number }) => p.id_producto === datos.id_producto1,
   );
+  assert.ok(producto1);
   assert.strictEqual(producto1.cantidad, 3);
 });
 

@@ -1,12 +1,10 @@
 <ion-content class="ion-padding monitor-container">
-
   @if (sinConexion()) {
     <div class="alerta-conexion">
       <ion-icon name="warning-outline"></ion-icon>
       <span>SIN CONEXIÓN — Reintentando conectar automáticamente...</span>
     </div>
   }
-
 
   <div class="header-monitor">
     <div>
@@ -21,7 +19,6 @@
     </ion-button>
   </div>
 
-    
   <ion-card color="success" class="tarjeta-global">
     <ion-card-content class="fila-producto">
       <span class="nombre-gigante">TOTAL GLOBAL DEL DÍA</span>
@@ -29,16 +26,23 @@
     </ion-card-content>
   </ion-card>
 
-
-  
   <div class="grilla-productos">
     @for (prod of totalesProductos(); track prod.nombre) {
       <ion-card class="tarjeta-gigante">
         <ion-card-content class="fila-producto">
           <span class="nombre-gigante">{{ prod.nombre }}</span>
-          <ion-badge color="primary" class="cantidad-gigante">
-            {{ prod.cantidad }} un.
-          </ion-badge>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <ion-badge color="primary" class="cantidad-gigante">
+              {{ prod.cantidad }} un.
+            </ion-badge>
+            <ion-button
+              [color]="prod.horneado ? 'medium' : 'warning'"
+              [disabled]="prod.horneado"
+              (click)="marcarHorneado(prod)"
+            >
+              {{ prod.horneado ? '🔥 HORNEADO' : '🔥 MARCAR HORNEADO' }}
+            </ion-button>
+          </div>
         </ion-card-content>
       </ion-card>
     } @empty {
@@ -48,3 +52,4 @@
     }
   </div>
 </ion-content>
+
