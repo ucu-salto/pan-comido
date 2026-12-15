@@ -1,8 +1,4 @@
 <ion-content>
-  <ion-header>
-  
-  </ion-header>
-
   <div class="ion-text-end">
     <ion-button
       class="ion-margin"
@@ -16,9 +12,13 @@
   </div>
 
   @if (productosResource.isLoading()) {
-  <p class="ion-padding">Cargando productos...</p>
+  <div class="ion-text-center ion-padding">
+    <ion-spinner aria-label="Cargando productos"></ion-spinner>
+  </div>
   } @else if (productosResource.error()) {
-  <p class="ion-padding">No se pudieron cargar los productos.</p>
+  <ion-text color="danger">
+    <p class="ion-padding" role="alert">No se pudieron cargar los productos.</p>
+  </ion-text>
   } @else {
   <ion-grid>
     <ion-row>

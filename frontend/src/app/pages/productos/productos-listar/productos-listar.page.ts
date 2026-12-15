@@ -11,12 +11,11 @@ import {
   IonCol,
   IonContent,
   IonGrid,
-  IonHeader,
   IonIcon,
   IonImg,
   IonRow,
-  IonTitle,
-  IonToolbar,
+  IonSpinner,
+  IonText,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addOutline } from 'ionicons/icons';
@@ -37,12 +36,11 @@ import { ProductosService, type Producto } from '../../../services/api/productos
     IonCol,
     IonContent,
     IonGrid,
-    IonHeader,
     IonIcon,
     IonImg,
     IonRow,
-    IonTitle,
-    IonToolbar,
+    IonSpinner,
+    IonText,
   ],
 })
 export class ProductosPage {
