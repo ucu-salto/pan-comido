@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { build } from "../helper.js";
+import { build } from "../../helper.js";
 import {
   borrarAlFinal,
   crearProduccionDePrueba,
   fechaAleatoria,
-} from "../producciones-helper.ts";
-import type { Produccion } from "../../src/models/produccion-model.ts";
-import { produccionesRepository } from "../../src/repositories/producciones-repository.ts";
+} from "../../producciones-helper.ts";
+import type { Produccion } from "../../../src/models/produccion-model.ts";
+import { produccionesRepository } from "../../../src/repositories/producciones-repository.ts";
 
 test("POST /producciones crea una producción con valores por defecto", async (t) => {
   const app = await build(t);

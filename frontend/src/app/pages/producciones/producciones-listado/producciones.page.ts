@@ -61,7 +61,6 @@ export class ListarProducciones implements OnInit {
   esPanadero = false;
   mostrarAvisoError = false;
   filtroAdmin: 'hoy' | 'pasadas' | 'futuras' = 'hoy';
-  private diasAsegurados = false;
   private cargando = false;
 
   constructor() {
@@ -88,13 +87,6 @@ export class ListarProducciones implements OnInit {
         const hoy = await this.produccionesService.getAll('hoy');
         this.producciones = this.ordenarAscendente(hoy);
       } else {
-        if (!this.diasAsegurados) {
-          const futuras = await this.produccionesService.getAll('futuras');
-          const hoy = await this.produccionesService.getAll('hoy');
-          await this.asegurarProximos7Dias([...hoy, ...futuras]);
-          this.diasAsegurados = true;
-        }
-
         const filtradas = await this.produccionesService.getAll(this.filtroAdmin);
         this.producciones = this.ordenarAscendente(filtradas);
       }
@@ -125,30 +117,8 @@ export class ListarProducciones implements OnInit {
     });
   }
 
-  private async asegurarProximos7Dias(existentes: Produccion[]): Promise<boolean> {
-    const ahora = new Date();
-    const fechasExistentes = new Set(
-      existentes
-        .filter((p) => p.fecha)
-        .map((p) => new Date(p.fecha).toISOString().split('T')[0])
-    );
-
-    let seCreoAlguna = false;
-
-    for (let i = 0; i < 7; i++) {
-      const dia = new Date(ahora);
-      dia.setDate(ahora.getDate() + i);
-      const diaStr = new Date(dia.getTime() - dia.getTimezoneOffset() * 60000)
-        .toISOString()
-        .split('T')[0];
-
-      if (!fechasExistentes.has(diaStr)) {
-        await this.produccionesService.create({ fecha: diaStr } as any);
-        seCreoAlguna = true;
-      }
-    }
-
-    return seCreoAlguna;
+  hayAlgunProductoHorneado(): boolean {
+    return this.produccionesService.getProductosHorneadosHoy().size > 0;
   }
 
   async iniciar(prod: Produccion) {
