@@ -3,7 +3,9 @@
     <ion-row>
       <ion-col size="12" size-md="8" offset-md="2">
         @if (clienteResource.isLoading()) {
-        <ion-text>Cargando...</ion-text>
+        <div class="ion-text-center ion-padding">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div>
         } @else if (clienteResource.error()) {
         <ion-text color="danger">No se pudieron cargar tus datos.</ion-text>
         } @else if (clienteResource.value(); as cliente) {

@@ -15,6 +15,7 @@ import {
   IonLabel,
   IonList,
   IonRow,
+  IonSpinner,
   IonText,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -41,6 +42,7 @@ import { ClientesService } from '../../services/api/services/api/clientes.servic
     IonLabel,
     IonIcon,
     IonButton,
+    IonSpinner,
     IonText,
     RouterLink,
   ],
