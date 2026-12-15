@@ -32,6 +32,14 @@ function encabezadoAdmin(app: Awaited<ReturnType<typeof build>>) {
   return { authorization: `Bearer ${token}` };
 }
 
+function encabezadoCliente(
+  app: Awaited<ReturnType<typeof build>>,
+  id_usuario: number,
+) {
+  const token = app.jwt.sign({ id_usuario, username: "cliente-test", rol: "CLIENTE" });
+  return { authorization: `Bearer ${token}` };
+}
+
 async function crearCliente(t: TestContext): Promise<Cliente> {
   const creado = await clientesRepository.create(datosCliente());
   const { pin_inicial, ...cliente } = creado;
@@ -78,6 +86,25 @@ test("GET /clientes/:id_cliente encuentra y rechaza clientes inexistentes", asyn
   assert.equal(encontrado.statusCode, 200);
   assert.deepStrictEqual(JSON.parse(encontrado.payload), cliente);
   assert.equal(inexistente.statusCode, 404);
+});
+
+test("GET /clientes/:id_cliente el cliente ve solo sus propios datos", async (t) => {
+  const app = await build(t);
+  const cliente = await crearCliente(t);
+  const otro = await crearCliente(t);
+
+  const propio = await app.inject({
+    url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoCliente(app, cliente.id_cliente),
+  });
+  const ajeno = await app.inject({
+    url: `/clientes/${otro.id_cliente}`,
+    headers: encabezadoCliente(app, cliente.id_cliente),
+  });
+
+  assert.equal(propio.statusCode, 200);
+  assert.deepStrictEqual(JSON.parse(propio.payload), cliente);
+  assert.equal(ajeno.statusCode, 403);
 });
 
 test("ultimo_pedido refleja el pedido mas reciente no cancelado", async (t) => {
