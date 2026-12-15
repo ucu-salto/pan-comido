@@ -308,6 +308,17 @@ export class PedidoFormForm {
       return;
     }
 
+    const productosAsociados = new Set(
+      (this.productosProduccionResource.value() ?? []).map((producto) => producto.id_producto),
+    );
+    if (pedido.productos.some((producto) => !productosAsociados.has(producto.id_producto))) {
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.WARNING,
+        'Hay productos que no están asociados a la producción seleccionada. Volvé a seleccionarlos.',
+      );
+      return;
+    }
+
     const fechaEntrega = new Date(pedido.fecha_entrega);
     if (Number.isNaN(fechaEntrega.getTime())) {
       this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Ingresá una fecha de entrega válida');
