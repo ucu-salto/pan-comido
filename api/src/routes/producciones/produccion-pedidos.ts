@@ -76,9 +76,11 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
       }),
     },
     handler: async function (request, reply) {
-      const pedido = await pedidosRepository.getById(request.params.id_pedido);
+      const id_produccion = Number(request.params.id_produccion);
+      const id_pedido = Number(request.params.id_pedido);
+      const pedido = await pedidosRepository.getById(id_pedido);
 
-      if (!pedido || pedido.id_produccion !== request.params.id_produccion) {
+      if (!pedido || Number(pedido.id_produccion) !== id_produccion) {
         return reply.notFound("Pedido no encontrado en la producción");
       }
 

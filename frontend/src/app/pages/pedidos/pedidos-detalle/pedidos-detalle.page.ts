@@ -13,9 +13,6 @@ import {
   IonRow,
   IonCol,
   IonButton,
-  IonSelect,
-  IonSelectOption,
-  IonTitle,
   IonChip,
   IonLabel,
 } from '@ionic/angular';
@@ -43,9 +40,6 @@ import { ProduccionPedidosService } from '../../../services/api/produccion-pedid
     IonCol,
     IonButton,
     RouterLink,
-    IonSelect,
-    IonSelectOption,
-    IonTitle,
     IonChip,
     IonLabel,
   ],
@@ -148,5 +142,9 @@ export class PedidosDetallePage {
 
   public async volver() {
     await this.router.navigate(['/admin/pedidos']);
+  }
+
+  ionViewWillEnter() {
+    this.pedidoResource.reload();
   }
 }
