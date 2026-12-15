@@ -29,6 +29,7 @@ import { PagosService } from '../../../services/api/services/api/pagos.service';
 import type { PdfDatoCabecera } from '../../../services/api/services/api/pdf.service';
 
 interface PedidoConPago extends Pedido {
+  pagado: number;
   deudor: number;
   estadoPago: 'IMPAGO' | 'PAGO PARCIAL' | 'PAGADO';
   pagos: Pago[];
@@ -87,22 +88,45 @@ export class ClientesVerPage implements ViewWillEnter {
     ];
   });
 
-  public filasHistorialPagosPdf = computed<(string | number)[][]>(() =>
-    this.pedidos().flatMap((pedido) =>
-      pedido.pagos.map((pago) => [
-        `#${pago.numero_pago}`,
-        pago.fecha ? new Date(pago.fecha).toLocaleDateString('es-UY') : '-',
-        `$${pago.importe}`,
-        pago.metodo_pago,
-        `#${pago.id_usuario}`,
+  public filasPedidosPdf = computed<(string | number)[][]>(() => {
+    const prioridadEstado: Record<'PAGADO' | 'PAGO PARCIAL' | 'IMPAGO', number> = {
+      PAGADO: 1,
+      'PAGO PARCIAL': 2,
+      IMPAGO: 3,
+    };
+
+    const pedidosOrdenados = [...this.pedidos()].sort((a, b) => {
+      const diffEstado = prioridadEstado[a.estadoPago] - prioridadEstado[b.estadoPago];
+      if (diffEstado !== 0) return diffEstado;
+      return Number(a.id_pedido) - Number(b.id_pedido);
+    });
+
+    return pedidosOrdenados.map((pedido) => {
+      const pagosTexto =
+        pedido.pagos.length > 0
+          ? pedido.pagos
+              .map((pago) => {
+                const fechaPago = pago.fecha
+                  ? new Date(pago.fecha).toLocaleDateString('es-UY')
+                  : '-';
+                return `$${pago.importe} - ${pago.metodo_pago} - ${fechaPago}`;
+              })
+              .join('\n')
+          : 'Sin pagos';
+
+      return [
         `#${pedido.id_pedido}`,
         pedido.estado,
         `$${pedido.importe}`,
-        pedido.fecha_entrega ? new Date(pedido.fecha_entrega).toLocaleDateString('es-UY') : '-',
+        `$${pedido.pagado}`,
+        `$${pedido.deudor}`,
         pedido.estadoPago,
-      ]),
-    ),
-  );
+        pedido.fecha_creacion ? new Date(pedido.fecha_creacion).toLocaleDateString('es-UY') : '-',
+        pedido.fecha_entrega ? new Date(pedido.fecha_entrega).toLocaleDateString('es-UY') : '-',
+        pagosTexto,
+      ];
+    });
+  });
 
   constructor() {
     addIcons({ arrowBackOutline, createOutline });
@@ -137,6 +161,7 @@ export class ClientesVerPage implements ViewWillEnter {
 
             return {
               ...p,
+              pagado: totalPagado,
               deudor,
               estadoPago,
               pagos,
