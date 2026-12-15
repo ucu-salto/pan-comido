@@ -6,66 +6,11 @@ import { pedidosRepository } from "../../repositories/pedidos-repository.ts";
 import { ProduccionPedidoProductoSchema } from "../../models/produccion-pedido-model.ts";
 import { produccionesRepository } from "../../repositories/producciones-repository.ts";
 import { produccionPedidosRepository } from "../../repositories/produccion-pedidos-repository.ts";
-import { Producto as ProductoSchema } from "../../models/producto-model.ts";
 
 const producciones_pedidos: FastifyPluginAsyncTypebox = async (
   fastify,
   opts,
 ): Promise<void> => {
-  fastify.get("/:id_produccion/productos-activos", {
-    schema: {
-      tags: ["producciones"],
-      summary: "Listar productos disponibles para pedidos de una producción",
-      params: Type.Object({
-        id_produccion: Type.Integer(),
-      }),
-      response: {
-        200: Type.Array(ProductoSchema),
-      },
-    },
-    handler: async function (request, reply) {
-      const produccion = await produccionesRepository.getById(
-        request.params.id_produccion,
-      );
-
-      if (!produccion) {
-        return reply.notFound("Producción no encontrada");
-      }
-
-      return await produccionPedidosRepository.getProductosDisponibles(
-        request.params.id_produccion,
-      );
-    },
-  });
-
-  fastify.patch("/:id_produccion/productos/:id_producto/horneado", {
-    schema: {
-      tags: ["producciones"],
-      summary: "Marcar como horneado un producto asociado a una producción",
-      params: Type.Object({
-        id_produccion: Type.Integer(),
-        id_producto: Type.Integer(),
-      }),
-      response: { 204: Type.Null() },
-    },
-    handler: async function (request, reply) {
-      try {
-        const actualizado = await produccionPedidosRepository.marcarHorneado(
-          request.params.id_produccion,
-          request.params.id_producto,
-        );
-        if (!actualizado)
-          return reply.notFound("Producto no asociado a la producción");
-        return reply.code(204).send(null);
-      } catch (error: any) {
-        if (error.status) {
-          return reply.code(error.status).send({ message: error.message });
-        }
-        throw error;
-      }
-    },
-  });
-
   fastify.get("/:id_produccion/pedidos/:id_pedido", {
     schema: {
       tags: ["producciones"],
