@@ -18,3 +18,17 @@ export async function crearUsuarioConPassword(
   );
   return usuario;
 }
+
+// Header Authorization con un access token firmado para un usuario del rol pedido.
+// Las rutas con tieneRol solo verifican el token, no buscan al usuario en la base.
+export function headersConRol(
+  app: any,
+  rol: Usuario["rol"],
+): { authorization: string } {
+  const token = app.jwt.sign({ id_usuario: 1, username: "test-" + rol, rol });
+  return { authorization: "Bearer " + token };
+}
+
+export function headersAdmin(app: any): { authorization: string } {
+  return headersConRol(app, "ADMIN");
+}

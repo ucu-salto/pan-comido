@@ -1,14 +1,9 @@
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
 import { test } from "node:test";
-import type { ClienteInput } from "../../src/models/clientes-model.ts";
-import type { PedidoInput } from "../../src/models/pedido-model.ts";
 import type { Pago, PagoInput } from "../../src/models/pagos-model.ts";
-import type { ProduccionInput } from "../../src/models/produccion-model.ts";
+import { myPool } from "../../src/db/database.ts";
 import { clientesRepository } from "../../src/repositories/cliente-repo.ts";
 import { pagosRepository } from "../../src/repositories/pagos-repository.ts";
-import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
-import { produccionesRepository } from "../../src/repositories/producciones-repository.ts";
 import { build, type TestContext } from "../helper.js";
 import {
   crearPedidoDePrueba as crearPedidoConProductos,
@@ -21,39 +16,10 @@ type PedidoDePrueba = {
 };
 
 async function crearPedidoDePrueba(t: TestContext): Promise<PedidoDePrueba> {
-  const aleatorio = randomBytes(10).toString("hex");
-  const clienteDatos: ClienteInput = {
-    username: aleatorio,
-    nombre: aleatorio,
-    email: `${aleatorio}@test.com`,
-    telefono: randomBytes(8).toString("hex"),
-  };
-  const cliente = await clientesRepository.create(clienteDatos);
-
-  const produccionDatos: ProduccionInput = {
-    fecha: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
-  };
-  const produccion = await produccionesRepository.create(produccionDatos);
-
-  const pedidoDatos: PedidoInput = {
-    id_cliente: cliente.id_cliente,
-    id_produccion: produccion.id_produccion,
-    fecha_entrega: new Date(Date.now() + 86_400_000).toISOString(),
-    productos: [{ id_producto: 1, cantidad: 1 }],
-  };
-  const pedido = await pedidosRepository.create(pedidoDatos);
-
-  t.after(async () => {
-    const pagos = await pagosRepository.getByOrder(pedido.id_pedido);
-    for (const pago of pagos) {
-      await pagosRepository.delete(pago.id_pedido, pago.numero_pago);
-    }
-    await pedidosRepository.delete(pedido.id_pedido);
-    await produccionesRepository.delete(produccion.id_produccion);
-    await clientesRepository.delete(cliente.id_cliente);
-  });
-
-  return { id_pedido: pedido.id_pedido, id_usuario: cliente.id_cliente };
+  const datos = await prepararDatos();
+  t.after(datos.limpiar);
+  const pedido = await crearPedidoConProductos(datos);
+  return { id_pedido: pedido.id_pedido, id_usuario: datos.id_cliente };
 }
 
 async function crearPagoDePrueba(pedido: PedidoDePrueba): Promise<Pago> {
@@ -170,7 +136,7 @@ test("ultimo_pago conserva la fecha maxima y retrocede al eliminar el pago mas r
   assert.equal(new Date(cliente.ultimo_pago).toISOString(), pagoAnterior.fecha);
 });
 
-test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t) => {
+test("INSERT, UPDATE y DELETE de pagos recalculan pagado y saldo del pedido", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
@@ -188,7 +154,11 @@ test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t
     payload: entrada,
   });
   assert.equal(creado.statusCode, 201);
-  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 50);
+  let estadoPedido = await myPool.query(
+    "SELECT pagado::float, saldo::float FROM pedidos WHERE id_pedido = $1",
+    [pedido.id_pedido],
+  );
+  assert.deepStrictEqual(estadoPedido.rows[0], { pagado: 20, saldo: 50 });
 
   const actualizado = await app.inject({
     method: "PUT",
@@ -196,14 +166,22 @@ test("INSERT, UPDATE y DELETE de pagos recalculan el saldo del pedido", async (t
     payload: { ...entrada, importe: 30 },
   });
   assert.equal(actualizado.statusCode, 200);
-  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 40);
+  estadoPedido = await myPool.query(
+    "SELECT pagado::float, saldo::float FROM pedidos WHERE id_pedido = $1",
+    [pedido.id_pedido],
+  );
+  assert.deepStrictEqual(estadoPedido.rows[0], { pagado: 30, saldo: 40 });
 
   const eliminado = await app.inject({
     method: "DELETE",
     url: `/pagos/${pedido.id_pedido}/1`,
   });
   assert.equal(eliminado.statusCode, 204);
-  assert.equal((await pedidosRepository.getById(pedido.id_pedido))?.saldo, 70);
+  estadoPedido = await myPool.query(
+    "SELECT pagado::float, saldo::float FROM pedidos WHERE id_pedido = $1",
+    [pedido.id_pedido],
+  );
+  assert.deepStrictEqual(estadoPedido.rows[0], { pagado: 0, saldo: 70 });
 });
 
 test("POST /pagos/:id_pedido valida el usuario registrante", async (t) => {

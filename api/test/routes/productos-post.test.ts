@@ -1,7 +1,11 @@
 import { before, test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
-import { borrarAlFinal, datosAleatorios } from "../productos-helper.ts";
+import {
+  borrarAlFinal,
+  crearProductoDePrueba,
+  datosAleatorios,
+} from "../productos-helper.ts";
 import type { Producto } from "../../src/models/producto-model.ts";
 
 // Antes de los tests: login con el admin del seed para obtener el token
@@ -142,4 +146,22 @@ test("POST /productos con un cliente devuelve 403", async (t) => {
   });
 
   assert.strictEqual(res.statusCode, 403);
+});
+
+test("POST /productos con el nombre de otro producto devuelve 409", async (t) => {
+  const app = await build(t);
+  const existente = await crearProductoDePrueba(t);
+
+  // Mismo nombre, pero en mayúsculas y con espacios
+  const res = await app.inject({
+    method: "POST",
+    url: "/productos",
+    headers: { authorization: "Bearer " + token },
+    payload: {
+      ...datosAleatorios(),
+      nombre: "  " + existente.nombre.toUpperCase() + " ",
+    },
+  });
+
+  assert.strictEqual(res.statusCode, 409);
 });
