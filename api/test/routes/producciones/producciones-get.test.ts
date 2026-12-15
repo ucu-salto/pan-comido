@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { build } from "../helper.js";
+import { build } from "../../helper.js";
 import {
   crearProduccionDePrueba,
   fechaAleatoria,
   ID_INEXISTENTE,
   sumarDias,
-} from "../producciones-helper.ts";
-import type { Produccion } from "../../src/models/produccion-model.ts";
+} from "../../producciones-helper.ts";
+import type { Produccion } from "../../../src/models/produccion-model.ts";
 
 function iso(fecha: string | Date): string {
   return new Date(fecha).toISOString();

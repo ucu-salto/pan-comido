@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { build } from "../helper.js";
-import { myPool } from "../../src/db/database.ts";
+import { build } from "../../helper.js";
+import { myPool } from "../../../src/db/database.ts";
 import {
   crearProduccionDePrueba,
   sumarDias,
-} from "../producciones-helper.ts";
-import type { Produccion } from "../../src/models/produccion-model.ts";
+} from "../../producciones-helper.ts";
+import type { Produccion } from "../../../src/models/produccion-model.ts";
 
 // Se lee la fecha desde PostgreSQL para que coincida con CURRENT_DATE.
 async function fechaDeHoy(): Promise<string> {
@@ -38,10 +38,15 @@ test("GET /producciones?filtro=hoy incluye solo las de hoy", async (t) => {
   const hoy = await fechaDeHoy();
   const pasada = await crearProduccionDePrueba(t, {
     fecha: sumarDias(hoy, -1),
+    fecha_inicio: new Date().toISOString(),
   });
-  const deHoy = await crearProduccionDePrueba(t, { fecha: hoy });
+  const deHoy = await crearProduccionDePrueba(t, {
+    fecha: hoy,
+    fecha_inicio: new Date().toISOString(),
+  });
   const futura = await crearProduccionDePrueba(t, {
     fecha: sumarDias(hoy, 1),
+    fecha_inicio: new Date().toISOString(),
   });
 
   const { statusCode, producciones } = await getProducciones(app, "hoy");
@@ -58,10 +63,15 @@ test("GET /producciones?filtro=pasadas incluye solo las anteriores a hoy", async
   const hoy = await fechaDeHoy();
   const pasada = await crearProduccionDePrueba(t, {
     fecha: sumarDias(hoy, -1),
+    fecha_inicio: new Date().toISOString(),
   });
-  const deHoy = await crearProduccionDePrueba(t, { fecha: hoy });
+  const deHoy = await crearProduccionDePrueba(t, {
+    fecha: hoy,
+    fecha_inicio: new Date().toISOString(),
+  });
   const futura = await crearProduccionDePrueba(t, {
     fecha: sumarDias(hoy, 1),
+    fecha_inicio: new Date().toISOString(),
   });
 
   const { statusCode, producciones } = await getProducciones(app, "pasadas");
@@ -78,10 +88,15 @@ test("GET /producciones?filtro=futuras incluye solo las posteriores a hoy", asyn
   const hoy = await fechaDeHoy();
   const pasada = await crearProduccionDePrueba(t, {
     fecha: sumarDias(hoy, -1),
+    fecha_inicio: new Date().toISOString(),
   });
-  const deHoy = await crearProduccionDePrueba(t, { fecha: hoy });
+  const deHoy = await crearProduccionDePrueba(t, {
+    fecha: hoy,
+    fecha_inicio: new Date().toISOString(),
+  });
   const futura = await crearProduccionDePrueba(t, {
     fecha: sumarDias(hoy, 1),
+    fecha_inicio: new Date().toISOString(),
   });
 
   const { statusCode, producciones } = await getProducciones(app, "futuras");
@@ -98,10 +113,15 @@ test("GET /producciones sin filtro incluye las de hoy, pasadas y futuras", async
   const hoy = await fechaDeHoy();
   const pasada = await crearProduccionDePrueba(t, {
     fecha: sumarDias(hoy, -1),
+    fecha_inicio: new Date().toISOString(),
   });
-  const deHoy = await crearProduccionDePrueba(t, { fecha: hoy });
+  const deHoy = await crearProduccionDePrueba(t, {
+    fecha: hoy,
+    fecha_inicio: new Date().toISOString(),
+  });
   const futura = await crearProduccionDePrueba(t, {
     fecha: sumarDias(hoy, 1),
+    fecha_inicio: new Date().toISOString(),
   });
 
   const { statusCode, producciones } = await getProducciones(app);

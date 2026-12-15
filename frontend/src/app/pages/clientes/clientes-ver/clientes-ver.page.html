@@ -53,13 +53,13 @@
                 </ion-col>
                 <ion-col size="auto">
                   <app-pdf-form
-                    [titulo]="'Historial de pagos - ' + c.nombre"
-                    [subtitulo]="'Total de pagos registrados: ' + filasHistorialPagosPdf().length"
+                    [titulo]="'Pedidos de ' + c.nombre"
+                    [subtitulo]="'Total de pedidos: ' + pedidos().length"
                     [datosCabecera]="datosClientePdf()"
-                    [columnas]="['N° Pago', 'Fecha Pago', 'Importe', 'Método', 'Usuario', 'Pedido', 'Estado Ped.', 'Total Ped.', 'Entrega', 'Pago']"
-                    [filas]="filasHistorialPagosPdf()"
-                    [nombreArchivo]="'historial-pagos-cliente-' + c.id_cliente"
-                    textoBoton="Exportar historial de pagos"
+                    [columnas]="['Pedido', 'Estado ped.', 'Importe', 'Pagado', 'Deuda', 'Estado', 'Fecha pedido', 'Entrega', 'Pagos asociados']"
+                    [filas]="filasPedidosPdf()"
+                    [nombreArchivo]="'pedidos-cliente-' + c.id_cliente"
+                    textoBoton="Exportar PDF"
                   />
                 </ion-col>
               </ion-row>
@@ -83,6 +83,7 @@
                   <ion-col size="12" size-sm="6">
                     <p><strong>Estado:</strong> {{ pedido.estado }}</p>
                     <p><strong>Importe total:</strong> ${{ pedido.importe }}</p>
+                    <p><strong>Pagado:</strong> ${{ pedido.pagado }}</p>
                     <p><strong>Saldo pendiente:</strong> ${{ pedido.deudor }}</p>
                   </ion-col>
 
