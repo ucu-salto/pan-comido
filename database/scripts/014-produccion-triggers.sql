@@ -1,17 +1,8 @@
 CREATE OR REPLACE FUNCTION validar_produccion_abierta()
 RETURNS TRIGGER AS $$
 BEGIN
-    -- Si la producción queda abierta y no es de hoy, solo se permite si es la primera de esa fecha.
-    -- (el numero ya no es por fecha, por eso se chequea por existencia)
-    IF NEW.fecha_inicio IS NULL AND NEW.fecha <> CURRENT_DATE THEN
-        IF EXISTS (
-            SELECT 1
-            FROM produccion
-            WHERE fecha = NEW.fecha
-              AND id_produccion <> COALESCE(NEW.id_produccion, -1)
-        ) THEN
-            RAISE EXCEPTION 'Una producción abierta posterior a la primera debe corresponder a la fecha actual (%).', CURRENT_DATE;
-        END IF;
+    IF NEW.numero > 1 AND NEW.fecha_inicio IS NULL AND NEW.fecha <> CURRENT_DATE THEN
+        RAISE EXCEPTION 'Una producción abierta posterior a la primera debe corresponder a la fecha actual (%).', CURRENT_DATE;
     END IF;
 
     RETURN NEW;
