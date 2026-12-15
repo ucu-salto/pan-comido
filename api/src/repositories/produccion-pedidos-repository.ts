@@ -13,7 +13,7 @@ class ProduccionPedidosRepository {
          p.id_producto,
          p.nombre AS nombre_producto,
          pp.cantidad,
-         pp.pronto
+         pp.envasado
        FROM pedidos ped
        JOIN clientes c ON c.id_cliente = ped.id_cliente
        JOIN usuarios u ON u.id_usuario = c.id_cliente
