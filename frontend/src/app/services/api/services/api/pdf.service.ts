@@ -2,9 +2,15 @@ import { Injectable } from '@angular/core';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
+export interface PdfDatoCabecera {
+  etiqueta: string;
+  valor: string | number;
+}
+
 export interface PdfTablaOpciones {
   titulo: string;
   subtitulo?: string;
+  datosCabecera?: PdfDatoCabecera[];
   columnas: string[];
   filas: (string | number)[][];
   nombreArchivo: string;
@@ -39,11 +45,43 @@ export class PdfService {
       : `Emitido: ${fechaEmision}`;
     doc.text(subtitulo, 14, 25);
 
+    let currentY = 34;
+
+    if (opciones.datosCabecera && opciones.datosCabecera.length > 0) {
+      const filasCabecera = Math.ceil(opciones.datosCabecera.length / 2);
+      const altoCaja = filasCabecera * 6 + 6;
+
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(14, currentY, pageWidth - 28, altoCaja, 2, 2, 'FD');
+
+      doc.setFontSize(9);
+      opciones.datosCabecera.forEach((dato, index) => {
+        const col = index % 2;
+        const fila = Math.floor(index / 2);
+        const x = col === 0 ? 18 : 110;
+        const y = currentY + 6 + fila * 6;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(51, 65, 85);
+        const etiquetaTexto = `${dato.etiqueta}: `;
+        doc.text(etiquetaTexto, x, y);
+
+        const anchoEtiqueta = doc.getTextWidth(etiquetaTexto);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(30, 41, 59);
+        doc.text(String(dato.valor ?? '-'), x + anchoEtiqueta, y);
+      });
+
+      doc.setFont('helvetica', 'normal');
+      currentY += altoCaja + 6;
+    }
+
     autoTable(doc, {
-      startY: 36,
+      startY: currentY,
       head: [opciones.columnas],
       body: opciones.filas,
-      styles: { fontSize: 9 },
+      styles: { fontSize: 8, cellPadding: 2 },
       headStyles: { fillColor: [41, 128, 185] },
       didParseCell: (data) => {
         if (data.section !== 'body') return;

@@ -1,8 +1,23 @@
 <ion-content class="ion-padding">
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Deudores</ion-card-title>
-      <ion-card-subtitle>Pedidos con saldo pendiente</ion-card-subtitle>
+      <ion-row class="ion-align-items-center ion-justify-content-between">
+        <ion-col size="auto">
+          <ion-card-title>Deudores</ion-card-title>
+          <ion-card-subtitle>Pedidos con saldo pendiente</ion-card-subtitle>
+        </ion-col>
+        <ion-col size="auto">
+          <app-pdf-form
+            titulo="Listado de Clientes Deudores"
+            [subtitulo]="'Total de pedidos pendientes: ' + deudores().length"
+            [datosCabecera]="datosCabeceraPdf()"
+            [columnas]="['Pedido', 'Cliente', 'Teléfono', 'Importe', 'Deuda', 'Estado', 'Entrega']"
+            [filas]="filasDeudoresPdf()"
+            nombreArchivo="clientes-deudores"
+            textoBoton="Exportar PDF"
+          />
+        </ion-col>
+      </ion-row>
     </ion-card-header>
 
     <ion-card-content>
@@ -56,12 +71,12 @@
                   {{ estado(pedido) }}
                 </ion-badge>
               </ion-card-title>
-              <ion-card-subtitle>Cliente #{{ pedido.id_cliente }}</ion-card-subtitle>
+              <ion-card-subtitle>{{ nombreCliente(pedido.id_cliente) }}</ion-card-subtitle>
             </ion-card-header>
 
             <ion-card-content>
-              <p>Importe: {{ pedido.importe }}</p>
-              <p>Saldo pendiente: {{ pedido.saldo }}</p>
+              <p>Importe: ${{ pedido.importe }}</p>
+              <p>Saldo pendiente: ${{ pedido.saldo }}</p>
               <p>Entrega: {{ pedido.fecha_entrega | date: 'short' }}</p>
             </ion-card-content>
 

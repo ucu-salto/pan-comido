@@ -7,6 +7,16 @@
     Registrar pago
   </ion-button>
 
+  <app-pdf-form
+    [titulo]="'Historial de pagos - Pedido #' + id_pedido()"
+    [subtitulo]="'Pagos registrados: ' + filasPagosPdf().length"
+    [datosCabecera]="datosClientePdf()"
+    [columnas]="['N° Pago', 'Fecha Pago', 'Importe', 'Método', 'Usuario', 'Pedido', 'Estado Ped.', 'Total Ped.', 'Entrega', 'Pago']"
+    [filas]="filasPagosPdf()"
+    [nombreArchivo]="'historial-pagos-pedido-' + id_pedido()"
+    textoBoton="Exportar PDF"
+  />
+
   @if (pedidoResource.value(); as pedido) {
     <ion-card class="ion-margin-top">
       <ion-card-header>

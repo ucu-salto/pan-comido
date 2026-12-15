@@ -92,7 +92,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
       peso_unitario: l.peso_unitario,
       precio_unitario: Number(l.precio_unitario),
       importe: Number(l.importe),
-      pronto: l.pronto,
+      envasado: l.envasado,
     })),
   };
 }
@@ -368,7 +368,7 @@ export const pedidosRepository = {
 
   // Cambia el estado del pedido. Al pasar a ENTREGADO guarda la fecha, al salir de ENTREGADO la borra.
   // La ruta ya chequeo que el pedido existe y que el cambio esta permitido.
-  // Si vuelve a ELABORACION, todos sus productos quedan como no prontos.
+  // Si vuelve a ELABORACION, todos sus productos quedan como no envasados.
   async cambiarEstado(id_pedido: number, estado: string): Promise<Pedido> {
     const client = await myPool.connect();
 
@@ -389,7 +389,7 @@ export const pedidosRepository = {
       if (estado === "ELABORACION") {
         await client.query(
           `UPDATE pedido_productos
-           SET pronto = false
+           SET envasado = false
            WHERE id_pedido = $1`,
           [id_pedido],
         );
@@ -406,14 +406,14 @@ export const pedidosRepository = {
     return (await pedidosRepository.getById(id_pedido))!;
   },
 
-  // Marca o desmarca un producto del pedido como pronto. Devuelve false si el pedido no tiene ese producto.
-  // Al marcar, el trigger de la base pasa el pedido a LISTO si ya estan todos prontos.
+  // Marca o desmarca un producto del pedido como envasado. Devuelve false si el pedido no tiene ese producto.
+  // Al marcar, el trigger de la base pasa el pedido a LISTO si ya estan todos envasados.
   // Al desmarcar, si el pedido estaba LISTO vuelve a ELABORACION.
   async marcarProducto(
     id_produccion: number,
     id_pedido: number,
     id_producto: number,
-    pronto: boolean,
+    envasado: boolean,
   ): Promise<boolean> {
     // Verifica que la producción exista y esté abierta
     const produccion = await myPool.query(
@@ -448,8 +448,8 @@ export const pedidosRepository = {
     }
 
     if (
-      (pronto && pedido.rows[0].estado !== "ELABORACION") ||
-      (!pronto && !["ELABORACION", "LISTO"].includes(pedido.rows[0].estado))
+      (envasado && pedido.rows[0].estado !== "ELABORACION") ||
+      (!envasado && !["ELABORACION", "LISTO"].includes(pedido.rows[0].estado))
     ) {
       throw errorHttp(
         409,
@@ -460,20 +460,20 @@ export const pedidosRepository = {
     // Actualiza el producto si pertenece al pedido y a la producción
     const res = await myPool.query(
       `UPDATE pedido_productos
-       SET pronto = $4
+       SET envasado = $4
        FROM pedidos
        WHERE pedido_productos.id_pedido = $1
        AND pedido_productos.id_producto = $2
        AND pedidos.id_pedido = pedido_productos.id_pedido
        AND pedidos.id_produccion = $3`,
-      [id_pedido, id_producto, id_produccion, pronto],
+      [id_pedido, id_producto, id_produccion, envasado],
     );
 
     if (res.rowCount === 0) {
       return false;
     }
 
-    if (!pronto) {
+    if (!envasado) {
       await myPool.query(
         "UPDATE pedidos SET estado = 'ELABORACION' WHERE id_pedido = $1 AND estado = 'LISTO'",
         [id_pedido],

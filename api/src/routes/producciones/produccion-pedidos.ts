@@ -87,14 +87,14 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
   fastify.patch("/:id_produccion/pedidos/:id_pedido/productos", {
     schema: {
       tags: ["producciones"],
-      summary: "Marcar un producto del pedido como listo",
+      summary: "Marcar un producto del pedido como envasado",
       params: Type.Object({
         id_produccion: Type.Integer(),
         id_pedido: Type.Integer(),
       }),
       body: Type.Object({
         id_producto: Type.Integer(),
-        pronto: Type.Boolean(),
+        envasado: Type.Boolean(),
       }),
     },
     handler: async function (request, reply) {
@@ -102,7 +102,7 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
         request.params.id_produccion,
         request.params.id_pedido,
         request.body.id_producto,
-        request.body.pronto,
+        request.body.envasado,
       );
 
       if (!actualizado) {

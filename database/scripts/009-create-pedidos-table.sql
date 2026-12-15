@@ -5,9 +5,8 @@ CREATE TABLE pedidos (
     -- la produccion abierta de ese dia o, si no hay, la del dia anterior (ver 012-create-triggers.sql).
     id_produccion INTEGER NOT NULL REFERENCES produccion(id_produccion),
     importe NUMERIC(10,1) NOT NULL DEFAULT 0,   -- TODO: Calcular con trigger al agregar/modificar pedido_productos
-    pagado NUMERIC(10,1) NOT NULL DEFAULT 0,    -- TODO: Calcular en base a los pagos y al importe del pedido
-    saldo NUMERIC(10,1) NOT NULL DEFAULT 0,     
-    -- saldo NUMERIC(10,1) NOT NULL GENERATED ALWAYS AS (pagado - saldo) STORED,
+    pagado NUMERIC(10,1) NOT NULL DEFAULT 0,
+    saldo NUMERIC(10,1) NOT NULL GENERATED ALWAYS AS (importe - pagado) STORED,
     fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, -- Fecha en que se registró.
     fecha_entrega TIMESTAMP NOT NULL,           -- Fecha para la que es el pedido.
     fecha_entregado TIMESTAMP,                   -- Fecha y hora en que pasó a estado Entregado
@@ -23,7 +22,7 @@ CREATE TABLE pedido_productos (
     peso_unitario INTEGER NOT NULL,         -- Tomada del peso_unitario del producto
     precio_unitario NUMERIC(10,2) NOT NULL, -- Tomado del precio actual del producto,
     importe NUMERIC(10,1) NOT NULL GENERATED ALWAYS AS (cantidad * precio_unitario),
-    pronto BOOLEAN NOT NULL DEFAULT FALSE,
+    envasado BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT pedido_productos_pk PRIMARY KEY (id_pedido,id_producto),
     CONSTRAINT pedido_productos_produccion_productos_fk 
         FOREIGN KEY (id_produccion, id_producto) 
