@@ -51,7 +51,7 @@
                 <p><strong>Fin:</strong> {{ prod.fecha_fin | date:'HH:mm' }} hs</p>
               }
 
-              <div class="ion-margin-top">
+                            <div class="ion-margin-top">
                 <!-- Ver detalle e ingredientes (Admin y Panadero) -->
                 <ion-button color="primary" size="small" [routerLink]="['/admin/producciones', prod.id_produccion]">
                   VER
@@ -65,12 +65,11 @@
                     </ion-button>
                   } @else if (prod.fecha_inicio && !prod.fecha_fin) {
                     <ion-button
+                      color="warning"
                       size="small"
-                      [color]="hayAlgunProductoHorneado() ? 'warning' : 'medium'"
-                      [disabled]="!hayAlgunProductoHorneado()"
                       [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']"
                     >
-                      {{ hayAlgunProductoHorneado() ? 'ANOTAR' : '⏳ EN HORNO' }}
+                      ANOTAR
                     </ion-button>
                   }
                 }
@@ -88,6 +87,7 @@
                   </ion-button>
                 }
               </div>
+
             </ion-card-content>
           </ion-card>
         </ion-col>

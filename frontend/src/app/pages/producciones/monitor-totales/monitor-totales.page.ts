@@ -6,6 +6,14 @@ import { warningOutline } from 'ionicons/icons';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 
+interface ProductoMonitor {
+  id_producto: number;
+  nombre: string;
+  cantidad: number;
+  horneado: boolean;
+  idsProduccion: number[];
+}
+
 @Component({
   selector: 'app-monitor-totales',
   templateUrl: './monitor-totales.page.html',
@@ -22,7 +30,7 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
     return this.totalesProductos().reduce((acc, prod) => acc + prod.cantidad, 0);
   });
 
-  totalesProductos = signal<{ nombre: string; cantidad: number; horneado: boolean }[]>([]);
+  totalesProductos = signal<ProductoMonitor[]>([]);
   sinConexion = signal<boolean>(false);
   ultimaActualizacion = signal<Date>(new Date());
 
@@ -53,34 +61,34 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
 
   async cargarTotalesDelDia() {
     try {
-      const todas = await this.produccionesService.getAll();
+      const prodHoy = await this.produccionesService.getAll('hoy');
 
-      const ahora = new Date();
-      const hoyStr = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000)
-        .toISOString()
-        .split('T')[0];
-
-      const prodHoy = todas.filter((p) => {
-        if (!p.fecha) return false;
-        return new Date(p.fecha).toISOString().split('T')[0] === hoyStr;
-      });
-
-      const mapaTotales = new Map<string, number>();
+      const mapaTotales = new Map<string, ProductoMonitor>();
       for (const prod of prodHoy) {
         const items = await this.produccionPedidosService.getPedidosProductos(prod.id_produccion);
         for (const item of items) {
-          const actual = mapaTotales.get(item.nombre_producto) ?? 0;
-          mapaTotales.set(item.nombre_producto, actual + Number(item.cantidad));
+          const existente = mapaTotales.get(item.nombre_producto);
+          const itemHorneado = Boolean((item as any).horneado);
+
+          if (!existente) {
+            mapaTotales.set(item.nombre_producto, {
+              id_producto: item.id_producto,
+              nombre: item.nombre_producto,
+              cantidad: Number(item.cantidad),
+              horneado: itemHorneado,
+              idsProduccion: [prod.id_produccion],
+            });
+          } else {
+            existente.cantidad += Number(item.cantidad);
+            existente.horneado = existente.horneado && itemHorneado;
+            if (!existente.idsProduccion.includes(prod.id_produccion)) {
+              existente.idsProduccion.push(prod.id_produccion);
+            }
+          }
         }
       }
 
-      const horneados = this.produccionesService.getProductosHorneadosHoy();
-      const lista = Array.from(mapaTotales.entries()).map(([nombre, cantidad]) => ({
-        nombre,
-        cantidad,
-        horneado: horneados.has(nombre),
-      }));
-
+      const lista = Array.from(mapaTotales.values());
       this.totalesProductos.set(lista);
       this.sinConexion.set(false);
       this.ultimaActualizacion.set(new Date());
@@ -89,11 +97,19 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
     }
   }
 
-  marcarHorneado(prod: { nombre: string; cantidad: number; horneado: boolean }) {
-    this.produccionesService.marcarProductoHorneado(prod.nombre);
-    this.totalesProductos.update((lista) =>
-      lista.map((p) => (p.nombre === prod.nombre ? { ...p, horneado: true } : p))
-    );
+  async marcarHorneado(prod: ProductoMonitor) {
+    try {
+      for (const id_produccion of prod.idsProduccion) {
+        await this.produccionPedidosService.marcarProductoHorneado(id_produccion, prod.id_producto);
+      }
+
+      this.produccionesService.marcarProductoHorneado(prod.nombre);
+      this.totalesProductos.update((lista) =>
+        lista.map((p) => (p.nombre === prod.nombre ? { ...p, horneado: true } : p))
+      );
+    } catch (err) {
+      console.error('Error al marcar producto horneado:', err);
+    }
   }
 
   async activarPantallaSiempreEncendida() {
