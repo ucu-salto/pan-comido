@@ -22,6 +22,11 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
 
+# Migraciones de base (opt-in, ver infra/README.md). El pre-deploy de Railway
+# ejecuta "node infra/migrate.mjs": si database/migrations/ no tiene .sql, no hace nada.
+COPY infra/migrate.mjs ./infra/migrate.mjs
+COPY database/migrations ./database/migrations
+
 USER node
 EXPOSE 3000
 CMD ["node_modules/.bin/fastify", "start", "-l", "info", "dist/app.js"]
