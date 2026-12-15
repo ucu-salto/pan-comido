@@ -13,6 +13,9 @@ import {
   IonCardSubtitle,
   IonCardContent,
   IonAlert,
+  IonSegment,
+  IonSegmentButton,
+  IonLabel,
   AlertController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -41,6 +44,9 @@ import { AuthService } from '../../../services/api/auth.service';
     IonCardSubtitle,
     IonCardContent,
     IonAlert,
+    IonSegment,
+    IonSegmentButton,
+    IonLabel,
   ],
 })
 export class ListarProducciones implements OnInit {
@@ -51,9 +57,12 @@ export class ListarProducciones implements OnInit {
   private produccionpedidoService = inject(ProduccionPedidosService);
   private authService = inject(AuthService);
 
-  producciones: any[] = [];
+  producciones: Produccion[] = [];
   esPanadero = false;
   mostrarAvisoError = false;
+  filtroAdmin: 'hoy' | 'pasadas' | 'futuras' = 'hoy';
+  private diasAsegurados = false;
+  private cargando = false;
 
   constructor() {
     addIcons({ playOutline, trashOutline, addOutline });
@@ -68,43 +77,60 @@ export class ListarProducciones implements OnInit {
   }
 
   async cargarProducciones() {
+    if (this.cargando) return;
+    this.cargando = true;
+
     try {
-      let todas = await this.produccionesService.getAll();
-
-      // Generamos automáticamente las fechas faltantes de los próximos 7 días
-      const seCrearonNuevas = await this.asegurarProximos7Dias(todas);
-      if (seCrearonNuevas) {
-        todas = await this.produccionesService.getAll();
-      }
-
-      // Detectamos si el usuario logueado tiene rol PANADERO
-      const rol = this.authService.usuario()?.rol;
+      const rol = this.authService.usuario()?.rol ?? localStorage.getItem('rol');
       this.esPanadero = rol === 'PANADERO';
 
       if (this.esPanadero) {
-        const ahora = new Date();
-        const hoyStr = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-
-        this.producciones = todas.filter((prod: any) => {
-          if (!prod.fecha) return false;
-          const fechaProdStr = new Date(prod.fecha).toISOString().split('T')[0];
-          return fechaProdStr === hoyStr;
-        });
+        const hoy = await this.produccionesService.getAll('hoy');
+        this.producciones = this.ordenarAscendente(hoy);
       } else {
-        this.producciones = todas;
+        if (!this.diasAsegurados) {
+          const futuras = await this.produccionesService.getAll('futuras');
+          const hoy = await this.produccionesService.getAll('hoy');
+          await this.asegurarProximos7Dias([...hoy, ...futuras]);
+          this.diasAsegurados = true;
+        }
+
+        const filtradas = await this.produccionesService.getAll(this.filtroAdmin);
+        this.producciones = this.ordenarAscendente(filtradas);
       }
 
       this.cdref.detectChanges();
     } catch (err) {
       console.error('Error al cargar:', err);
+    } finally {
+      this.cargando = false;
     }
   }
 
-  // Este método va AFUERA de cargarProducciones(), como método independiente de la clase
+  async cambiarFiltro(event: any) {
+    this.filtroAdmin = event.detail.value;
+    await this.cargarProducciones();
+  }
+
+  private ordenarAscendente(lista: Produccion[]): Produccion[] {
+    return [...lista].sort((a, b) => {
+      const fechaA = new Date(a.fecha).getTime();
+      const fechaB = new Date(b.fecha).getTime();
+
+      if (fechaA !== fechaB) {
+        return fechaA - fechaB;
+      }
+
+      return a.numero - b.numero;
+    });
+  }
+
   private async asegurarProximos7Dias(existentes: Produccion[]): Promise<boolean> {
     const ahora = new Date();
     const fechasExistentes = new Set(
-      existentes.filter((p) => p.fecha).map((p) => new Date(p.fecha).toISOString().split('T')[0]),
+      existentes
+        .filter((p) => p.fecha)
+        .map((p) => new Date(p.fecha).toISOString().split('T')[0])
     );
 
     let seCreoAlguna = false;
@@ -112,7 +138,9 @@ export class ListarProducciones implements OnInit {
     for (let i = 0; i < 7; i++) {
       const dia = new Date(ahora);
       dia.setDate(ahora.getDate() + i);
-      const diaStr = new Date(dia.getTime() - dia.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+      const diaStr = new Date(dia.getTime() - dia.getTimezoneOffset() * 60000)
+        .toISOString()
+        .split('T')[0];
 
       if (!fechasExistentes.has(diaStr)) {
         await this.produccionesService.create({ fecha: diaStr } as any);
@@ -123,16 +151,6 @@ export class ListarProducciones implements OnInit {
     return seCreoAlguna;
   }
 
-  esDeHoy(prod: Produccion): boolean {
-    if (!prod.fecha) return false;
-
-    const ahora = new Date();
-    const hoyStr = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-
-    const fechaProdStr = new Date(prod.fecha).toISOString().split('T')[0];
-    return fechaProdStr === hoyStr;
-  }
-
   async iniciar(prod: Produccion) {
     try {
       await this.produccionesService.iniciar(prod);
@@ -140,6 +158,29 @@ export class ListarProducciones implements OnInit {
     } catch (err) {
       console.error('Error al iniciar producción:', err);
     }
+  }
+
+  async confirmarAbortar(prod: Produccion) {
+    const alert = await this.alertController.create({
+      header: '¿Abortar producción?',
+      message: `Se cancelará el progreso de la Producción #${prod.numero} y volverá a estado Abierta.`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Sí, abortar',
+          role: 'destructive',
+          handler: async () => {
+            try {
+              await this.produccionesService.abortar(prod.id_produccion);
+              await this.cargarProducciones();
+            } catch (err) {
+              console.error('Error al abortar producción:', err);
+            }
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   async Eliminar(id: number) {
@@ -162,11 +203,12 @@ export class ListarProducciones implements OnInit {
       return 'Cerrada';
     }
 
+    const raw = String(prod.fecha_inicio);
+    const fechaUtc = raw.endsWith('Z') || raw.includes('+') ? raw : `${raw}Z`;
     const ahora = new Date();
-    const ahoraLocal = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000);
-    const inicio = new Date(prod.fecha_inicio);
+    const inicio = new Date(fechaUtc);
 
-    if (ahoraLocal < inicio) {
+    if (ahora < inicio) {
       return 'Programada';
     }
 
@@ -193,3 +235,4 @@ export class ListarProducciones implements OnInit {
     }
   }
 }
+

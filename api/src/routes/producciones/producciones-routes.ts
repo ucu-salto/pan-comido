@@ -7,6 +7,7 @@ import {
   ProduccionInputSchema,
   ProduccionParamsSchema,
   ProduccionProductoSchema,
+  ProduccionQuerySchema,
   ProduccionSchema,
   ProduccionUpdateSchema,
 } from "../../models/produccion-model.ts";
@@ -19,11 +20,12 @@ const producciones: FastifyPluginAsyncTypebox = async (
   fastify.get("/", {
     schema: {
       tags: ["producciones"],
-      summary: "Listar producciones",
+      summary: "Listar producciones, opcionalmente filtradas por fecha",
+      querystring: ProduccionQuerySchema,
       response: { 200: Type.Array(ProduccionSchema) },
     },
     handler: async function (request, reply) {
-      return await produccionesRepository.getAll();
+      return await produccionesRepository.getAll(request.query.filtro);
     },
   });
 
