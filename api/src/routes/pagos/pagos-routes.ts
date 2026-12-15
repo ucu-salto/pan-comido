@@ -25,6 +25,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         200: Type.Array(Pago),
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async () => {
       return pagosRepository.getAll();
     },
@@ -39,6 +40,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         200: Type.Array(Pago),
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async (request) => {
       return pagosRepository.getByOrder(request.params.id_pedido);
     },
@@ -53,6 +55,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         200: Pago,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async (request, reply) => {
       const { id_pedido, numero_pago } = request.params;
       const pago = await pagosRepository.getById(id_pedido, numero_pago);
@@ -73,6 +76,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         201: Pago,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async (request, reply) => {
       const pagosDelPedido = await pagosRepository.getByOrder(
         request.params.id_pedido,
@@ -103,6 +107,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         200: Pago,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async (request, reply) => {
       const { id_pedido, numero_pago } = request.params;
       const actualizado = await pagosRepository.update(
@@ -127,6 +132,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         200: Pago,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async (request, reply) => {
       const { id_pedido, numero_pago } = request.params;
       const actualizado = await pagosRepository.update(
@@ -150,6 +156,7 @@ const pagos: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
         204: Type.Null(),
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     handler: async (request, reply) => {
       const { id_pedido, numero_pago } = request.params;
       const eliminado = await pagosRepository.delete(id_pedido, numero_pago);
