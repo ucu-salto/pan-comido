@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { build } from "../helper.js";
+import { build } from "../../helper.js";
 import {
   crearProduccionDePrueba,
   ID_INEXISTENTE,
-} from "../producciones-helper.ts";
-import { produccionesRepository } from "../../src/repositories/producciones-repository.ts";
+} from "../../producciones-helper.ts";
+import { produccionesRepository } from "../../../src/repositories/producciones-repository.ts";
 
 test("DELETE /producciones/:id elimina la producción", async (t) => {
   const app = await build(t);
