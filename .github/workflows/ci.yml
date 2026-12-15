@@ -96,6 +96,16 @@ jobs:
       - name: Construir imagen
         run: docker build -f api/Dockerfile -t pancomido-api:ci .
 
+      - name: Escanear la imagen con Trivy
+        run: |
+          docker save pancomido-api:ci -o imagen.tar
+          docker run --rm -v "$PWD:/work" aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image \
+            --input /work/imagen.tar \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --no-progress
+
       - name: Smoke test (¿arranca y responde?)
         run: |
           docker run -d --name api -p 3000:3000 \
