@@ -9,7 +9,8 @@
 
 .login-fondo {
   position: absolute;
-  width: min(40rem, 100%);
+  /* Grande para que la tarjeta no tape "Pan Comido" ni "Panadería" */
+  width: min(45rem, 100%, 95vh);
   opacity: 0.3;
 }
 
@@ -17,5 +18,5 @@
 .login ion-card {
   position: relative;
   width: 100%;
-  max-width: 22rem;
+  max-width: 20rem;
 }

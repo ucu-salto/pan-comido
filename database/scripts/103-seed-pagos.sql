@@ -1,14 +1,17 @@
 -- Agrega pagos de prueba a los pedidos creados por 102-seed-pedidos.sql.
--- Los primeros cuatro pedidos quedan con un pago parcial (50% del importe)
--- y los siguientes cuatro con un pago completo.
+-- Los pedidos 1 y 2 quedan pagos por completo, el pedido 3 queda con un pago
+-- parcial (50% del importe) y los pedidos 4 y 5 quedan impagos.
 WITH pedidos_prueba AS (
     SELECT
         p.id_pedido,
         p.id_cliente,
-        p.importe,
-        ROW_NUMBER() OVER (ORDER BY p.id_pedido) AS posicion
+        CASE
+            WHEN p.id_pedido <= 2 THEN p.importe
+            WHEN p.id_pedido = 3 THEN ROUND(p.importe * 0.5, 2)
+        END AS importe_pago
     FROM pedidos p
-    WHERE p.importe > 0
+    WHERE p.id_pedido <= 5
+      AND p.importe > 0
 )
 INSERT INTO pagos (
     id_pedido,
@@ -21,16 +24,14 @@ INSERT INTO pagos (
 SELECT
     id_pedido,
     1,
-    CASE
-        WHEN posicion <= 4 THEN ROUND(importe * 0.5, 2)
-        ELSE importe
-    END,
+    importe_pago,
     CURRENT_TIMESTAMP,
     CASE
-        WHEN posicion % 3 = 0 THEN 'CREDITO'::metodo_pago
-        WHEN posicion % 3 = 1 THEN 'EFECTIVO'::metodo_pago
+        WHEN id_pedido % 3 = 0 THEN 'CREDITO'::metodo_pago
+        WHEN id_pedido % 3 = 1 THEN 'EFECTIVO'::metodo_pago
         ELSE 'DEBITO'::metodo_pago
     END,
     id_cliente
 FROM pedidos_prueba
-WHERE posicion <= 8;
+WHERE importe_pago IS NOT NULL
+ORDER BY id_pedido;

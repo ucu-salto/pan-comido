@@ -82,6 +82,21 @@
         <ion-card-content>
           <ion-card-title>Productos</ion-card-title>
 
+          @if (idProduccionSeleccionada() === undefined) {
+          <ion-note class="ion-text-wrap" color="medium">
+            <strong>Seleccioná una fecha de entrega para ver los productos disponibles</strong>
+          </ion-note>
+          } @else if (productosProduccionResource.error()) {
+          <ion-note class="ion-text-wrap" color="danger">
+            <strong>No se pudieron cargar los productos de la producción</strong>
+          </ion-note>
+          } @else if (productosProduccionResource.value()?.length === 0) {
+          <ion-note class="ion-text-wrap" color="medium">
+            <strong>No hay productos disponibles para esta producción</strong>
+          </ion-note>
+          }
+
+          @if ((productosProduccionResource.value() ?? []).length > 0) {
           <ion-grid>
             <ion-row>
               <ion-col size="5"><strong>Producto</strong></ion-col>
@@ -90,7 +105,8 @@
               <ion-col size="2"><strong>Subtotal</strong></ion-col>
             </ion-row>
 
-            @for (producto of productosResource.value() ?? []; track producto.id_producto) { @if (producto.activo) {
+            @for (producto of productosProduccionResource.value() ?? []; track producto.id_producto) { @if
+            (producto.activo) {
             <ion-row class="ion-align-items-center">
               <ion-col size="5"> {{ producto.nombre }} </ion-col>
 
@@ -138,6 +154,7 @@
               <ion-col size="2"><strong>${{ totalEstimado() }}</strong></ion-col>
             </ion-row>
           </ion-grid>
+          }
         </ion-card-content>
       </ion-card>
 
