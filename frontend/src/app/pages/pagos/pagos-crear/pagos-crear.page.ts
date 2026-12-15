@@ -5,6 +5,7 @@ import { IonContent } from '@ionic/angular';
 import { PagoFormComponent } from '../../../component/pago-form/pago-form.form';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
 import { ErrorService } from '../../../services/notification/error.service';
+import { PedidosService } from '../../../services/api/pedidos.service';
 import { PagoInput, PagosService } from '../../../services/api/services/api/pagos.service';
 
 @Component({
@@ -19,6 +20,7 @@ export class PagosCrearPage {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly pagosService = inject(PagosService);
+  private readonly pedidosService = inject(PedidosService);
   private readonly errorService = inject(ErrorService);
 
   public pagoVacio: PagoInput = {
@@ -29,7 +31,11 @@ export class PagosCrearPage {
 
   public async handleGuardar(pago: PagoInput): Promise<void> {
     try {
-      await this.pagosService.create(this.id_pedido(), pago);
+      const pedido = await this.pedidosService.getById(Number(this.id_pedido()));
+      if (!pedido) {
+        throw new Error('No se encontró el pedido seleccionado');
+      }
+      await this.pagosService.createByCliente(pedido.id_cliente, pago);
     } catch (error) {
       if (error instanceof Error) {
         this.errorService.addErrorFromError(error);
@@ -42,10 +48,7 @@ export class PagosCrearPage {
       return;
     }
 
-    this.errorService.addNotification(
-      NOTIFICATION_TYPES.INFO,
-      'Pago registrado correctamente',
-    );
+    this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Pago registrado correctamente');
     await this.router.navigate(['/admin/pagos', this.id_pedido()]);
   }
 

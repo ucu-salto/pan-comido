@@ -12,7 +12,7 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
   fastify,
   opts,
 ): Promise<void> => {
-  fastify.get("/:id_produccion/productos-disponibles", {
+  fastify.get("/:id_produccion/productos-activos", {
     schema: {
       tags: ["producciones"],
       summary: "Listar productos disponibles para pedidos de una producción",
@@ -35,6 +35,34 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
       return await produccionPedidosRepository.getProductosDisponibles(
         request.params.id_produccion,
       );
+    },
+  });
+
+  fastify.patch("/:id_produccion/productos/:id_producto/horneado", {
+    schema: {
+      tags: ["producciones"],
+      summary: "Marcar como horneado un producto asociado a una producción",
+      params: Type.Object({
+        id_produccion: Type.Integer(),
+        id_producto: Type.Integer(),
+      }),
+      response: { 204: Type.Null() },
+    },
+    handler: async function (request, reply) {
+      try {
+        const actualizado = await produccionPedidosRepository.marcarHorneado(
+          request.params.id_produccion,
+          request.params.id_producto,
+        );
+        if (!actualizado)
+          return reply.notFound("Producto no asociado a la producción");
+        return reply.code(204).send(null);
+      } catch (error: any) {
+        if (error.status) {
+          return reply.code(error.status).send({ message: error.message });
+        }
+        throw error;
+      }
     },
   });
 
@@ -96,20 +124,31 @@ const producciones_pedidos: FastifyPluginAsyncTypebox = async (
         id_producto: Type.Integer(),
         envasado: Type.Boolean(),
       }),
+      response: {
+        200: Type.Object({
+          actualizado: Type.Boolean(),
+        }),
+      },
     },
     handler: async function (request, reply) {
-      const actualizado = await pedidosRepository.marcarProducto(
-        request.params.id_produccion,
-        request.params.id_pedido,
-        request.body.id_producto,
-        request.body.envasado,
-      );
+      try {
+        const actualizado = await produccionPedidosRepository.marcarEnvasado(
+          request.params.id_produccion,
+          request.params.id_pedido,
+          request.body.id_producto,
+          request.body.envasado,
+        );
 
-      if (!actualizado) {
-        return reply.notFound("No se encontró el producto en el pedido");
+        if (!actualizado) {
+          return reply.notFound("No se encontró el producto en el pedido");
+        }
+        return reply.send({ actualizado });
+      } catch (error: any) {
+        if (error.status) {
+          return reply.code(error.status).send({ message: error.message });
+        }
+        throw error;
       }
-
-      return reply.send({ actualizado });
     },
   });
 };

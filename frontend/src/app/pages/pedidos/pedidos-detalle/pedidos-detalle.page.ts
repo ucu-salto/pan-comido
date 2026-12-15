@@ -1,30 +1,29 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import {
-  AlertController,
   IonContent,
-  IonTitle,
   IonText,
   IonCard,
   IonCardHeader,
   IonCardTitle,
-  IonCardSubtitle,
   IonCardContent,
   IonList,
   IonItem,
-  IonLabel,
   IonGrid,
   IonRow,
   IonCol,
   IonButton,
   IonSelect,
   IonSelectOption,
+  IonTitle,
+  IonChip,
+  IonLabel,
 } from '@ionic/angular';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { ProductosService } from '../../../services/api/productos.service';
-import { Location } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ProduccionesService } from '../../../services/api/producciones.service';
+import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 
 @Component({
   selector: 'app-pedidos-detalle',
@@ -32,16 +31,13 @@ import { ProduccionesService } from '../../../services/api/producciones.service'
   styleUrls: ['./pedidos-detalle.page.scss'],
   imports: [
     IonContent,
-    IonTitle,
     IonText,
     IonCard,
     IonCardHeader,
     IonCardTitle,
-    IonCardSubtitle,
     IonCardContent,
     IonList,
     IonItem,
-    IonLabel,
     IonGrid,
     IonRow,
     IonCol,
@@ -49,15 +45,18 @@ import { ProduccionesService } from '../../../services/api/producciones.service'
     RouterLink,
     IonSelect,
     IonSelectOption,
+    IonTitle,
+    IonChip,
+    IonLabel,
   ],
 })
 export class PedidosDetallePage {
   private pedidosService = inject(PedidosService);
   private clientesService = inject(ClientesService);
   private productosService = inject(ProductosService);
-  private loc = inject(Location);
   private produccionesService = inject(ProduccionesService);
-  private alertController = inject(AlertController);
+  private produccionPedidosService = inject(ProduccionPedidosService);
+  private router = inject(Router);
 
   public id_pedido = input.required<number>();
   public id_produccion = input.required<number>();
@@ -99,6 +98,9 @@ export class PedidosDetallePage {
       return 'Pendiente';
     }
 
+    console.log('Fecha recibida:', fecha);
+    console.log('Fecha interpretada:', new Date(fecha).toString());
+
     return new Intl.DateTimeFormat('es-UY', {
       dateStyle: 'short',
       timeStyle: 'short',
@@ -127,12 +129,14 @@ export class PedidosDetallePage {
 
   public async cambiarEstadoProducto(id_producto: number, envasado: boolean) {
     const pedidoActual = this.pedido();
+    if (!pedidoActual) return;
 
-    if (!pedidoActual) {
-      return;
-    }
-
-    await this.pedidosService.marcarProducto(pedidoActual.id_produccion, pedidoActual.id_pedido, id_producto, envasado);
+    await this.produccionPedidosService.marcarProductoEnvasado(
+      pedidoActual.id_produccion,
+      pedidoActual.id_pedido,
+      id_producto,
+      envasado,
+    );
 
     this.pedidoResource.reload();
   }
@@ -142,41 +146,7 @@ export class PedidosDetallePage {
     this.pedidoResource.reload();
   }
 
-  public async confirmarCancelacion(): Promise<void> {
-    const pedidoActual = this.pedido();
-    if (!pedidoActual || pedidoActual.estado !== 'INGRESADO') {
-      return;
-    }
-
-    const alert = await this.alertController.create({
-      header: 'Cancelar pedido',
-      message: `¿Querés cancelar el pedido #${pedidoActual.id_pedido}? Se anula el encargo del cliente.`,
-      buttons: [
-        { text: 'Volver', role: 'cancel' },
-        { text: 'Cancelar pedido', role: 'destructive' },
-      ],
-    });
-    await alert.present();
-    const { role } = await alert.onDidDismiss();
-    if (role !== 'destructive') {
-      return;
-    }
-
-    try {
-      await this.pedidosService.cambiarEstado(pedidoActual.id_pedido, 'CANCELADO');
-      this.pedidoResource.reload();
-    } catch (error) {
-      console.error('Error al cancelar el pedido:', error);
-      const errorAlert = await this.alertController.create({
-        header: 'No se pudo cancelar',
-        message: 'El pedido ya no está en estado Ingresado. No se realizaron cambios',
-        buttons: ['Aceptar'],
-      });
-      await errorAlert.present();
-    }
-  }
-
-  public volver() {
-    this.loc.back();
+  public async volver() {
+    await this.router.navigate(['/admin/pedidos']);
   }
 }
