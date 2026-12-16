@@ -4,8 +4,13 @@ import type { BaseRepository } from "./base-repo.ts";
 
 class UsuariosRepository implements BaseRepository<Usuario> {
   async getAll(): Promise<Usuario[]> {
-    const res = await myPool.query(
-      "SELECT * FROM usuarios ORDER BY id_usuario",
+    const res = await myPool.query<Usuario>(
+      `SELECT u.*
+       FROM usuarios u
+       LEFT JOIN clientes c ON c.id_cliente = u.id_usuario
+       WHERE c.id_cliente IS NULL
+         AND u.rol <> 'CLIENTE'
+       ORDER BY u.id_usuario`,
     );
     return res.rows;
   }
