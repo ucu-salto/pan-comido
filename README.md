@@ -1,6 +1,8 @@
 # pan-comido
 
-[![CI pan-comido](https://github.com/ucu-salto/pan-comido/actions/workflows/ci.yml/badge.svg)](https://github.com/ucu-salto/pan-comido/actions/workflows/ci.yml)
+[![Deploy pan-comido](https://github.com/ucu-salto/pan-comido/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/ucu-salto/pan-comido/actions/workflows/deploy.yml)
+
+**[🥖 Ver demo en vivo](https://pan-comido-horneado.up.railway.app)** · [API y documentación (Swagger)](https://pan-comido.up.railway.app/docs)
 
 Retos UCU - Pan Comido.
 
