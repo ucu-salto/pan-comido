@@ -1,6 +1,7 @@
 import { Component, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  AlertController,
   IonButton,
   IonCard,
   IonCardContent,
@@ -40,6 +41,7 @@ import { ErrorService } from '../../../services/notification/error.service';
 })
 export class ClientesListarPage {
   private clientesService = inject(ClientesService);
+  private alertController = inject(AlertController);
   private errorService = inject(ErrorService);
 
   constructor() {
@@ -57,15 +59,38 @@ export class ClientesListarPage {
   }
 
   public async handleDesactivar(id_cliente: number): Promise<void> {
-    try {
-      await this.clientesService.delete(id_cliente);
-      this.errorService.addNotification(
-        NOTIFICATION_TYPES.INFO,
-        'Cliente desactivado correctamente',
-      );
-      this.clientesResource.reload();
-    } catch (error) {
-      this.errorService.addErrorFromError(error as Error);
-    }
+    const cliente = this.clientesResource
+      .value()
+      ?.find((c) => Number(c.id_cliente) === Number(id_cliente));
+    const nombre = cliente ? cliente.nombre : `Cliente #${id_cliente}`;
+
+    const alert = await this.alertController.create({
+      header: 'Confirmar desactivación',
+      message: `¿Estás seguro de que querés desactivar a ${nombre}?`,
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+        },
+        {
+          text: 'Desactivar',
+          role: 'destructive',
+          handler: async () => {
+            try {
+              await this.clientesService.delete(id_cliente);
+              this.errorService.addNotification(
+                NOTIFICATION_TYPES.INFO,
+                'Cliente desactivado correctamente',
+              );
+              this.clientesResource.reload();
+            } catch (error) {
+              this.errorService.addErrorFromError(error as Error);
+            }
+          },
+        },
+      ],
+    });
+
+    await alert.present();
   }
 }
