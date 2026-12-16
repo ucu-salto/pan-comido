@@ -12,7 +12,7 @@ import { produccionesRepository } from "../../../src/repositories/producciones-r
 
 test("PUT /producciones/:id modifica todos los campos", async (t) => {
   const app = await build(t);
-  const fecha = fechaAleatoria();
+  const fecha = await fechaAleatoria();
   const creada = await crearProduccionDePrueba(t, { fecha });
   const nuevaFecha = sumarDias(fecha, 1);
   const fechaInicio = "2032-01-01T08:00:00.000Z";
@@ -58,7 +58,7 @@ test("PUT /producciones/:id modifica todos los campos", async (t) => {
 
 test("PUT /producciones/:id mantiene los campos no enviados", async (t) => {
   const app = await build(t);
-  const fecha = fechaAleatoria();
+  const fecha = await fechaAleatoria();
   const fechaInicio = "2032-02-01T08:00:00.000Z";
   const creada = await crearProduccionDePrueba(t, {
     fecha,
@@ -91,7 +91,7 @@ test("PUT /producciones/:id mantiene los campos no enviados", async (t) => {
 test("PUT /producciones/:id con fecha_inicio null reabre la producción", async (t) => {
   const app = await build(t);
   const creada = await crearProduccionDePrueba(t, {
-    fecha: fechaAleatoria(),
+    fecha: await fechaAleatoria(),
     fecha_inicio: "2032-03-01T08:00:00.000Z",
   });
 

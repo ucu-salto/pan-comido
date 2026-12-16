@@ -11,7 +11,7 @@ import { produccionesRepository } from "../../../src/repositories/producciones-r
 
 test("POST /producciones crea una producción con valores por defecto", async (t) => {
   const app = await build(t);
-  const fecha = fechaAleatoria();
+  const fecha = await fechaAleatoria();
 
   const res = await app.inject({
     method: "POST",
@@ -33,7 +33,7 @@ test("POST /producciones crea una producción con valores por defecto", async (t
 
 test("POST /producciones incrementa el número para la misma fecha", async (t) => {
   const app = await build(t);
-  const fecha = fechaAleatoria();
+  const fecha = await fechaAleatoria();
   const primera = await crearProduccionDePrueba(t, {
     fecha,
     fecha_inicio: new Date().toISOString(),
@@ -54,7 +54,7 @@ test("POST /producciones incrementa el número para la misma fecha", async (t) =
 
 test("POST /producciones guarda inicio y fechas enviadas", async (t) => {
   const app = await build(t);
-  const fecha = fechaAleatoria();
+  const fecha = await fechaAleatoria();
   const fechaInicio = "2032-01-01T08:00:00.000Z";
   const fechaFin = "2032-01-01T09:00:00.000Z";
 
@@ -118,7 +118,7 @@ test("POST /producciones con inicio inválido devuelve 400", async (t) => {
   const res = await app.inject({
     method: "POST",
     url: "/producciones",
-    payload: { fecha: fechaAleatoria(), inicio: 0 },
+    payload: { fecha: await fechaAleatoria(), inicio: 0 },
   });
 
   assert.strictEqual(res.statusCode, 400);
