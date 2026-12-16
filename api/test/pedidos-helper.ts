@@ -46,15 +46,30 @@ export async function prepararDatos(): Promise<DatosDePrueba> {
     cantidad_por_lata: 20,
   });
 
-  const produccion = await myPool.query<{ id_produccion: number; fecha: string }>(
-    `SELECT id_produccion, fecha::text AS fecha
-     FROM produccion
-     WHERE fecha = CURRENT_DATE AND abierta
-     ORDER BY id_produccion
-     LIMIT 1`,
-  );
+  // Los tests que inician o cierran la produccion de hoy la gastan: si no
+  // queda una abierta se crea otra (el indice unico evita duplicarla)
+  const buscarAbierta = () =>
+    myPool.query<{ id_produccion: number; fecha: string }>(
+      `SELECT id_produccion, fecha::text AS fecha
+       FROM produccion
+       WHERE fecha = CURRENT_DATE AND abierta
+       ORDER BY id_produccion
+       LIMIT 1`,
+    );
+  let produccion = await buscarAbierta();
   if (!produccion.rows[0]) {
-    throw new Error("No hay una producción abierta para la fecha actual");
+    // (fecha, numero) es unico: si hoy ya hubo producciones va la siguiente
+    await myPool
+      .query(
+        `INSERT INTO produccion (fecha, numero)
+         SELECT CURRENT_DATE, COALESCE(MAX(numero), 0) + 1
+         FROM produccion WHERE fecha = CURRENT_DATE`,
+      )
+      .catch(() => {}); // otro test la pudo crear al mismo tiempo
+    produccion = await buscarAbierta();
+  }
+  if (!produccion.rows[0]) {
+    throw new Error("No se pudo obtener una producción abierta para hoy");
   }
 
   const fecha_produccion = produccion.rows[0].fecha;
