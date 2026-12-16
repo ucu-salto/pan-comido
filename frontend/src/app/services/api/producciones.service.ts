@@ -46,7 +46,7 @@ export class ProduccionesService implements BaseApi<Produccion> {
     return firstValueFrom(
       this.http.put<Produccion>(`${this.url}/${prod.id_produccion}`, {
         fecha_inicio: inicioLocal,
-      })
+      }),
     );
   }
 
@@ -62,7 +62,7 @@ export class ProduccionesService implements BaseApi<Produccion> {
     return firstValueFrom(
       this.http.put<Produccion>(`${this.url}/${id_produccion}`, {
         fecha_fin: finLocal,
-      })
+      }),
     );
   }
 
@@ -72,47 +72,36 @@ export class ProduccionesService implements BaseApi<Produccion> {
   }
 
   getProductos(id_produccion: number): Promise<any[]> {
-    return firstValueFrom(
-      this.http.get<any[]>(`${this.url}/${id_produccion}/productos`)
-    );
+    return firstValueFrom(this.http.get<any[]>(`${this.url}/${id_produccion}/productos`));
   }
 
   getIngredientes(id_produccion: number): Promise<any[]> {
-    return firstValueFrom(
-      this.http.get<any[]>(`${this.url}/${id_produccion}/ingredientes`)
-    );
+    return firstValueFrom(this.http.get<any[]>(`${this.url}/${id_produccion}/ingredientes`));
   }
 
   abortar(id_produccion: number): Promise<Produccion> {
     return firstValueFrom(
       this.http.put<Produccion>(`${this.url}/${id_produccion}`, {
         fecha_inicio: null,
-      })
+      }),
     );
   }
 
-  // Control diario de productos marcados como horneados desde el Modo Monitor
-  private getClaveHorneadosHoy(): string {
+  // Control diario de productos marcados como elaborados desde el Modo Monitor
+  private getClaveElaboradosHoy(): string {
     const ahora = new Date();
-    const hoyStr = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000)
-      .toISOString()
-      .split('T')[0];
-    return `horneados_${hoyStr}`;
+    const hoyStr = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    return `elaborados_${hoyStr}`;
   }
 
-  getProductosHorneadosHoy(): Set<string> {
-    const raw = localStorage.getItem(this.getClaveHorneadosHoy());
+  getProductosElaboradosHoy(): Set<string> {
+    const raw = localStorage.getItem(this.getClaveElaboradosHoy());
     return new Set(raw ? JSON.parse(raw) : []);
   }
 
-  marcarProductoHorneado(nombreProducto: string): void {
-    const horneados = this.getProductosHorneadosHoy();
-    horneados.add(nombreProducto);
-    localStorage.setItem(
-      this.getClaveHorneadosHoy(),
-      JSON.stringify(Array.from(horneados))
-    );
+  marcarProductoElaborado(nombreProducto: string): void {
+    const elaborados = this.getProductosElaboradosHoy();
+    elaborados.add(nombreProducto);
+    localStorage.setItem(this.getClaveElaboradosHoy(), JSON.stringify(Array.from(elaborados)));
   }
 }
-
-

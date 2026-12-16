@@ -22,8 +22,8 @@ export class ProduccionPedidosService {
     return firstValueFrom(this.http.get<ProduccionProducto[]>(`${this.url}/${id_produccion}/productos`));
   }
 
-  marcarProductoHorneado(id_produccion: number, id_producto: number): Promise<void> {
-    return firstValueFrom(this.http.patch<void>(`${this.url}/${id_produccion}/productos/${id_producto}/horneado`, {}));
+  marcarProductoElaborado(id_produccion: number, id_producto: number): Promise<void> {
+    return firstValueFrom(this.http.patch<void>(`${this.url}/${id_produccion}/productos/${id_producto}/elaborado`, {}));
   }
 
   marcarProductoEnvasado(

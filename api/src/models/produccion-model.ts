@@ -16,10 +16,7 @@ export const ProduccionSchema = Type.Object({
   fecha: Type.String(),
   numero: Type.Integer(),
   inicio: Type.Integer(),
-  fecha_inicio: Type.Union([
-    Type.String({ format: "date-time" }),
-    Type.Null(),
-  ]),
+  fecha_inicio: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
   fecha_fin: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
   abierta: Type.Boolean(),
 });
@@ -28,7 +25,7 @@ export const ProduccionProductoSchema = Type.Object({
   id_producto: Type.Integer(),
   nombre: Type.String(),
   cantidad: Type.Integer(),
-  horneado: Type.Boolean(),
+  elaborado: Type.Boolean(),
 });
 
 export const ProduccionIngredienteSchema = Type.Object({

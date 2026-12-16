@@ -93,7 +93,7 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
       `SELECT p.id_producto,
               p.nombre,
               SUM(pp.cantidad)::int AS cantidad,
-              COALESCE(prp.fecha_horneado IS NOT NULL, false) AS horneado
+              COALESCE(prp.fecha_elaborado IS NOT NULL, false) AS elaborado
          FROM pedidos ped
          JOIN pedido_productos pp ON pp.id_pedido = ped.id_pedido
          JOIN productos p ON p.id_producto = pp.id_producto
@@ -102,7 +102,7 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
           AND prp.id_producto = pp.id_producto
         WHERE ped.id_produccion = $1
           AND ped.estado <> 'CANCELADO'
-        GROUP BY p.id_producto, p.nombre, prp.fecha_horneado
+        GROUP BY p.id_producto, p.nombre, prp.fecha_elaborado
         ORDER BY p.nombre`,
       [id_produccion],
     );

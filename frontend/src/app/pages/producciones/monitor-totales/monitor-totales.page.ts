@@ -10,7 +10,7 @@ interface ProductoMonitor {
   id_producto: number;
   nombre: string;
   cantidad: number;
-  horneado: boolean;
+  elaborado: boolean;
   idsProduccion: number[];
 }
 
@@ -68,19 +68,19 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
         const items = await this.produccionPedidosService.getPedidosProductos(prod.id_produccion);
         for (const item of items) {
           const existente = mapaTotales.get(item.nombre_producto);
-          const itemHorneado = Boolean((item as any).horneado);
+          const itemElaborado = Boolean((item as any).elaborado);
 
           if (!existente) {
             mapaTotales.set(item.nombre_producto, {
               id_producto: item.id_producto,
               nombre: item.nombre_producto,
               cantidad: Number(item.cantidad),
-              horneado: itemHorneado,
+              elaborado: itemElaborado,
               idsProduccion: [prod.id_produccion],
             });
           } else {
             existente.cantidad += Number(item.cantidad);
-            existente.horneado = existente.horneado && itemHorneado;
+            existente.elaborado = existente.elaborado && itemElaborado;
             if (!existente.idsProduccion.includes(prod.id_produccion)) {
               existente.idsProduccion.push(prod.id_produccion);
             }
@@ -97,18 +97,18 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
     }
   }
 
-  async marcarHorneado(prod: ProductoMonitor) {
+  async marcarElaborado(prod: ProductoMonitor) {
     try {
       for (const id_produccion of prod.idsProduccion) {
-        await this.produccionPedidosService.marcarProductoHorneado(id_produccion, prod.id_producto);
+        await this.produccionPedidosService.marcarProductoElaborado(id_produccion, prod.id_producto);
       }
 
-      this.produccionesService.marcarProductoHorneado(prod.nombre);
+      this.produccionesService.marcarProductoElaborado(prod.nombre);
       this.totalesProductos.update((lista) =>
-        lista.map((p) => (p.nombre === prod.nombre ? { ...p, horneado: true } : p))
+        lista.map((p) => (p.nombre === prod.nombre ? { ...p, elaborado: true } : p)),
       );
     } catch (err) {
-      console.error('Error al marcar producto horneado:', err);
+      console.error('Error al marcar producto elaborado:', err);
     }
   }
 
@@ -126,4 +126,3 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
     this.loc.back();
   }
 }
-
