@@ -18,7 +18,7 @@ import {
   IonText,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { addOutline } from 'ionicons/icons';
+import { addOutline, createOutline, eyeOutline, trashOutline } from 'ionicons/icons';
 import { ProductosService, type Producto } from '../../../services/api/productos.service';
 
 @Component({
@@ -53,7 +53,7 @@ export class ProductosPage {
   public sinImagen = signal<number[]>([]);
 
   constructor() {
-    addIcons({ addOutline });
+    addIcons({ addOutline, createOutline, eyeOutline, trashOutline });
   }
 
   // Ionic guarda la página en memoria: se recarga la lista cada vez que se vuelve a entrar

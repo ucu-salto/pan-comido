@@ -33,3 +33,12 @@ ion-card ion-img::part(image) {
   height: 200px;
   object-fit: cover;
 }
+
+// Los botones de la card: con margen y ocupando todo el ancho de su columna
+.acciones {
+  padding: 0 8px 8px;
+}
+
+.acciones ion-col {
+  display: block;
+}
