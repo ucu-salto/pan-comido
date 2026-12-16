@@ -111,7 +111,7 @@ BEGIN
         WHERE id_produccion = NEW.id_produccion
           AND estado <> 'LISTO'
     ) THEN
-        UPDATE produccion SET fecha_fin = CURRENT_TIMESTAMP
+        UPDATE produccion SET fecha_fin = (CURRENT_TIMESTAMP AT TIME ZONE 'America/Montevideo')
         WHERE id_produccion = NEW.id_produccion
           AND fecha_fin IS NULL;
     END IF;
