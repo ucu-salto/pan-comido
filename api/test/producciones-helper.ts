@@ -4,15 +4,23 @@ import type {
   ProduccionInput,
 } from "../src/models/produccion-model.ts";
 import { produccionesRepository } from "../src/repositories/producciones-repository.ts";
+import { myPool } from "../src/db/database.ts";
 
 export const ID_INEXISTENTE = 999999999;
 
-// Fecha aleatoria para no chocar con otras producciones de prueba.
-export function fechaAleatoria(): string {
-  const desde = Date.UTC(2000, 0, 1);
-  const hasta = Date.UTC(2099, 11, 31);
-  const ms = desde + Math.floor(Math.random() * (hasta - desde));
-  return new Date(ms).toISOString().slice(0, 10);
+let fechaBase: string | null = null;
+let offset = 0;
+
+// Usa la fecha máxima de produccion y le suma 1, 2, 3... para no repetir días.
+export async function fechaAleatoria(): Promise<string> {
+  if (fechaBase === null) {
+    const res = await myPool.query<{ max: string | null }>(
+      "SELECT MAX(fecha)::text AS max FROM produccion",
+    );
+    fechaBase = res.rows[0].max ?? "2090-01-01";
+  }
+  offset += 1;
+  return sumarDias(fechaBase, offset);
 }
 
 export function sumarDias(fecha: string, dias: number): string {
@@ -21,10 +29,8 @@ export function sumarDias(fecha: string, dias: number): string {
   return resultado.toISOString().slice(0, 10);
 }
 
-export function datosAleatorios(): ProduccionInput {
-  return {
-    fecha: fechaAleatoria(),
-  };
+export async function datosAleatorios(): Promise<ProduccionInput> {
+  return { fecha: await fechaAleatoria() };
 }
 
 export function borrarAlFinal(t: TestContext, id_produccion: number) {
@@ -38,7 +44,7 @@ export async function crearProduccionDePrueba(
   datos: Partial<ProduccionInput> = {},
 ): Promise<Produccion> {
   const produccion = await produccionesRepository.create({
-    ...datosAleatorios(),
+    ...(await datosAleatorios()),
     ...datos,
   });
   borrarAlFinal(t, produccion.id_produccion);

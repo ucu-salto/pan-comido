@@ -42,7 +42,7 @@ test("GET /producciones incluye la producción recién creada", async (t) => {
 
 test("GET /producciones ordena por fecha descendente", async (t) => {
   const app = await build(t);
-  const fechaBase = fechaAleatoria();
+  const fechaBase = await fechaAleatoria();
   const anterior = await crearProduccionDePrueba(t, { fecha: fechaBase });
   const posterior = await crearProduccionDePrueba(t, {
     fecha: sumarDias(fechaBase, 1),
