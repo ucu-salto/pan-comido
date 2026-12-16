@@ -19,7 +19,7 @@ export interface PedidoProducto {
   precio_unitario: number;
   importe: number;
   envasado: boolean;
-  horneado: boolean;
+  elaborado: boolean;
 }
 
 export interface PedidoInput {

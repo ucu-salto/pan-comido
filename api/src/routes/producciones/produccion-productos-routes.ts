@@ -36,10 +36,10 @@ const produccion_productos: FastifyPluginAsyncTypebox = async (
     },
   });
 
-  fastify.patch("/:id_produccion/productos/:id_producto/horneado", {
+  fastify.patch("/:id_produccion/productos/:id_producto/elaborado", {
     schema: {
       tags: ["producciones"],
-      summary: "Marcar como horneado un producto asociado a una producción",
+      summary: "Marcar como elaborado un producto asociado a una producción",
       params: Type.Object({
         id_produccion: Type.Integer(),
         id_producto: Type.Integer(),
@@ -48,7 +48,7 @@ const produccion_productos: FastifyPluginAsyncTypebox = async (
     },
     handler: async function (request, reply) {
       try {
-        const actualizado = await produccionPedidosRepository.marcarHorneado(
+        const actualizado = await produccionPedidosRepository.marcarElaborado(
           request.params.id_produccion,
           request.params.id_producto,
         );

@@ -9,7 +9,7 @@ export const PedidoProducto = Type.Object({
   precio_unitario: Type.Number(),
   importe: Type.Number(),
   envasado: Type.Boolean(),
-  horneado: Type.Boolean(),
+  elaborado: Type.Boolean(),
 });
 export type PedidoProducto = Type.Static<typeof PedidoProducto>;
 

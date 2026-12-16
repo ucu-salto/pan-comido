@@ -33,14 +33,14 @@ class ProduccionPedidosRepository {
          p.nombre,
          COALESCE(SUM(pp.cantidad), 0)::int AS cantidad,
          p.activo,
-         (prp.fecha_horneado IS NOT NULL) AS horneado
+         (prp.fecha_elaborado IS NOT NULL) AS elaborado
        FROM produccion_productos prp
        JOIN productos p ON p.id_producto = prp.id_producto
        LEFT JOIN pedido_productos pp
          ON pp.id_produccion = prp.id_produccion
         AND pp.id_producto = prp.id_producto
        WHERE prp.id_produccion = $1
-       GROUP BY p.id_producto, p.nombre, p.activo, prp.fecha_horneado
+       GROUP BY p.id_producto, p.nombre, p.activo, prp.fecha_elaborado
        ORDER BY p.nombre`,
       [id_produccion],
     );
@@ -59,7 +59,7 @@ class ProduccionPedidosRepository {
          p.nombre AS nombre_producto,
          pp.cantidad,
          pp.envasado,
-         (prp.fecha_horneado IS NOT NULL) AS horneado
+         (prp.fecha_elaborado IS NOT NULL) AS elaborado
        FROM pedidos ped
        JOIN clientes c ON c.id_cliente = ped.id_cliente
        JOIN usuarios u ON u.id_usuario = c.id_cliente
@@ -76,7 +76,7 @@ class ProduccionPedidosRepository {
     return resultado.rows;
   }
 
-  async marcarHorneado(
+  async marcarElaborado(
     id_produccion: number,
     id_producto: number,
   ): Promise<boolean> {
@@ -87,7 +87,7 @@ class ProduccionPedidosRepository {
     if (produccion.rows.length === 0) return false;
     if (produccion.rows[0].abierta) {
       const error: any = new Error(
-        "No se puede marcar horneado antes de iniciar la producción",
+        "No se puede marcar elaborado antes de iniciar la producción",
       );
       error.status = 409;
       throw error;
@@ -95,7 +95,7 @@ class ProduccionPedidosRepository {
 
     const asociacion = await myPool.query(
       `UPDATE produccion_productos
-          SET fecha_horneado = COALESCE(fecha_horneado, CURRENT_TIMESTAMP)
+          SET fecha_elaborado = COALESCE(fecha_elaborado, CURRENT_TIMESTAMP)
         WHERE id_produccion = $1
           AND id_producto = $2`,
       [id_produccion, id_producto],
@@ -145,16 +145,16 @@ class ProduccionPedidosRepository {
     }
 
     if (envasado) {
-      const horneado = await myPool.query<{ fecha_horneado: Date | null }>(
-        `SELECT fecha_horneado
+      const elaborado = await myPool.query<{ fecha_elaborado: Date | null }>(
+        `SELECT fecha_elaborado
            FROM produccion_productos
           WHERE id_produccion = $1 AND id_producto = $2`,
         [id_produccion, id_producto],
       );
-      if (!horneado.rows[0]?.fecha_horneado) {
+      if (!elaborado.rows[0]?.fecha_elaborado) {
         throw errorHttp(
           409,
-          "No se puede marcar como envasado un producto que todavía no fue horneado",
+          "No se puede marcar como envasado un producto que todavía no fue elaborado",
         );
       }
     }

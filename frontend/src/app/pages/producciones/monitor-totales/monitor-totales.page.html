@@ -1,22 +1,18 @@
 <ion-content class="ion-padding monitor-container">
   @if (sinConexion()) {
-    <div class="alerta-conexion">
-      <ion-icon name="warning-outline"></ion-icon>
-      <span>SIN CONEXIÓN — Reintentando conectar automáticamente...</span>
-    </div>
+  <div class="alerta-conexion">
+    <ion-icon name="warning-outline"></ion-icon>
+    <span>SIN CONEXIÓN — Reintentando conectar automáticamente...</span>
+  </div>
   }
 
   <div class="header-monitor">
     <div>
       <h1>TOTALES DEL DÍA</h1>
-      <span class="subtitulo-hora">
-        Última actualización: {{ ultimaActualizacion() | date:'HH:mm:ss' }}
-      </span>
+      <span class="subtitulo-hora"> Última actualización: {{ ultimaActualizacion() | date:'HH:mm:ss' }} </span>
     </div>
 
-    <ion-button fill="outline" color="medium" (click)="volver()">
-      Salir del monitor
-    </ion-button>
+    <ion-button fill="outline" color="medium" (click)="volver()"> Salir del monitor </ion-button>
   </div>
 
   <ion-card color="success" class="tarjeta-global">
@@ -28,28 +24,25 @@
 
   <div class="grilla-productos">
     @for (prod of totalesProductos(); track prod.nombre) {
-      <ion-card class="tarjeta-gigante">
-        <ion-card-content class="fila-producto">
-          <span class="nombre-gigante">{{ prod.nombre }}</span>
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <ion-badge color="primary" class="cantidad-gigante">
-              {{ prod.cantidad }} un.
-            </ion-badge>
-            <ion-button
-              [color]="prod.horneado ? 'medium' : 'warning'"
-              [disabled]="prod.horneado"
-              (click)="marcarHorneado(prod)"
-            >
-              {{ prod.horneado ? '🔥 HORNEADO' : '🔥 MARCAR HORNEADO' }}
-            </ion-button>
-          </div>
-        </ion-card-content>
-      </ion-card>
+    <ion-card class="tarjeta-gigante">
+      <ion-card-content class="fila-producto">
+        <span class="nombre-gigante">{{ prod.nombre }}</span>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <ion-badge color="primary" class="cantidad-gigante"> {{ prod.cantidad }} un. </ion-badge>
+          <ion-button
+            [color]="prod.elaborado ? 'medium' : 'warning'"
+            [disabled]="prod.elaborado"
+            (click)="marcarElaborado(prod)"
+          >
+            {{ prod.elaborado ? '🔥 ELABORADO' : '🔥 MARCAR ELABORADO' }}
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
     } @empty {
-      <div class="sin-datos">
-        <p>No hay productos registrados para la producción de hoy.</p>
-      </div>
+    <div class="sin-datos">
+      <p>No hay productos registrados para la producción de hoy.</p>
+    </div>
     }
   </div>
 </ion-content>
-
