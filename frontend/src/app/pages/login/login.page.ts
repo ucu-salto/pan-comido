@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import {
@@ -40,7 +40,14 @@ export class LoginPage {
 
   public errorLogin = signal<string | null>(null);
 
-  private modelo = signal<LoginInput>({ username: '', password: '' });
+  // Viene del link: /login?telefono=099123456 (lo carga el router solo)
+  public telefono = input<string | null>();
+
+  // Arranca con el teléfono del link, si vino; igual se puede escribir
+  private modelo = linkedSignal<LoginInput>(() => ({
+    username: this.telefono() ?? '',
+    password: '',
+  }));
 
   public loginForm = form(
     this.modelo,
