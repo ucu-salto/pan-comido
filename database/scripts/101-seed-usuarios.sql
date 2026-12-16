@@ -38,3 +38,7 @@ INSERT INTO clientes (id_cliente, telefono)
 SELECT id_usuario, '000000000'
 FROM mostrador
 ;
+
+UPDATE public.clientes SET telefono = '092474090'
+WHERE id_cliente=1
+;
