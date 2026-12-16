@@ -1,19 +1,30 @@
 <ion-content>
   <ion-header>
-    <ion-toolbar>
-      <ion-title>Producto</ion-title>
-    </ion-toolbar>
   </ion-header>
 
   @if (productoResource.isLoading()) {
-  <p class="ion-padding">Cargando producto...</p>
+  <div class="ion-text-center ion-padding">
+    <ion-spinner aria-label="Cargando producto"></ion-spinner>
+  </div>
   } @else if (productoResource.error()) {
-  <p class="ion-padding" role="alert">No se pudo cargar el producto.</p>
+  <ion-text color="danger">
+    <p class="ion-padding" role="alert">No se pudo cargar el producto.</p>
+  </ion-text>
   } @else if (productoResource.hasValue()) {
   <ion-card>
-    <ion-card-header>
-      <ion-card-title>{{ productoResource.value().nombre }}</ion-card-title>
-    </ion-card-header>
+    <!-- Foto del producto con el nombre escrito encima -->
+    <div class="imagen-producto">
+      <ion-img
+        [src]="
+          sinImagen()
+            ? 'assets/images/productos/sin-imagen.jpg'
+            : 'assets/images/productos/' + productoResource.value().id_producto + '.jpg'
+        "
+        [alt]="productoResource.value().nombre"
+        (ionError)="imagenPorDefecto()"
+      ></ion-img>
+      <h1 class="nombre-producto">{{ productoResource.value().nombre }}</h1>
+    </div>
     <ion-card-content>
       <ion-list lines="none">
         <ion-item>

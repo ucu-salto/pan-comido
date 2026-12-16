@@ -12,8 +12,17 @@ import {
   IonCol,
   IonContent,
   IonGrid,
+  IonIcon,
   IonRow,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  arrowBackOutline,
+  cashOutline,
+  createOutline,
+  eyeOutline,
+  trashOutline,
+} from 'ionicons/icons';
 import { PdfFormComponent } from '../../../component/pdf-form/pdf-form.form';
 import type { Pedido } from '../../../models/pedidos-models';
 import { PedidosService } from '../../../services/api/pedidos.service';
@@ -37,6 +46,7 @@ import type { PdfDatoCabecera } from '../../../services/api/services/api/pdf.ser
     IonCardContent,
     IonButton,
     IonBadge,
+    IonIcon,
     RouterLink,
     DatePipe,
     PdfFormComponent,
@@ -49,6 +59,16 @@ export class PagosListarPage {
   private pedidosService = inject(PedidosService);
   private clientesService = inject(ClientesService);
   private location = inject(Location);
+
+  constructor() {
+    addIcons({
+      arrowBackOutline,
+      cashOutline,
+      eyeOutline,
+      createOutline,
+      trashOutline,
+    });
+  }
 
   public pedidoResource = resource({
     params: () => {

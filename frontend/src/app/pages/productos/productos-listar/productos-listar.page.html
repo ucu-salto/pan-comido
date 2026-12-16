@@ -1,8 +1,4 @@
 <ion-content>
-  <ion-header>
-  
-  </ion-header>
-
   <div class="ion-text-end">
     <ion-button
       class="ion-margin"
@@ -16,9 +12,13 @@
   </div>
 
   @if (productosResource.isLoading()) {
-  <p class="ion-padding">Cargando productos...</p>
+  <div class="ion-text-center ion-padding">
+    <ion-spinner aria-label="Cargando productos"></ion-spinner>
+  </div>
   } @else if (productosResource.error()) {
-  <p class="ion-padding">No se pudieron cargar los productos.</p>
+  <ion-text color="danger">
+    <p class="ion-padding" role="alert">No se pudieron cargar los productos.</p>
+  </ion-text>
   } @else {
   <ion-grid>
     <ion-row>
@@ -40,30 +40,48 @@
           </ion-card-header>
           <ion-card-content>{{ producto.descripcion }}</ion-card-content>
 
-          <div class="acciones">
-            <ion-button
-              fill="outline"
-              [routerLink]="['/admin/productos', producto.id_producto]"
-              [attr.aria-label]="'Ver ' + producto.nombre"
-            >
-              Ver
-            </ion-button>
-            <ion-button
-              color="primary"
-              [routerLink]="['/admin/productos', producto.id_producto, 'editar']"
-              [attr.aria-label]="'Editar ' + producto.nombre"
-            >
-              Editar
-            </ion-button>
-            <ion-button
-              color="danger"
-              [title]="producto.nombre"
-              (click)="confirmarEliminacion(producto)"
-              [attr.aria-label]="'Eliminar ' + producto.nombre"
-            >
-              Eliminar
-            </ion-button>
-          </div>
+          <!-- Botones del mismo ancho; en pantallas chicas quedan uno abajo del otro -->
+          <ion-grid class="acciones">
+            <ion-row>
+              <ion-col size="12" size-sm="4">
+                <ion-button
+                  expand="block"
+                  size="small"
+                  fill="outline"
+                  [routerLink]="['/admin/productos', producto.id_producto]"
+                  [attr.aria-label]="'Ver ' + producto.nombre"
+                >
+                  <ion-icon slot="start" name="eye-outline" aria-hidden="true"></ion-icon>
+                  Ver
+                </ion-button>
+              </ion-col>
+              <ion-col size="12" size-sm="4">
+                <ion-button
+                  expand="block"
+                  size="small"
+                  color="primary"
+                  [routerLink]="['/admin/productos', producto.id_producto, 'editar']"
+                  [attr.aria-label]="'Editar ' + producto.nombre"
+                >
+                  <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>
+                  Editar
+                </ion-button>
+              </ion-col>
+              <ion-col size="12" size-sm="4">
+                <ion-button
+                  expand="block"
+                  size="small"
+                  color="danger"
+                  [title]="producto.nombre"
+                  (click)="confirmarEliminacion(producto)"
+                  [attr.aria-label]="'Eliminar ' + producto.nombre"
+                >
+                  <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+                  Eliminar
+                </ion-button>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
         </ion-card>
       </ion-col>
       } @empty {

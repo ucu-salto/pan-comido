@@ -47,3 +47,42 @@ jobs:
           done
           echo "::error::La API no respondió en $URL después de 2 minutos"
           exit 1
+  deploy-frontend:
+    name: Deploy frontend a Railway
+    needs: deploy # después de la API: el front nuevo nunca habla con una API vieja
+    runs-on: ubuntu-latest
+    container: ghcr.io/railwayapp/cli:latest
+    environment:
+      name: production
+      url: ${{ vars.PANCOMIDO_FRONT_URL }}
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      # frontend/ como raíz: Railway usa frontend/Dockerfile y frontend/.dockerignore
+      - run: >
+          railway up frontend --path-as-root --ci
+          --project "${{ vars.RAILWAY_PROJECT_ID }}"
+          --environment "${{ vars.RAILWAY_ENVIRONMENT }}"
+          --service "${{ vars.RAILWAY_SERVICE_FRONTEND }}"
+
+  smoke-frontend:
+    name: Smoke test del frontend en producción
+    needs: deploy-frontend
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          URL: ${{ vars.PANCOMIDO_FRONT_URL }}
+        run: |
+          # Comprueba que se sirva la app Y que /api llegue a la API (proxy de nginx)
+          for i in $(seq 1 12); do
+            echo "Intento $i de 12 → $URL"
+            if curl -fs --max-time 10 "$URL/" | grep -q '<app-root>' \
+               && curl -fs --max-time 10 "$URL/api/" | grep -q '"root":true'; then
+              echo "El frontend responde y llega a la API por /api"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::El frontend no respondió bien en $URL después de 2 minutos"
+          exit 1

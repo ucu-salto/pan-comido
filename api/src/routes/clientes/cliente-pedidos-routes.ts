@@ -73,6 +73,7 @@ const pedidosClientes: FastifyPluginAsyncTypebox = async (fastify) => {
           201: Type.Array(Pago),
         },
       },
+      preHandler: fastify.tieneRol(["ADMIN", "RECEPCION"]),
     },
     async (request, reply) => {
       try {

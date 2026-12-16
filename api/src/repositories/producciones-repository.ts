@@ -46,9 +46,9 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
        VALUES (
          $1,
          COALESCE(
-           (SELECT MAX(numero) + 1 FROM produccion), 1),
-           
-         
+           (SELECT MAX(numero) + 1 FROM produccion WHERE fecha = $1),
+           1
+         ),
          COALESCE($2, 1),
          $3,
          $4
@@ -90,13 +90,19 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
 
   async getProductos(id_produccion: number): Promise<ProduccionProducto[]> {
     const resultado = await myPool.query<ProduccionProducto>(
-      `SELECT p.id_producto, p.nombre, SUM(pp.cantidad)::int AS cantidad
+      `SELECT p.id_producto,
+              p.nombre,
+              SUM(pp.cantidad)::int AS cantidad,
+              COALESCE(prp.fecha_horneado IS NOT NULL, false) AS horneado
          FROM pedidos ped
          JOIN pedido_productos pp ON pp.id_pedido = ped.id_pedido
          JOIN productos p ON p.id_producto = pp.id_producto
+         LEFT JOIN produccion_productos prp
+           ON prp.id_produccion = ped.id_produccion
+          AND prp.id_producto = pp.id_producto
         WHERE ped.id_produccion = $1
           AND ped.estado <> 'CANCELADO'
-        GROUP BY p.id_producto, p.nombre
+        GROUP BY p.id_producto, p.nombre, prp.fecha_horneado
         ORDER BY p.nombre`,
       [id_produccion],
     );
