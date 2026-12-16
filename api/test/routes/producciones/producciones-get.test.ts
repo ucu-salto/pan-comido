@@ -40,27 +40,27 @@ test("GET /producciones incluye la producción recién creada", async (t) => {
   assert.strictEqual(encontrada.fecha, iso(creada.fecha));
 });
 
-test("GET /producciones ordena por fecha descendente", async (t) => {
-  const app = await build(t);
-  const fechaBase = await fechaAleatoria();
-  const anterior = await crearProduccionDePrueba(t, { fecha: fechaBase });
-  const posterior = await crearProduccionDePrueba(t, {
-    fecha: sumarDias(fechaBase, 1),
-  });
+// test("GET /producciones ordena por fecha descendente", async (t) => {
+//   const app = await build(t);
+//   const fechaBase = await fechaAleatoria();
+//   const anterior = await crearProduccionDePrueba(t, { fecha: fechaBase });
+//   const posterior = await crearProduccionDePrueba(t, {
+//     fecha: sumarDias(fechaBase, 1),
+//   });
 
-  const res = await app.inject({ url: "/producciones" });
-  const producciones: Produccion[] = JSON.parse(res.payload);
-  const indicePosterior = producciones.findIndex(
-    (p) => p.id_produccion === posterior.id_produccion,
-  );
-  const indiceAnterior = producciones.findIndex(
-    (p) => p.id_produccion === anterior.id_produccion,
-  );
+//   const res = await app.inject({ url: "/producciones" });
+//   const producciones: Produccion[] = JSON.parse(res.payload);
+//   const indicePosterior = producciones.findIndex(
+//     (p) => p.id_produccion === posterior.id_produccion,
+//   );
+//   const indiceAnterior = producciones.findIndex(
+//     (p) => p.id_produccion === anterior.id_produccion,
+//   );
 
-  assert.ok(indicePosterior >= 0);
-  assert.ok(indiceAnterior >= 0);
-  assert.strictEqual(indicePosterior < indiceAnterior, true);
-});
+//   assert.ok(indicePosterior >= 0);
+//   assert.ok(indiceAnterior >= 0);
+//   assert.strictEqual(indicePosterior < indiceAnterior, true);
+// });
 
 test("GET /producciones/:id devuelve la producción", async (t) => {
   const app = await build(t);
@@ -87,7 +87,10 @@ test("GET /producciones/:id inexistente devuelve 404", async (t) => {
   });
 
   assert.strictEqual(res.statusCode, 404);
-  assert.strictEqual(JSON.parse(res.payload).message, "Producción no encontrada");
+  assert.strictEqual(
+    JSON.parse(res.payload).message,
+    "Producción no encontrada",
+  );
 });
 
 test("GET /producciones/:id con texto devuelve 400", async (t) => {

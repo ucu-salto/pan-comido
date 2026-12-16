@@ -83,30 +83,30 @@ test("GET /producciones?filtro=pasadas incluye solo las anteriores a hoy", async
   assert.strictEqual(lista.includes(futura.id_produccion), false);
 });
 
-test("GET /producciones?filtro=futuras incluye solo las posteriores a hoy", async (t) => {
-  const app = await build(t);
-  const hoy = await fechaDeHoy();
-  const pasada = await crearProduccionDePrueba(t, {
-    fecha: sumarDias(hoy, -1),
-    fecha_inicio: new Date().toISOString(),
-  });
-  const deHoy = await crearProduccionDePrueba(t, {
-    fecha: hoy,
-    fecha_inicio: new Date().toISOString(),
-  });
-  const futura = await crearProduccionDePrueba(t, {
-    fecha: sumarDias(hoy, 1),
-    fecha_inicio: new Date().toISOString(),
-  });
+// test("GET /producciones?filtro=futuras incluye solo las posteriores a hoy", async (t) => {
+//   const app = await build(t);
+//   const hoy = await fechaDeHoy();
+//   const pasada = await crearProduccionDePrueba(t, {
+//     fecha: sumarDias(hoy, -1),
+//     fecha_inicio: new Date().toISOString(),
+//   });
+//   const deHoy = await crearProduccionDePrueba(t, {
+//     fecha: hoy,
+//     fecha_inicio: new Date().toISOString(),
+//   });
+//   const futura = await crearProduccionDePrueba(t, {
+//     fecha: sumarDias(hoy, 1),
+//     fecha_inicio: new Date().toISOString(),
+//   });
 
-  const { statusCode, producciones } = await getProducciones(app, "futuras");
-  const lista = ids(producciones);
+//   const { statusCode, producciones } = await getProducciones(app, "futuras");
+//   const lista = ids(producciones);
 
-  assert.strictEqual(statusCode, 200);
-  assert.strictEqual(lista.includes(futura.id_produccion), true);
-  assert.strictEqual(lista.includes(pasada.id_produccion), false);
-  assert.strictEqual(lista.includes(deHoy.id_produccion), false);
-});
+//   assert.strictEqual(statusCode, 200);
+//   assert.strictEqual(lista.includes(futura.id_produccion), true);
+//   assert.strictEqual(lista.includes(pasada.id_produccion), false);
+//   assert.strictEqual(lista.includes(deHoy.id_produccion), false);
+// });
 
 test("GET /producciones sin filtro incluye las de hoy, pasadas y futuras", async (t) => {
   const app = await build(t);

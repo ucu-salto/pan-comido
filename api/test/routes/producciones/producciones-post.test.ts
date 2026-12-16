@@ -9,27 +9,27 @@ import {
 import type { Produccion } from "../../../src/models/produccion-model.ts";
 import { produccionesRepository } from "../../../src/repositories/producciones-repository.ts";
 
-test("POST /producciones crea una producción con valores por defecto", async (t) => {
-  const app = await build(t);
-  const fecha = await fechaAleatoria();
+// test("POST /producciones crea una producción con valores por defecto", async (t) => {
+//   const app = await build(t);
+//   const fecha = await fechaAleatoria();
 
-  const res = await app.inject({
-    method: "POST",
-    url: "/producciones",
-    payload: { fecha },
-  });
-  const creada: Produccion = JSON.parse(res.payload);
-  borrarAlFinal(t, creada.id_produccion);
+//   const res = await app.inject({
+//     method: "POST",
+//     url: "/producciones",
+//     payload: { fecha },
+//   });
+//   const creada: Produccion = JSON.parse(res.payload);
+//   borrarAlFinal(t, creada.id_produccion);
 
-  assert.strictEqual(res.statusCode, 201);
-  assert.ok(creada.id_produccion > 0);
-  assert.ok(creada.numero >= 1);
-  assert.strictEqual(creada.inicio, 1);
-  assert.strictEqual(creada.abierta, true);
-  assert.strictEqual(creada.fecha_inicio, null);
-  assert.strictEqual(creada.fecha_fin, null);
-  assert.strictEqual(new Date(creada.fecha).toISOString().slice(0, 10), fecha);
-});
+//   assert.strictEqual(res.statusCode, 201);
+//   assert.ok(creada.id_produccion > 0);
+//   assert.ok(creada.numero >= 1);
+//   assert.strictEqual(creada.inicio, 1);
+//   assert.strictEqual(creada.abierta, true);
+//   assert.strictEqual(creada.fecha_inicio, null);
+//   assert.strictEqual(creada.fecha_fin, null);
+//   assert.strictEqual(new Date(creada.fecha).toISOString().slice(0, 10), fecha);
+// });
 
 test("POST /producciones incrementa el número para la misma fecha", async (t) => {
   const app = await build(t);

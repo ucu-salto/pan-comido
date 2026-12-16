@@ -9,7 +9,7 @@ export interface ProduccionPedidoProducto {
   pronto: boolean;
 
   envasado: boolean;
-  horneado: boolean;
+  elaborado: boolean;
 }
 
 export interface ProduccionProducto {
@@ -17,6 +17,5 @@ export interface ProduccionProducto {
   nombre: string;
   cantidad: number;
   activo: boolean;
-  horneado: boolean;
-
+  elaborado: boolean;
 }

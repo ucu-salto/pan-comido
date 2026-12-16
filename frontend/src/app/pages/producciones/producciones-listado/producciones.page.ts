@@ -117,8 +117,8 @@ export class ListarProducciones implements OnInit {
     });
   }
 
-  hayAlgunProductoHorneado(): boolean {
-    return this.produccionesService.getProductosHorneadosHoy().size > 0;
+  hayAlgunProductoElaborado(): boolean {
+    return this.produccionesService.getProductosElaboradosHoy().size > 0;
   }
 
   async iniciar(prod: Produccion) {
@@ -205,4 +205,3 @@ export class ListarProducciones implements OnInit {
     }
   }
 }
-
