@@ -18,6 +18,7 @@ const {
   MINUTOS_SIN_RESPUESTA,
   normalizar,
   responderMensaje,
+  telefonoLocal,
   TEXTO_CONFIRMACION,
   urlLogin,
 } = await import("../../src/services/chatbot.ts");
@@ -94,10 +95,11 @@ test("la lista de comandos trae precios, pedido y el enlace al sitio", () => {
 });
 
 test("si el mensaje no es un comando responde con la lista", async () => {
-  const respuesta = await responderMensaje("hola", numeroNuevo());
+  const numero = numeroNuevo();
+  const respuesta = await responderMensaje("hola", numero);
 
   assert.strictEqual(respuesta.comando, null);
-  assert.strictEqual(respuesta.texto, listaDeComandos());
+  assert.strictEqual(respuesta.texto, listaDeComandos(numero));
 });
 
 // ---------- precios ----------
@@ -238,7 +240,7 @@ test("si confirma el pedido y la conversación vuelve al inicio", async (t) => {
     items: [{ id_producto: pan.id_producto, nombre: pan.nombre, precio_unitario: 10, cantidad: 2 }],
     total: 20,
   });
-  assert.strictEqual(despues.texto, listaDeComandos());
+  assert.strictEqual(despues.texto, listaDeComandos(numero));
 });
 
 test("no sigue el pedido y se pueden agregar más productos", async (t) => {
@@ -279,7 +281,7 @@ test("cancelar descarta el pedido", async (t) => {
 
   assert.strictEqual(respuesta.comando, "pedido: cancelado");
   assert.strictEqual(respuesta.pedidoConfirmado, undefined);
-  assert.strictEqual(despues.texto, listaDeComandos());
+  assert.strictEqual(despues.texto, listaDeComandos(numero));
 });
 
 test("una respuesta que no es si, no ni cancelar repite la pregunta", async () => {
@@ -312,7 +314,7 @@ test("un pedido sin respuesta por mucho tiempo se descarta", async (t) => {
 
   const respuesta = await responderMensaje(pan.nombre, numero);
 
-  assert.strictEqual(respuesta.texto, listaDeComandos());
+  assert.strictEqual(respuesta.texto, listaDeComandos(numero));
 });
 
 test("los pedidos de dos clientes no se mezclan", async (t) => {
@@ -325,7 +327,7 @@ test("los pedidos de dos clientes no se mezclan", async (t) => {
   const respuestaBeto = await responderMensaje(pan.nombre, beto);
   const respuestaAna = await responderMensaje(pan.nombre, ana);
 
-  assert.strictEqual(respuestaBeto.texto, listaDeComandos());
+  assert.strictEqual(respuestaBeto.texto, listaDeComandos(beto));
   assert.ok(respuestaAna.texto.includes(`${pan.nombre} x6`), respuestaAna.texto);
 });
 
@@ -347,7 +349,7 @@ test("repetir pedido sin pedidos anteriores avisa y no empieza nada", async () =
 
   assert.strictEqual(respuesta.comando, "repetir pedido");
   assert.ok(respuesta.texto.includes("Todavía no tenés un pedido confirmado"));
-  assert.strictEqual(despues.texto, listaDeComandos());
+  assert.strictEqual(despues.texto, listaDeComandos(numero));
 });
 
 test("repetir pedido arma el último pedido confirmado y se puede confirmar", async (t) => {
@@ -414,7 +416,7 @@ test("si ningún producto del último pedido sigue en el menú, avisa", async (t
   const despues = await responderMensaje("hola", numero);
 
   assert.ok(respuesta.texto.includes("ya no están en el menú"));
-  assert.strictEqual(despues.texto, listaDeComandos());
+  assert.strictEqual(despues.texto, listaDeComandos(numero));
 });
 
 test("el último pedido es de cada número", async (t) => {
@@ -445,6 +447,31 @@ test("el enlace al login usa WHATSAPP_URL_SITIO y si no FRONT_URL", (t) => {
 
   delete process.env.FRONT_URL;
   assert.strictEqual(urlLogin(), "https://localhost:4200/login");
+});
+
+test("telefonoLocal cambia el 598 de WhatsApp por el 0", () => {
+  assert.strictEqual(telefonoLocal("59892474090"), "092474090");
+  assert.strictEqual(telefonoLocal("+598 92 474 090"), "092474090");
+  assert.strictEqual(telefonoLocal("5491123456789"), null);
+  assert.strictEqual(telefonoLocal("5989247409"), null);
+  assert.strictEqual(telefonoLocal(""), null);
+});
+
+test("el enlace al login lleva el teléfono de quien escribe", (t) => {
+  const anterior = process.env.WHATSAPP_URL_SITIO;
+  t.after(() => {
+    process.env.WHATSAPP_URL_SITIO = anterior ?? "";
+  });
+  process.env.WHATSAPP_URL_SITIO = "http://localtest.me:3000/whatsapp";
+
+  assert.strictEqual(urlLogin("59892474090"), "http://localtest.me:3000/whatsapp/login?telefono=092474090");
+  assert.strictEqual(urlLogin("5491123456789"), "http://localtest.me:3000/whatsapp/login");
+});
+
+test("la lista de comandos manda el enlace con el teléfono del cliente", async () => {
+  const respuesta = await responderMensaje("hola", "59892474090");
+
+  assert.ok(respuesta.texto.includes("/login?telefono=092474090"), respuesta.texto);
 });
 
 // ---------- mensajes largos ----------

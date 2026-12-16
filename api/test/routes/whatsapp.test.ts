@@ -250,6 +250,27 @@ test("GET /whatsapp/login redirige al login del frontend", async (t) => {
   assert.strictEqual(res.headers.location, `${process.env.FRONT_URL!.replace(/\/+$/, "")}/login`);
 });
 
+test("GET /whatsapp/login pasa el teléfono al login del frontend", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({ url: "/whatsapp/login?telefono=092474090" });
+
+  assert.strictEqual(res.statusCode, 302);
+  assert.strictEqual(
+    res.headers.location,
+    `${process.env.FRONT_URL!.replace(/\/+$/, "")}/login?telefono=092474090`,
+  );
+});
+
+test("GET /whatsapp/login rechaza un teléfono con formato inválido", async (t) => {
+  const app = await build(t);
+
+  for (const telefono of ["59892474090", "92474090", "09247409x", "https://otro.sitio"]) {
+    const res = await app.inject({ url: `/whatsapp/login?telefono=${encodeURIComponent(telefono)}` });
+    assert.strictEqual(res.statusCode, 400, telefono);
+  }
+});
+
 test("GET /whatsapp/login sin FRONT_URL redirige al frontend local", async (t) => {
   const app = await build(t);
   const anterior = process.env.FRONT_URL;

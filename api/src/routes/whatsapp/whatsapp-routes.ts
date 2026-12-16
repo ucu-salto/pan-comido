@@ -85,10 +85,16 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
     schema: {
       tags: ["whatsapp"],
       summary: "Redirige al login del frontend (enlace que manda el bot)",
+      // El bot agrega el celular de quien escribe (09 + 7 dígitos) y se lo
+      // pasamos al login para que aparezca cargado.
+      querystring: Type.Object({
+        telefono: Type.Optional(Type.String({ pattern: "^0\\d{8}$" })),
+      }),
     },
     handler: async function (request, reply) {
       const front = (process.env.FRONT_URL ?? "https://localhost:4200").replace(/\/+$/, "");
-      return reply.redirect(`${front}/login`, 302);
+      const { telefono } = request.query;
+      return reply.redirect(`${front}/login${telefono ? `?telefono=${telefono}` : ""}`, 302);
     },
   });
 

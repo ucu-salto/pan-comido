@@ -53,12 +53,23 @@ export function formatearPrecio(precio: number | string): string {
 //   (localtest.me apunta a 127.0.0.1) -> la API redirige a FRONT_URL/login.
 // - Con el sitio publicado: WHATSAPP_URL_SITIO=https://<dominio-del-frontend>.
 // Si no está, usa FRONT_URL (que WhatsApp no muestra como enlace si es localhost).
-export function urlLogin(): string {
+// WhatsApp manda el número con el código de país: "59892474090".
+// El login lo espera como se escribe en Uruguay: "092474090".
+// Si no es un número uruguayo (598 + 8 dígitos), devuelve null.
+export function telefonoLocal(numero: string): string | null {
+  const m = /^598(\d{8})$/.exec(numero.replace(/\D/g, ""));
+  return m ? `0${m[1]}` : null;
+}
+
+// Enlace al login. Con el número de quien escribe, agrega ?telefono=09...
+// para que el login lo pueda mostrar ya cargado.
+export function urlLogin(numero = ""): string {
   const sitio =
     process.env.WHATSAPP_URL_SITIO ||
     process.env.FRONT_URL ||
     "https://localhost:4200";
-  return `${sitio.replace(/\/+$/, "")}/login`;
+  const telefono = telefonoLocal(numero);
+  return `${sitio.replace(/\/+$/, "")}/login${telefono ? `?telefono=${telefono}` : ""}`;
 }
 
 // "¿Tienen MENÚ?" -> "tienen menu": minúsculas, sin tildes y sin signos
@@ -380,7 +391,7 @@ export function buscarComando(texto: string): Comando | null {
   );
 }
 
-export function listaDeComandos(): string {
+export function listaDeComandos(numero = ""): string {
   const lineas = comandos.map(
     (c) => `• *${c.nombre ?? c.palabras[0]}*: ${c.descripcion}`,
   );
@@ -390,7 +401,7 @@ export function listaDeComandos(): string {
     "",
     ...lineas,
     "",
-    `🔗 O entrá directo al sitio: ${urlLogin()}`,
+    `🔗 O entrá directo al sitio: ${urlLogin(numero)}`,
   ].join("\n");
 }
 
@@ -432,7 +443,7 @@ export async function responderMensaje(
   if (sesion) return continuarPedido(numero, sesion, texto);
 
   const comando = buscarComando(texto);
-  if (!comando) return { comando: null, texto: listaDeComandos() };
+  if (!comando) return { comando: null, texto: listaDeComandos(numero) };
   return {
     comando: comando.nombre ?? comando.palabras[0],
     texto: await comando.responder(numero),
