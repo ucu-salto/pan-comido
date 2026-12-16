@@ -138,13 +138,25 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
             // 1. El mensaje recibido, en una línea fácil de leer en la consola
             fastify.log.info(`📩 WhatsApp | ${quien}: ${msg.type === "text" ? texto : `(${msg.type})`}`);
 
-            // 2. El chatbot decide la respuesta: un comando (menú, precios...)
-            //    o, si no reconoce el mensaje, la lista de comandos
+            // 2. El chatbot decide la respuesta: un comando (precios, pedido),
+            //    el paso siguiente de un pedido en curso o, si no reconoce el
+            //    mensaje, la lista de comandos. Con msg.from recuerda el pedido
+            //    de cada cliente por separado.
             try {
-              const respuesta = await responderMensaje(texto);
+              const respuesta = await responderMensaje(texto, msg.from);
               fastify.log.info(
-                `📤 WhatsApp | a ${quien}: ${respuesta.comando ? `comando "${respuesta.comando}"` : "lista de comandos (no reconoció el mensaje)"}`,
+                `📤 WhatsApp | a ${quien}: ${respuesta.comando ? respuesta.comando : "lista de comandos (no reconoció el mensaje)"}`,
               );
+
+              // 3. Pedido confirmado: lo mostramos completo en la consola
+              if (respuesta.pedidoConfirmado) {
+                const { items, total } = respuesta.pedidoConfirmado;
+                const detalle = items
+                  .map((i) => `   - ${i.cantidad} x ${i.nombre} (id ${i.id_producto}) = $ ${i.precio_unitario * i.cantidad}`)
+                  .join("\n");
+                fastify.log.info(`🧾 PEDIDO CONFIRMADO | ${quien} | total $ ${total}\n${detalle}`);
+              }
+
               for (const parte of dividirEnMensajes(respuesta.texto)) {
                 await fastify.whatsapp.enviarTexto(msg.from, parte);
               }
