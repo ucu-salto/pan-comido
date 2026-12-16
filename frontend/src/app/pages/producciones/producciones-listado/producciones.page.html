@@ -51,33 +51,31 @@
                 <p><strong>Fin:</strong> {{ prod.fecha_fin | date:'HH:mm' }} hs</p>
               }
 
-                            <div class="ion-margin-top">
+              <div class="ion-margin-top">
                 <!-- Ver detalle e ingredientes (Admin y Panadero) -->
                 <ion-button color="primary" size="small" [routerLink]="['/admin/producciones', prod.id_produccion]">
                   VER
                 </ion-button>
 
-                <!-- Botones exclusivos del PANADERO -->
-                @if (esPanadero) {
-                  @if (!prod.fecha_inicio) {
-                    <ion-button color="success" size="small" (click)="iniciar(prod)">
-                      INICIAR
-                    </ion-button>
-                  } @else if (prod.fecha_inicio && !prod.fecha_fin) {
-                    <ion-button
-                      color="warning"
-                      size="small"
-                      [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']"
-                    >
-                      ANOTAR
-                    </ion-button>
-                  }
+                <!-- Botones de flujo de producción (Admin y Panadero) -->
+                @if (!prod.fecha_inicio) {
+                  <ion-button color="success" size="small" (click)="iniciar(prod)">
+                    INICIAR
+                  </ion-button>
+                } @else if (prod.fecha_inicio && !prod.fecha_fin) {
+                  <ion-button
+                    color="warning"
+                    size="small"
+                    [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']"
+                  >
+                    ANOTAR
+                  </ion-button>
                 }
 
                 <!-- Botones exclusivos del ADMIN -->
                 @if (!esPanadero) {
                   @if (prod.fecha_inicio && !prod.fecha_fin) {
-                    <ion-button color="warning" size="small" (click)="confirmarAbortar(prod)">
+                    <ion-button color="medium" size="small" (click)="confirmarAbortar(prod)">
                       Cancelar
                     </ion-button>
                   }
@@ -87,7 +85,6 @@
                   </ion-button>
                 }
               </div>
-
             </ion-card-content>
           </ion-card>
         </ion-col>
