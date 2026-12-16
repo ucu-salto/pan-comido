@@ -31,6 +31,7 @@ jobs:
     name: API · tests (Postgres 18)
     runs-on: ubuntu-latest
     env: # valores DE PRUEBA, no reales
+      HAY_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' }} # true/false, no expone el token
       PGHOST: localhost
       PGUSER: postgres
       PGPASSWORD: postgres
@@ -41,6 +42,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Login a Docker Hub (cuenta UCU, evita el límite de descargas)
+        if: env.HAY_DOCKERHUB == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Crear .env de CI
         run: |
           cat > .env <<EOF
@@ -112,10 +120,19 @@ jobs:
   api-docker:
     name: API · imagen Docker + smoke test
     runs-on: ubuntu-latest
+    env:
+      HAY_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' }} # true/false, no expone el token
     needs: [secretos, dependencias, api-tests, api-build] # solo si los 4 anteriores pasan
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Login a Docker Hub (cuenta UCU, evita el límite de descargas)
+        if: env.HAY_DOCKERHUB == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Construir imagen
         run: docker build -f api/Dockerfile -t pancomido-api:ci .
@@ -170,9 +187,18 @@ jobs:
   frontend-docker:
     name: Frontend · build + imagen Docker + smoke
     runs-on: ubuntu-latest
+    env:
+      HAY_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' }} # true/false, no expone el token
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Login a Docker Hub (cuenta UCU, evita el límite de descargas)
+        if: env.HAY_DOCKERHUB == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Construir imagen (compila Angular en modo producción)
         run: docker build -t pancomido-front:ci frontend
