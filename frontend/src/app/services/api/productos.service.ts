@@ -16,6 +16,14 @@ export interface Producto {
   activo: boolean;
 }
 
+// Ingrediente de la receta de un producto. La cantidad es en gramos, por kg de harina
+export interface ProductoIngrediente {
+  id_producto: number;
+  id_ingrediente: number;
+  nombre: string;
+  cantidad: number;
+}
+
 export type ProductoInput = Pick<
   Producto,
   'nombre' | 'descripcion' | 'peso_masa_pronta' | 'peso_unitario' | 'precio_unitario' | 'cantidad_por_lata'
@@ -32,6 +40,12 @@ export class ProductosService {
 
   public async getById(id_producto: number) {
     return await firstValueFrom(this.httpClient.get<Producto>(`${this.baseUrl}/${id_producto}`));
+  }
+
+  public async getIngredientes(id_producto: number) {
+    return await firstValueFrom(
+      this.httpClient.get<ProductoIngrediente[]>(`${this.baseUrl}/${id_producto}/ingredientes`),
+    );
   }
 
   public async create(producto: ProductoInput) {
