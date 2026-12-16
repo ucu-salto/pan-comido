@@ -16,9 +16,15 @@ ion-card {
   width: 100%;
 }
 
-// La descripción ocupa el espacio que sobra, así los botones quedan siempre abajo
+// La descripción ocupa el espacio que sobra, así los botones quedan siempre abajo.
+// Se corta en 3 líneas con "..." (la descripción completa se ve en "Ver")
 ion-card-content {
   flex-grow: 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 
 // La imagen ocupa todo el ancho de la card, con altura fija y recortada sin deformarse
@@ -26,4 +32,13 @@ ion-card ion-img::part(image) {
   width: 100%;
   height: 200px;
   object-fit: cover;
+}
+
+// Los botones de la card: con margen y ocupando todo el ancho de su columna
+.acciones {
+  padding: 0 8px 8px;
+}
+
+.acciones ion-col {
+  display: block;
 }

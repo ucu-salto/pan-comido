@@ -1,0 +1,24 @@
+// Contenedor de la foto, para poder poner el nombre encima
+.imagen-producto {
+  position: relative;
+}
+
+// La imagen ocupa todo el ancho de la card, con altura fija y recortada sin deformarse
+.imagen-producto ion-img::part(image) {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+}
+
+// El nombre va abajo a la izquierda, sobre una sombra oscura para que se lea con cualquier foto
+.nombre-producto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 32px 16px 16px;
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+}
