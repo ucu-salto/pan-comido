@@ -23,10 +23,16 @@ test("POST /pedidos con cliente inexistente devuelve 400", async (t) => {
   assert.strictEqual(res.statusCode, 400);
 });
 
-test("POST /pedidos con produccion inexistente devuelve 400", async (t) => {
+// Desde #335 el trigger asigna la produccion segun la fecha de entrega y el
+// id_produccion que llega en el body se ignora, aunque no exista
+test("POST /pedidos con id_produccion inexistente lo ignora y usa la de la fecha", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
-  t.after(datos.limpiar);
+  t.after(async () => {
+    const creado = JSON.parse(res.payload);
+    if (creado.id_pedido) datos.pedidos.push(creado.id_pedido);
+    await datos.limpiar();
+  });
   const cuerpo = inputPedido(datos);
   cuerpo.id_produccion = ID_INEXISTENTE;
 
@@ -36,7 +42,11 @@ test("POST /pedidos con produccion inexistente devuelve 400", async (t) => {
     payload: cuerpo,
   });
 
-  assert.strictEqual(res.statusCode, 400);
+  assert.strictEqual(res.statusCode, 201);
+  assert.strictEqual(
+    JSON.parse(res.payload).id_produccion,
+    datos.id_produccion,
+  );
 });
 
 test("POST /pedidos con un producto repetido devuelve 400", async (t) => {

@@ -120,14 +120,16 @@ test("POST /pedidos ignora el id_produccion que viene y usa la de la fecha de en
   assert.strictEqual(JSON.parse(res.payload).id_produccion, datos.id_produccion);
 });
 
-test("POST /pedidos con un id_produccion que no existe devuelve 400", async (t) => {
+// El id_produccion del body se ignora (lo asigna el trigger por fecha), aunque no exista
+test("POST /pedidos con un id_produccion que no existe lo ignora y usa la de la fecha", async (t) => {
   const app = await build(t);
   const datos = await prepararDatos();
   t.after(datos.limpiar);
 
   const res = await postPedido(app, datos, datos.fecha_produccion, ID_INEXISTENTE);
 
-  assert.strictEqual(res.statusCode, 400);
+  assert.strictEqual(res.statusCode, 201);
+  assert.strictEqual(JSON.parse(res.payload).id_produccion, datos.id_produccion);
 });
 
 test("Los productos del pedido guardan la produccion del pedido", async (t) => {

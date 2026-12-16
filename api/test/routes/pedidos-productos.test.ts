@@ -11,9 +11,15 @@ import {
 } from "../pedidos-helper.ts";
 
 // marcarProducto exige la produccion ya iniciada (fecha_inicio cargada)
+// Inicia la produccion y hornea sus productos: la API no deja envasar un
+// producto que todavia no fue horneado
 async function iniciarProduccion(id_produccion: number) {
   await myPool.query(
     "UPDATE produccion SET fecha_inicio = now() WHERE id_produccion = $1",
+    [id_produccion],
+  );
+  await myPool.query(
+    "UPDATE produccion_productos SET fecha_horneado = now() WHERE id_produccion = $1",
     [id_produccion],
   );
 }
@@ -110,7 +116,8 @@ test("PATCH /pedidos/:id/productos/:id con un producto que no es del pedido devu
   await iniciarProduccion(datos.id_produccion);
   await ponerEstado(pedido.id_pedido, "ELABORACION");
 
-  const res = await patchEnvasado(app, pedido.id_pedido, ID_INEXISTENTE, true);
+  // Se desmarca porque al marcar, un producto fuera de la produccion da 409 (no horneado)
+  const res = await patchEnvasado(app, pedido.id_pedido, ID_INEXISTENTE, false);
 
   assert.strictEqual(res.statusCode, 404);
 });
