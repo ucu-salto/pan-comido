@@ -52,8 +52,10 @@
 -- ;
 
 INSERT INTO produccion (fecha)
-SELECT CURRENT_DATE + n
-FROM generate_series(0, 4) AS n
+SELECT (CURRENT_DATE + n)::date
+FROM generate_series(0, 6) AS n
+WHERE EXTRACT(DOW FROM CURRENT_DATE + n) <> 0
+LIMIT 5
 ;
 
 WITH MIS_CLIENTES AS (
@@ -65,7 +67,7 @@ PEDIDO_PRODUCCION AS (
     SELECT C.id_cliente,P.id_produccion,P.fecha, P.fecha - CURRENT_DATE AS dia
     FROM MIS_CLIENTES C
     CROSS JOIN produccion P
-    WHERE P.fecha BETWEEN CURRENT_DATE AND CURRENT_DATE + 4
+    WHERE P.fecha BETWEEN CURRENT_DATE AND CURRENT_DATE + 6
 ),
 NUEVOS_PEDIDOS AS (
     INSERT INTO pedidos (id_cliente, id_produccion, fecha_entrega)
