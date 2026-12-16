@@ -32,6 +32,7 @@ interface ClienteDeudor {
   pedidoMasAntiguo: PedidoDeuda;
   importeTotal: number;
   pagadoTotal: number;
+  pagadoPedidoMasAntiguo: number;
   deudaTotal: number;
   estado: 'Impago' | 'Pago parcial';
 }
@@ -92,7 +93,8 @@ export class DeudoresListarPage {
 
   public clientesPorId = computed(() => {
     const mapa = new Map<number, Cliente>();
-    for (const c of this.clientesResource.value() ?? []) {
+    const lista = this.clientesResource.hasValue() ? this.clientesResource.value() : [];
+    for (const c of lista) {
       mapa.set(Number(c.id_cliente), c);
     }
     return mapa;
@@ -133,9 +135,14 @@ export class DeudoresListarPage {
         return Number(a.id_pedido) - Number(b.id_pedido);
       });
 
+      const pedidoMasAntiguo = pedidosOrdenados[0];
       const importeTotal = pedidosOrdenados.reduce((acc, p) => acc + Number(p.importe), 0);
       const deudaTotal = pedidosOrdenados.reduce((acc, p) => acc + Number(p.saldo), 0);
       const pagadoTotal = Math.max(0, importeTotal - deudaTotal);
+      const pagadoPedidoMasAntiguo = Math.max(
+        0,
+        Number(pedidoMasAntiguo.importe) - Number(pedidoMasAntiguo.saldo),
+      );
       const estado: 'Impago' | 'Pago parcial' = pagadoTotal > 0 ? 'Pago parcial' : 'Impago';
 
       resultado.push({
@@ -144,9 +151,10 @@ export class DeudoresListarPage {
         username,
         telefono: cliente?.telefono ?? '-',
         pedidos: pedidosOrdenados,
-        pedidoMasAntiguo: pedidosOrdenados[0],
+        pedidoMasAntiguo,
         importeTotal,
         pagadoTotal,
+        pagadoPedidoMasAntiguo,
         deudaTotal,
         estado,
       });
@@ -169,16 +177,26 @@ export class DeudoresListarPage {
   ]);
 
   public filasDeudoresPdf = computed<(string | number)[][]>(() =>
-    this.deudores().map((deudor) => [
-      `#${deudor.id_cliente} - ${deudor.nombre}`,
-      deudor.telefono,
-      deudor.pedidos.length,
-      `#${deudor.pedidoMasAntiguo.id_pedido}`,
-      `$${deudor.importeTotal}`,
-      `$${deudor.pagadoTotal}`,
-      `$${deudor.deudaTotal}`,
-      deudor.estado.toUpperCase(),
-    ]),
+    this.deudores().map((deudor) => {
+      const cliente = this.clientesPorId().get(deudor.id_cliente);
+      const fechaUltimoPedido = cliente?.ultimo_pedido
+        ? new Date(cliente.ultimo_pedido).toLocaleDateString('es-UY')
+        : 'Sin pedidos';
+      const fechaUltimoPago = cliente?.ultimo_pago
+        ? new Date(cliente.ultimo_pago).toLocaleDateString('es-UY')
+        : 'Sin pagos';
+
+      return [
+        `#${deudor.id_cliente} - ${deudor.nombre}`,
+        deudor.telefono,
+        fechaUltimoPedido,
+        `$${deudor.importeTotal}`,
+        `$${deudor.pagadoTotal}`,
+        deudor.pedidos.length,
+        `$${deudor.deudaTotal}`,
+        fechaUltimoPago,
+      ];
+    }),
   );
 
   public getEstiloEstado(deudor: ClienteDeudor): Record<string, string> {
