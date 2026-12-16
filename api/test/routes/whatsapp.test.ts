@@ -250,6 +250,27 @@ test("GET /whatsapp/login redirige al login del frontend", async (t) => {
   assert.strictEqual(res.headers.location, `${process.env.FRONT_URL!.replace(/\/+$/, "")}/login`);
 });
 
+test("GET /whatsapp/login pasa el teléfono al login del frontend", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({ url: "/whatsapp/login?telefono=092474090" });
+
+  assert.strictEqual(res.statusCode, 302);
+  assert.strictEqual(
+    res.headers.location,
+    `${process.env.FRONT_URL!.replace(/\/+$/, "")}/login?telefono=092474090`,
+  );
+});
+
+test("GET /whatsapp/login rechaza un teléfono con formato inválido", async (t) => {
+  const app = await build(t);
+
+  for (const telefono of ["59892474090", "92474090", "09247409x", "https://otro.sitio"]) {
+    const res = await app.inject({ url: `/whatsapp/login?telefono=${encodeURIComponent(telefono)}` });
+    assert.strictEqual(res.statusCode, 400, telefono);
+  }
+});
+
 test("GET /whatsapp/login sin FRONT_URL redirige al frontend local", async (t) => {
   const app = await build(t);
   const anterior = process.env.FRONT_URL;
@@ -261,4 +282,37 @@ test("GET /whatsapp/login sin FRONT_URL redirige al frontend local", async (t) =
   const res = await app.inject({ url: "/whatsapp/login" });
 
   assert.strictEqual(res.headers.location, "https://localhost:4200/login");
+});
+
+// ---------- pedido completo por el webhook ----------
+
+test("POST /whatsapp/webhook procesa un pedido completo de punta a punta", async (t) => {
+  const app = await build(t);
+  const { productosRepository } = await import("../../src/repositories/productos-repository.ts");
+  const nombre = "bizcocho webhook " + Date.now().toString(36).replace(/\d/g, "x");
+  const producto = await productosRepository.create({
+    nombre,
+    descripcion: nombre,
+    peso_masa_pronta: 1750,
+    peso_unitario: 100,
+    precio_unitario: 10,
+    cantidad_por_lata: 20,
+  });
+  t.after(async () => {
+    await productosRepository.delete(producto.id_producto);
+  });
+  const numero = "5989" + String(Date.now()).slice(-7);
+
+  for (const texto of ["pedido", `2 ${nombre}`, "listo", "si"]) {
+    const cuerpo = JSON.stringify({
+      entry: [{ changes: [{ value: { messages: [{ from: numero, id: "wamid.p", type: "text", text: { body: texto } }] } }] }],
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/whatsapp/webhook",
+      headers: { "content-type": "application/json", "x-hub-signature-256": firmar(cuerpo) },
+      payload: cuerpo,
+    });
+    assert.strictEqual(res.statusCode, 200, texto);
+  }
 });
