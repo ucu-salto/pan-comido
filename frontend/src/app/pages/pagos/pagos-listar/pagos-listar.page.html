@@ -1,9 +1,11 @@
 <ion-content class="ion-padding">
   <ion-button color="light" (click)="volver()">
+    <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
     Volver
   </ion-button>
 
   <ion-button color="primary" [routerLink]="['/admin/pagos', id_pedido(), 'crear']">
+    <ion-icon slot="start" name="cash-outline"></ion-icon>
     Registrar pago
   </ion-button>
 
@@ -59,6 +61,7 @@
             </ion-card-content>
 
             <ion-button fill="outline" [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago]">
+              <ion-icon slot="start" name="eye-outline"></ion-icon>
               Ver
             </ion-button>
 
@@ -66,6 +69,7 @@
               color="primary"
               [routerLink]="['/admin/pagos', id_pedido(), pago.numero_pago, 'editar']"
             >
+              <ion-icon slot="start" name="create-outline"></ion-icon>
               Editar
             </ion-button>
 
@@ -74,6 +78,7 @@
               [title]="'Pago #' + pago.numero_pago"
               (click)="handleEliminar(pago.numero_pago)"
             >
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
               Eliminar
             </ion-button>
           </ion-card>

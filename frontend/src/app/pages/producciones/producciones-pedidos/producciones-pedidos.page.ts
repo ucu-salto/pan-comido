@@ -1,9 +1,7 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { Location } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import {
   IonContent,
-  IonTitle,
   IonText,
   IonCard,
   IonCardHeader,
@@ -25,7 +23,6 @@ import { ProduccionPedidosService } from '../../../services/api/produccion-pedid
   styleUrls: ['./producciones-pedidos.page.scss'],
   imports: [
     IonContent,
-    IonTitle,
     IonText,
     IonCard,
     IonCardHeader,
@@ -35,7 +32,6 @@ import { ProduccionPedidosService } from '../../../services/api/produccion-pedid
     IonItem,
     IonLabel,
     IonButton,
-    RouterLink,
   ],
 })
 export class ProduccionPedidosPage {

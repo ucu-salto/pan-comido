@@ -12,9 +12,12 @@ import {
   IonCol,
   IonContent,
   IonGrid,
+  IonIcon,
   IonInput,
   IonRow,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { cashOutline, eyeOutline } from 'ionicons/icons';
 import { PdfFormComponent } from '../../../component/pdf-form/pdf-form.form';
 import { Cliente, ClientesService } from '../../../services/api/services/api/clientes.service';
 import { DeudoresService, PedidoDeuda } from '../../../services/api/services/api/deudores.service';
@@ -50,6 +53,7 @@ interface ClienteDeudor {
     IonInput,
     IonButton,
     IonBadge,
+    IonIcon,
     RouterLink,
     DatePipe,
     PdfFormComponent,
@@ -60,6 +64,10 @@ export class DeudoresListarPage {
   private clientesService = inject(ClientesService);
 
   public filtroCliente = signal('');
+
+  constructor() {
+    addIcons({ eyeOutline, cashOutline });
+  }
 
   private deudoresResource = resource({
     loader: async (): Promise<PedidoDeuda[]> => {

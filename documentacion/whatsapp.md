@@ -20,19 +20,59 @@ Basado en la guía de Meta «Set up a WhatsApp echo bot» y en «Create a webhoo
 Mientras la API está levantada (`npm run dev`), cada mensaje recibido aparece en la consola con dos líneas:
 
 ```
-📩 WhatsApp | Ana (59899123456): ¿Me pasás el MENÚ?
-📤 WhatsApp | a Ana (59899123456): comando "menu"
+📩 WhatsApp | Ana (59899123456): ¿Me pasás los PRECIOS?
+📤 WhatsApp | a Ana (59899123456): precios
 ```
 
 | El cliente escribe | El bot responde |
 |---|---|
-| `menu` / `menú` (también dentro de una frase: «¿me pasás el menú?») | Los productos activos de la base |
-| `precios` / `precio` | Cada producto activo con su peso y su precio por unidad |
-| Cualquier otra cosa (un saludo, una foto, un audio…) | La lista de comandos |
+| `precios` / `precio` / `menu` / `menú` (también dentro de una frase: «¿me pasás el menú?») | El menú: cada producto activo con su peso y su precio por unidad |
+| `pedido` / `pedir` (también «ingresar pedido», «quiero pedir») | Empieza un pedido por chat (ver «Pedido por chat») |
+| `repetir pedido` / `repetir` / `repetí` | Empieza un pedido con los mismos productos del último pedido confirmado (ver «Repetir pedido») |
+| Cualquier otra cosa (un saludo, una foto, un audio…) | La lista de comandos, con el enlace para entrar al sitio |
 
 - No importan las mayúsculas, las tildes ni los signos: «MENÚ!» y «menu» son lo mismo.
 - La palabra tiene que estar completa: «menudo» no activa `menu`.
+- Ya no hay comando `ingresar`: el enlace al login va siempre al final de la lista de comandos.
 - Si una respuesta pasa los 4096 caracteres (el máximo de WhatsApp), se manda en varios mensajes.
+
+### Pedido por chat
+
+Mientras el WhatsApp Flow está desactivado, el pedido se hace por mensajes:
+
+1. El cliente escribe `pedido`. El bot le manda el menú con precios.
+2. El cliente manda **un producto por mensaje**, con la cantidad adelante si quiere: «catalán», «2 catalanes», «3 catalán c/sésamo», «una vienita». Se acepta el nombre o la descripción del producto, en singular o plural. Si repite un producto, se suman las cantidades.
+3. Después de cada producto el bot responde:
+   ```
+   🧾 Pedido actual
+   • catalán x2: $ 20
+   • vienita x1: $ 8
+   Precio total del pedido: $ 28
+   ```
+4. Si el mensaje no es un producto, el bot pregunta si quiere terminar:
+   - `si` → confirma el pedido y le manda el detalle con el total.
+   - `no` → sigue el pedido; puede mandar más productos.
+   - `cancelar` → descarta el pedido.
+   - Cualquier otra cosa → repite la pregunta.
+
+En la consola, cada paso aparece en la línea `📤` (`pedido: agregó 2 x catalán`, `pedido: pregunta si termina`, `pedido: confirmado`…) y el pedido confirmado se muestra completo:
+
+```
+🧾 PEDIDO CONFIRMADO | Ana (59899123456) | total $ 28
+   - 2 x catalán (id 6) = $ 20
+   - 1 x vienita (id 9) = $ 8
+```
+
+### Repetir pedido
+
+El cliente escribe `repetir pedido` y el bot arma un pedido nuevo con los productos y cantidades de su **último pedido confirmado**:
+
+- Usa los **precios de hoy**, no los de aquella vez.
+- Los productos que ya no están en el menú se dejan afuera y el bot avisa con «⚠️ Ya no tenemos: …».
+- Después sigue igual que un pedido normal: puede agregar más productos y terminar con `si`, `no` o `cancelar`. Si cancela, el último pedido confirmado no se pierde.
+- Si el número todavía no confirmó ningún pedido, o ninguno de esos productos sigue en el menú, el bot le avisa y le sugiere escribir `pedido`.
+
+**Importante:** por ahora el pedido en curso se guarda en memoria (no en la base). Si la API se reinicia se pierde, y si el cliente no escribe durante 30 minutos se descarta. El pedido confirmado todavía **no se guarda** en la tabla `pedidos`: el último de cada número (el que usa `repetir pedido`) también queda en memoria y se pierde si la API se reinicia.
 
 **Agregar un comando:** sumá un objeto a la lista `comandos` de `chatbot.ts` con `palabras` (en minúscula y sin tildes), `descripcion` y `responder`. La lista de comandos que recibe el cliente se arma sola.
 
@@ -81,7 +121,7 @@ Si reiniciás ngrok y cambia la URL, hay que actualizarla en Meta.
 ## 4. Probar que llegan los mensajes
 
 - **Desde Meta:** al lado del campo **messages**, tocá **Probar**. En la consola de la API aparece `Webhook received <fecha>` con el JSON.
-- **Con un mensaje real:** desde tu WhatsApp, escribile al número de prueba. En la consola aparecen el JSON y las líneas `📩` y `📤`. Probá con «hola» (te llega la lista de comandos), «menú» y «precios».
+- **Con un mensaje real:** desde tu WhatsApp, escribile al número de prueba. En la consola aparecen el JSON y las líneas `📩` y `📤`. Probá con «hola» (te llega la lista de comandos), «precios» y «pedido».
 
 ## 5. Mandar un mensaje de prueba con el script
 

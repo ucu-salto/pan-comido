@@ -2,7 +2,6 @@
   @if (pedido(); as pedido) {
 
   <ion-grid>
-    <!-- Encabezado del pedido -->
     <ion-row class="ion-align-items-center">
       <ion-col size="12" size-md="6">
         <ion-card-title>Pedido #{{ pedido.id_pedido }}</ion-card-title>
@@ -31,10 +30,9 @@
     </ion-row>
     }
 
-    <!-- Información general y pagos -->
-    <ion-row>
-      <ion-col size="12" size-lg="7">
-        <ion-card>
+    <ion-row class="resumen-row">
+      <ion-col class="resumen-col" size="12" size-lg="7">
+        <ion-card class="resumen-card">
           <ion-card-header>
             <ion-card-title>Información del pedido</ion-card-title>
           </ion-card-header>
@@ -67,9 +65,8 @@
         </ion-card>
       </ion-col>
 
-      <!-- Información de pago -->
-      <ion-col size="12" size-lg="5">
-        <ion-card>
+      <ion-col class="resumen-col" size="12" size-lg="5">
+        <ion-card class="resumen-card">
           <ion-card-header>
             <ion-row class="ion-align-items-center">
               <ion-col>
@@ -77,9 +74,11 @@
               </ion-col>
 
               <ion-col size="auto">
+                @if (saldoPendiente() > 0) {
                 <ion-button size="small" color="primary" [routerLink]="'/admin/pagos/' + pedido.id_pedido + '/crear'">
                   Registrar pago
                 </ion-button>
+                }
               </ion-col>
             </ion-row>
           </ion-card-header>
@@ -87,21 +86,19 @@
           <ion-card-content>
             <ion-grid>
               <ion-row>
-                <ion-col size="12" size-sm="4" size-lg="12">
+                <ion-col size="4">
                   <ion-text color="medium"><strong>Importe total</strong></ion-text>
-                  <h2>${{ importeTotal() }}</h2>
+                  <h3>${{ importeTotal() }}</h3>
                 </ion-col>
 
-                <ion-col size="12" size-sm="4" size-lg="12">
-                  <ion-text color="medium"><strong>Total pagado</strong></ion-text>
-                  <h2>${{ totalPagado() }}</h2>
+                <ion-col size="4">
+                  <ion-text color="medium"><strong>Total pago</strong></ion-text>
+                  <h3>${{ totalPagado() }}</h3>
                 </ion-col>
 
-                <ion-col size="12" size-sm="4" size-lg="12">
+                <ion-col size="4">
                   <ion-text color="medium"><strong>Saldo pendiente</strong></ion-text>
-                  <h2>
-                    <ion-text color="danger"> ${{ saldoPendiente() }} </ion-text>
-                  </h2>
+                  <h3><ion-text color="danger">${{ saldoPendiente() }}</ion-text></h3>
                 </ion-col>
               </ion-row>
             </ion-grid>
@@ -110,7 +107,6 @@
       </ion-col>
     </ion-row>
 
-    <!-- Productos -->
     <ion-card>
       <ion-card-header>
         <ion-card-title>Productos</ion-card-title>
@@ -118,7 +114,6 @@
 
       <ion-card-content>
         <ion-grid>
-          <!-- Encabezados -->
           <ion-row class="ion-align-items-center">
             <ion-col size="12" size-md="3">
               <strong>Producto</strong>
@@ -155,25 +150,20 @@
                   <ion-col size="6" size-md="2"> ${{ producto.importe }} </ion-col>
 
                   <ion-col size="12" size-md="3">
-                    @if (produccion()?.abierta === false && pedido.estado === "ELABORACION" && producto.horneado) {
-                    <ion-select
-                      [value]="producto.envasado"
-                      (ionChange)="cambiarEstadoProducto(producto.id_producto, $event.detail.value)"
-                    >
-                      <ion-select-option [value]="true">ENVASADO</ion-select-option>
-                      <ion-select-option [value]="false">PARA ENVASAR</ion-select-option>
-                    </ion-select>
-                    } @else if (produccion()?.abierta === false && pedido.estado === "ELABORACION" &&
-                    !producto.horneado) {
+                    @if (!producto.horneado) {
                     <ion-text color="medium">Pendiente de horneado</ion-text>
                     } @else if (producto.envasado) {
-                    <ion-text color="success">
-                      <strong>ENVASADO</strong>
-                    </ion-text>
+                    <ion-text color="success"><strong>Envasado</strong></ion-text>
+                    } @else if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {
+                    <ion-button
+                      size="small"
+                      color="success"
+                      (click)="cambiarEstadoProducto(producto.id_producto, true)"
+                    >
+                      Marcar envasado
+                    </ion-button>
                     } @else {
-                    <ion-text color="warning">
-                      <strong>PARA ENVASAR</strong>
-                    </ion-text>
+                    <ion-text color="warning"><strong>Para envasar</strong></ion-text>
                     }
                   </ion-col>
                 </ion-row>
@@ -185,7 +175,6 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Acciones -->
     <ion-row>
       <ion-col size="12" size-sm="6">
         <ion-button expand="block" color="danger" (click)="volver()"> Volver </ion-button>

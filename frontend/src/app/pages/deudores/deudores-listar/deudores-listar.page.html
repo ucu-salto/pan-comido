@@ -68,9 +68,11 @@
             </ion-card-content>
 
             <ion-button fill="outline" [routerLink]="['/admin/pagos', deudor.pedidoMasAntiguo.id_pedido]">
+              <ion-icon slot="start" name="eye-outline"></ion-icon>
               Ver pagos
             </ion-button>
             <ion-button color="primary" [routerLink]="['/admin/pagos', deudor.pedidoMasAntiguo.id_pedido, 'crear']">
+              <ion-icon slot="start" name="cash-outline"></ion-icon>
               Registrar pago
             </ion-button>
           </ion-card>

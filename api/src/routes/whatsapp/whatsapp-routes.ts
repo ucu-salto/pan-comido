@@ -2,12 +2,12 @@ import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 import { verificarFirma } from "../../services/whatsapp-service.ts";
 import { dividirEnMensajes, responderMensaje } from "../../services/chatbot.ts";
-import { crearPedidoDesdeFlow, leerRespuestaFlow } from "../../services/pedido-flow.ts";
 
 // Webhook de la WhatsApp Cloud API.
 // Por el autoload, queda en /whatsapp/webhook (el prefijo sale del nombre de la carpeta).
 // No lleva fastify.authenticate: quien llama es Meta, no un usuario logueado.
 // En la consola de Meta, la Callback URL es https://<url-publica>/whatsapp/webhook
+// (ver documentacion/whatsapp.md).
 
 // Solo tipamos lo que usamos; el resto del payload de Meta se ignora.
 type MensajeEntrante = {
@@ -15,10 +15,6 @@ type MensajeEntrante = {
   id: string;
   type: string;
   text?: { body: string };
-  interactive?: {
-    type: string;
-    nfm_reply?: { response_json?: string };
-  };
 };
 type EstadoMensaje = {
   id: string;
@@ -80,6 +76,28 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
     },
   });
 
+  // Enlace al login que manda el bot. WhatsApp solo convierte en enlace las
+  // direcciones con dominio (https://localhost:4200 no lo es), así que el bot
+  // manda una URL con dominio que llega a esta API (ver WHATSAPP_URL_SITIO) y
+  // acá redirigimos al login del frontend (FRONT_URL). El navegador termina en
+  // el mismo origen de siempre, así que CORS y la cookie del login no cambian.
+  fastify.get("/login", {
+    schema: {
+      tags: ["whatsapp"],
+      summary: "Redirige al login del frontend (enlace que manda el bot)",
+      // El bot agrega el celular de quien escribe (09 + 7 dígitos) y se lo
+      // pasamos al login para que aparezca cargado.
+      querystring: Type.Object({
+        telefono: Type.Optional(Type.String({ pattern: "^0\\d{8}$" })),
+      }),
+    },
+    handler: async function (request, reply) {
+      const front = (process.env.FRONT_URL ?? "https://localhost:4200").replace(/\/+$/, "");
+      const { telefono } = request.query;
+      return reply.redirect(`${front}/login${telefono ? `?telefono=${telefono}` : ""}`, 302);
+    },
+  });
+
   // Mensajes entrantes y estados (sent, delivered, read, failed).
   fastify.post("/webhook", {
     schema: {
@@ -87,7 +105,7 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
       summary: "Mensajes y estados entrantes (lo llama Meta, firmado con X-Hub-Signature-256)",
     },
     handler: async function (request, reply) {
-      //  Solo aceptamos lo que firmó Meta con nuestro app secret.
+      // 1. Solo aceptamos lo que firmó Meta con nuestro app secret.
       const { appSecret } = fastify.whatsapp;
       if (!appSecret) {
         fastify.log.warn("WhatsApp: llegó un webhook pero falta WHATSAPP_APP_SECRET en el .env");
@@ -99,7 +117,7 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
         return reply.forbidden("Firma inválida");
       }
 
-      // Respondemos 200 enseguida para que Meta no reintente;
+      // 2. Respondemos 200 enseguida para que Meta no reintente;
       //    el procesamiento sigue después.
       reply.code(200).send();
 
@@ -123,44 +141,30 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
             const quien = `${nombre ? `${nombre} ` : ""}(${msg.from})`;
             const texto = msg.text?.body ?? "";
 
-            //  El mensaje recibido, en una línea fácil de leer en la consola
+            // 1. El mensaje recibido, en una línea fácil de leer en la consola
             fastify.log.info(`📩 WhatsApp | ${quien}: ${msg.type === "text" ? texto : `(${msg.type})`}`);
 
-            //  El chatbot decide la respuesta: un comando (menú, precios...)
-            //    o, si no reconoce el mensaje, la lista de comandos
+            // 2. El chatbot decide la respuesta: un comando (precios, pedido),
+            //    el paso siguiente de un pedido en curso o, si no reconoce el
+            //    mensaje, la lista de comandos. Con msg.from recuerda el pedido
+            //    de cada cliente por separado.
             try {
-              if (msg.interactive?.type === "nfm_reply") {
-                const respuestaFlow = msg.interactive.nfm_reply?.response_json
-                  ? leerRespuestaFlow(msg.interactive.nfm_reply.response_json)
-                  : null;
+              const respuesta = await responderMensaje(texto, msg.from);
+              fastify.log.info(
+                `📤 WhatsApp | a ${quien}: ${respuesta.comando ? respuesta.comando : "lista de comandos (no reconoció el mensaje)"}`,
+              );
 
-                if (!respuestaFlow) {
-                  fastify.log.warn(`WhatsApp: respuesta de Flow inválida de ${quien}`);
-                  await fastify.whatsapp.enviarTexto(
-                    msg.from,
-                    "No pudimos procesar tu pedido. Escribí *menú* para intentarlo de nuevo.",
-                  );
-                  continue;
-                }
-
-                const confirmacion = await crearPedidoDesdeFlow(msg.from, respuestaFlow);
-                fastify.log.info(`📤 WhatsApp | a ${quien}: pedido recibido desde Flow`);
-                await fastify.whatsapp.enviarTexto(msg.from, confirmacion);
-                continue;
+              // 3. Pedido confirmado: lo mostramos completo en la consola
+              if (respuesta.pedidoConfirmado) {
+                const { items, total } = respuesta.pedidoConfirmado;
+                const detalle = items
+                  .map((i) => `   - ${i.cantidad} x ${i.nombre} (id ${i.id_producto}) = $ ${i.precio_unitario * i.cantidad}`)
+                  .join("\n");
+                fastify.log.info(`🧾 PEDIDO CONFIRMADO | ${quien} | total $ ${total}\n${detalle}`);
               }
 
-              const respuesta = await responderMensaje(texto);
-              fastify.log.info(
-                `📤 WhatsApp | a ${quien}: ${respuesta.comando ? `comando "${respuesta.comando}"` : "lista de comandos (no reconoció el mensaje)"}`,
-              );
               for (const parte of dividirEnMensajes(respuesta.texto)) {
                 await fastify.whatsapp.enviarTexto(msg.from, parte);
-              }
-
-              //  Después del menú, mandamos el botón "Hacer pedido" que abre el
-              //    formulario (WhatsApp Flow). La respuesta llega como nfm_reply (arriba).
-              if (respuesta.comando === "menu") {
-                await fastify.whatsapp.enviarFlow(msg.from);
               }
             } catch (err) {
               fastify.log.error({ err }, "WhatsApp: error respondiendo");
@@ -174,6 +178,7 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
 
 declare module "fastify" {
   interface FastifyRequest {
+    // Cuerpo tal cual llegó, para validar la firma de Meta (solo en /whatsapp)
     rawBody?: Buffer;
   }
 }
