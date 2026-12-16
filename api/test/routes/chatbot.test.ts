@@ -8,14 +8,14 @@ import { randomBytes } from "node:crypto";
 const env = path.join(import.meta.dirname, "../../../.env");
 if (existsSync(env)) process.loadEnvFile(env);
 
-const { buscarComando, comandos, dividirEnMensajes, listaDeComandos, MAXIMO_CARACTERES, normalizar, responderMensaje } = await import(
+const { buscarComando, comandos, dividirEnMensajes, listaDeComandos, MAXIMO_CARACTERES, normalizar, responderMensaje, urlLogin } = await import(
   "../../src/services/chatbot.ts"
 );
 const { productosRepository } = await import("../../src/repositories/productos-repository.ts");
 
 // Producto de prueba con descripción única, que se borra al terminar
 async function crearProducto(t: { after: (fn: () => Promise<void>) => void }, precio = 10) {
-  const descripcion = "pan de prueba " + randomBytes(6).toString("hex");
+  const descripcion = "Pan de campo " + randomBytes(6).toString("hex");
   const producto = await productosRepository.create({
     nombre: descripcion,
     descripcion,
@@ -107,6 +107,33 @@ test("menú no muestra los productos desactivados", async (t) => {
   assert.ok(!respuesta.texto.includes(producto.descripcion!));
 });
 
+test("menú y precios omiten productos de prueba", async (t) => {
+  const nombres = [
+    `Producto 1 ${randomBytes(10).toString("hex")}`,
+    randomBytes(10).toString("hex"),
+  ];
+  const productos = await Promise.all(
+    nombres.map((nombre, i) =>
+      productosRepository.create({
+        nombre,
+        descripcion: i === 1 ? "producto de prueba" : null,
+        peso_masa_pronta: 1750,
+        peso_unitario: 123,
+        precio_unitario: 10,
+        cantidad_por_lata: 20,
+      }),
+    ),
+  );
+  t.after(async () => {
+    await Promise.all(productos.map((producto) => productosRepository.delete(producto.id_producto)));
+  });
+
+  for (const comando of ["menú", "precios"]) {
+    const respuesta = await responderMensaje(comando);
+    for (const nombre of nombres) assert.ok(!respuesta.texto.includes(nombre), respuesta.texto);
+  }
+});
+
 // ---------- precios ----------
 
 test("precios muestra precio y peso de cada producto activo", async (t) => {
@@ -149,4 +176,58 @@ test("una sola línea más larga que el máximo se corta a la fuerza", () => {
   const partes = dividirEnMensajes("a".repeat(25), 10);
 
   assert.deepStrictEqual(partes, ["a".repeat(10), "a".repeat(10), "a".repeat(5)]);
+});
+
+// ---------- enlace al login ----------
+
+test("el enlace al login usa WHATSAPP_URL_SITIO", (t) => {
+  const anteriores = { sitio: process.env.WHATSAPP_URL_SITIO, front: process.env.FRONT_URL };
+  t.after(() => {
+    process.env.WHATSAPP_URL_SITIO = anteriores.sitio ?? "";
+    process.env.FRONT_URL = anteriores.front;
+  });
+
+  process.env.FRONT_URL = "https://localhost:4200";
+  process.env.WHATSAPP_URL_SITIO = "https://algo.trycloudflare.com/";
+
+  assert.strictEqual(urlLogin(), "https://algo.trycloudflare.com/login");
+});
+
+test("sin WHATSAPP_URL_SITIO el enlace usa FRONT_URL", (t) => {
+  const anteriores = { sitio: process.env.WHATSAPP_URL_SITIO, front: process.env.FRONT_URL };
+  t.after(() => {
+    process.env.WHATSAPP_URL_SITIO = anteriores.sitio ?? "";
+    process.env.FRONT_URL = anteriores.front;
+  });
+
+  process.env.WHATSAPP_URL_SITIO = "";
+  process.env.FRONT_URL = "https://pancomido.example";
+
+  assert.strictEqual(urlLogin(), "https://pancomido.example/login");
+});
+
+test("sin ninguna de las dos usa el frontend local", (t) => {
+  const anteriores = { sitio: process.env.WHATSAPP_URL_SITIO, front: process.env.FRONT_URL };
+  t.after(() => {
+    process.env.WHATSAPP_URL_SITIO = anteriores.sitio ?? "";
+    process.env.FRONT_URL = anteriores.front;
+  });
+
+  delete process.env.WHATSAPP_URL_SITIO;
+  delete process.env.FRONT_URL;
+
+  assert.strictEqual(urlLogin(), "https://localhost:4200/login");
+});
+
+test("ingresar, login, entrar y cuenta responden con el enlace al login", async () => {
+  for (const texto of ["ingresar", "Login", "quiero entrar", "¿Cómo creo una cuenta?"]) {
+    const respuesta = await responderMensaje(texto);
+
+    assert.strictEqual(respuesta.comando, "ingresar", texto);
+    assert.ok(respuesta.texto.includes(urlLogin()), texto);
+  }
+});
+
+test("la lista de comandos también trae el enlace al login", () => {
+  assert.ok(listaDeComandos().includes(urlLogin()));
 });

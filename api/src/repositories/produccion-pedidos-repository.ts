@@ -95,7 +95,7 @@ class ProduccionPedidosRepository {
 
     const asociacion = await myPool.query(
       `UPDATE produccion_productos
-          SET fecha_horneado = COALESCE(fecha_horneado, NOW())
+          SET fecha_horneado = COALESCE(fecha_horneado, CURRENT_TIMESTAMP)
         WHERE id_produccion = $1
           AND id_producto = $2`,
       [id_produccion, id_producto],

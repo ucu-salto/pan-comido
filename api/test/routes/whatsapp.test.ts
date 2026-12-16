@@ -238,3 +238,27 @@ test("el resto de la API sigue parseando JSON con el parser normal", async (t) =
   assert.strictEqual(res.statusCode, 400);
   assert.strictEqual(JSON.parse(res.payload).code, "FST_ERR_CTP_INVALID_JSON_BODY");
 });
+
+// ---------- GET /whatsapp/login (enlace del bot) ----------
+
+test("GET /whatsapp/login redirige al login del frontend", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({ url: "/whatsapp/login" });
+
+  assert.strictEqual(res.statusCode, 302);
+  assert.strictEqual(res.headers.location, `${process.env.FRONT_URL!.replace(/\/+$/, "")}/login`);
+});
+
+test("GET /whatsapp/login sin FRONT_URL redirige al frontend local", async (t) => {
+  const app = await build(t);
+  const anterior = process.env.FRONT_URL;
+  t.after(() => {
+    process.env.FRONT_URL = anterior;
+  });
+  delete process.env.FRONT_URL;
+
+  const res = await app.inject({ url: "/whatsapp/login" });
+
+  assert.strictEqual(res.headers.location, "https://localhost:4200/login");
+});

@@ -27,9 +27,25 @@ function formatearPrecio(precio: number | string): string {
   return `$ ${Number(precio).toLocaleString("es-UY")}`;
 }
 
+// Enlace a la pantalla de login que manda el bot: WHATSAPP_URL_SITIO + "/login".
+// WhatsApp no convierte "localhost" en enlace (no es un dominio), por eso:
+// - Probando en la compu: WHATSAPP_URL_SITIO=http://localtest.me:3000/whatsapp
+//   (localtest.me apunta a 127.0.0.1) -> la API redirige a FRONT_URL/login.
+// - Con el sitio publicado: WHATSAPP_URL_SITIO=https://<dominio-del-frontend>.
+// Si no está, usa FRONT_URL (que WhatsApp no muestra como enlace si es localhost).
+export function urlLogin(): string {
+  const sitio = process.env.WHATSAPP_URL_SITIO || process.env.FRONT_URL || "https://localhost:4200";
+  return `${sitio.replace(/\/+$/, "")}/login`;
+}
+
 async function productosActivos() {
   const productos = await productosRepository.getAll();
-  return productos.filter((p) => p.activo);
+  return productos.filter(
+    (p) =>
+      p.activo &&
+      !/\b(?:producto|pan) de prueba\b/i.test(p.descripcion ?? "") &&
+      !/^(?:producto [12] )?[a-f0-9]{16,}$/i.test(p.nombre.trim()),
+  );
 }
 
 export const comandos: Comando[] = [
@@ -55,6 +71,13 @@ export const comandos: Comando[] = [
       return ["💲 *Precios por unidad*", "", ...lineas].join("\n");
     },
   },
+  {
+    palabras: ["ingresar", "login", "entrar", "cuenta"],
+    descripcion: "entrar al sitio para hacer tu pedido",
+    async responder() {
+      return ["🔗 Ingresá al sitio de Pan Comido para hacer tu pedido:", urlLogin()].join("\n");
+    },
+  },
 ];
 
 // "¿Tienen MENÚ?" -> "tienen menu": minúsculas, sin tildes y sin signos
@@ -78,7 +101,14 @@ export function buscarComando(texto: string): Comando | null {
 
 export function listaDeComandos(): string {
   const lineas = comandos.map((c) => `• *${c.palabras[0]}*: ${c.descripcion}`);
-  return ["👋 ¡Hola! Soy el asistente de Pan Comido.", "Escribí una de estas palabras:", "", ...lineas].join("\n");
+  return [
+    "👋 ¡Hola! Soy el asistente de Pan Comido.",
+    "Escribí una de estas palabras:",
+    "",
+    ...lineas,
+    "",
+    `🔗 O entrá directo al sitio: ${urlLogin()}`,
+  ].join("\n");
 }
 
 // WhatsApp no acepta textos de más de 4096 caracteres: si la respuesta es más
