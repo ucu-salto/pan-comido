@@ -25,7 +25,7 @@
               titulo="Listado de Clientes Deudores"
               [subtitulo]="'Total de clientes con deuda: ' + deudores().length"
               [datosCabecera]="datosCabeceraPdf()"
-              [columnas]="['Cliente', 'Teléfono', 'Pedidos pend.', 'Pedido más antiguo', 'Importe', 'Pagado', 'Deuda', 'Estado']"
+              [columnas]="['Cliente', 'Teléfono', 'Último pedido', 'Importe ped. pend.', 'Pagado pedidos pend.', 'Pedidos pend.', 'Deuda total', 'Último pago']"
               [filas]="filasDeudoresPdf()"
               nombreArchivo="clientes-deudores"
               textoBoton="Exportar PDF"
