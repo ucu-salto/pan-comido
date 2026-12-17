@@ -76,7 +76,7 @@ test("PATCH /usuarios/:id reactivar a un usuario activo sigue dando 200", async 
 
 test("PATCH /usuarios/:id no elimina al usuario, sigue en el listado", async (t) => {
   const app = await build(t);
-  const usuario = await crearUsuarioDePrueba(t);
+  const usuario = await crearUsuarioDePrueba(t, "RECEPCION");
 
   await app.inject({
     method: "PATCH",
