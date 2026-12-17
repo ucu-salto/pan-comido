@@ -1,5 +1,6 @@
 import { after, before, test } from "node:test";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import assert from "node:assert";
 import type {
   Usuario,
@@ -29,7 +30,7 @@ test("default root route", async (t) => {
   const usuarioCreado = await usuariosRepository.create(datosUsuario);
 
   //ACT
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     url: "/usuarios",
   });
   const usuarios: Usuario[] = JSON.parse(res.payload);

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import { myPool } from "../../src/db/database.ts";
 import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
 import {
@@ -30,7 +31,7 @@ async function patchEnvasado(
   id_producto: number,
   envasado: boolean,
 ) {
-  return await app.inject({
+  return await app.inject({ headers: headersAdmin(app),
     method: "PATCH",
     url: "/pedidos/" + id_pedido + "/productos/" + id_producto,
     payload: { envasado: envasado },
