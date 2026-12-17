@@ -118,3 +118,39 @@ BEGIN
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
+-- 5) Actualiza produccion.elaborado: true solo si TODOS los productos de la
+--    produccion estan elaborados (BOOL_AND). Se dispara ante INSERT/UPDATE/DELETE
+--    de produccion_productos.
+CREATE OR REPLACE FUNCTION fn_actualizar_elaborado_produccion()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_id_produccion INTEGER;
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        v_id_produccion := OLD.id_produccion;
+    ELSE
+        v_id_produccion := NEW.id_produccion;
+    END IF;
+
+    UPDATE produccion
+       SET elaborado = COALESCE((
+               SELECT BOOL_AND(pp.elaborado)
+                 FROM produccion_productos pp
+                WHERE pp.id_produccion = v_id_produccion
+           ), FALSE)
+     WHERE id_produccion = v_id_produccion;
+
+    -- Si UPDATE cambio la produccion, actualizamos tambien la anterior.
+    IF TG_OP = 'UPDATE' AND OLD.id_produccion IS DISTINCT FROM NEW.id_produccion THEN
+        UPDATE produccion
+           SET elaborado = COALESCE((
+                   SELECT BOOL_AND(pp.elaborado)
+                     FROM produccion_productos pp
+                    WHERE pp.id_produccion = OLD.id_produccion
+               ), FALSE)
+         WHERE id_produccion = OLD.id_produccion;
+    END IF;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;

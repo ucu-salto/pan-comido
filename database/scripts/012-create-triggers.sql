@@ -53,3 +53,10 @@ AFTER UPDATE OF estado ON pedidos
 FOR EACH ROW
 WHEN (NEW.estado = 'LISTO' AND OLD.estado IS DISTINCT FROM 'LISTO')
 EXECUTE FUNCTION fn_cerrar_produccion();
+
+-- 5) produccion.elaborado se recalcula con BOOL_AND ante cambios en sus productos.
+DROP TRIGGER IF EXISTS trg_produccion_productos_elaborado ON produccion_productos;
+CREATE TRIGGER trg_produccion_productos_elaborado
+AFTER INSERT OR UPDATE OR DELETE ON produccion_productos
+FOR EACH ROW
+EXECUTE FUNCTION fn_actualizar_elaborado_produccion();

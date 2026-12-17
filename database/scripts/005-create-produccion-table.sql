@@ -5,6 +5,7 @@ CREATE TABLE produccion (
     inicio SMALLINT NOT NULL DEFAULT 1, -- 1, 2, 3, para la primera, segunda, tercera producción si las hubiera.
     fecha_inicio TIMESTAMP,
     fecha_fin TIMESTAMP, 
+    elaborado BOOLEAN NOT NULL DEFAULT FALSE,                               -- marcado manualmente
     abierta BOOLEAN NOT NULL GENERATED ALWAYS AS (fecha_inicio IS NULL),    -- abierta a recibir pedidos
     CONSTRAINT produccion_numero_uk UNIQUE (fecha,numero)   -- Si se repite la fecha debe variar el número
     
