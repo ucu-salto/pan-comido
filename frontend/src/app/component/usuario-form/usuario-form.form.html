@@ -44,12 +44,24 @@
             {{this.usuarioForm.email().errors()[0].message}} }
           </ion-col>
         </ion-row>
+        @if (pedirPassword()) {
         <ion-row>
           <ion-col size="12" size-md="6">
             <strong>Contraseña</strong>
-            <ion-input label-placement="floating" fill="outline" id="password_usuario" placeholder="Value"></ion-input>
+            <ion-input
+              label-placement="floating"
+              fill="outline"
+              placeholder="Contraseña"
+              type="password"
+              inputmode="numeric"
+              id="password_usuario"
+              [formField]="usuarioForm.password"
+            ></ion-input>
+            @if (this.usuarioForm.password().errors().length > 0 && (this.usuarioForm.password().dirty() ||
+            this.usuarioForm.password().touched())) { {{this.usuarioForm.password().errors()[0].message}} }
           </ion-col>
         </ion-row>
+        }
         <ion-row>
           <ion-col size="12" size-md="6">
             <strong>Rol</strong>
