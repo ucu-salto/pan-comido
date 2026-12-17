@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import { crearUsuarioDePrueba, datosAleatorios } from "../usuarios-helper.ts";
 
 test("POST /usuarios con username repetido devuelve 409", async (t) => {
   const app = await build(t);
   const existente = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), username: existente.username },
@@ -20,7 +21,7 @@ test("POST /usuarios con email repetido devuelve 409", async (t) => {
   const app = await build(t);
   const existente = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), email: existente.email },
@@ -34,7 +35,7 @@ test("PUT /usuarios/:id con username de otro usuario devuelve 409", async (t) =>
   const primero = await crearUsuarioDePrueba(t);
   const segundo = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + segundo.id_usuario,
     payload: {
@@ -53,7 +54,7 @@ test("PUT /usuarios/:id con email de otro usuario devuelve 409", async (t) => {
   const primero = await crearUsuarioDePrueba(t);
   const segundo = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + segundo.id_usuario,
     payload: {

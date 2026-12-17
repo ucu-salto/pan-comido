@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import { myPool } from "../../src/db/database.ts";
 import type { Pedido } from "../../src/models/pedido-model.ts";
 import {
@@ -61,7 +62,7 @@ import {
 test("GET /pedidos/:id inexistente devuelve 404", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ url: "/pedidos/" + ID_INEXISTENTE });
+  const res = await app.inject({ headers: headersAdmin(app), url: "/pedidos/" + ID_INEXISTENTE });
 
   assert.strictEqual(res.statusCode, 404);
 });
@@ -69,7 +70,7 @@ test("GET /pedidos/:id inexistente devuelve 404", async (t) => {
 test("GET /pedidos/:id con texto devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ url: "/pedidos/abc" });
+  const res = await app.inject({ headers: headersAdmin(app), url: "/pedidos/abc" });
 
   assert.strictEqual(res.statusCode, 400);
 });

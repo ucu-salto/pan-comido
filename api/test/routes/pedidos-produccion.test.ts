@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import { myPool } from "../../src/db/database.ts";
 import { pedidosRepository } from "../../src/repositories/pedidos-repository.ts";
 import { produccionesRepository } from "../../src/repositories/producciones-repository.ts";
@@ -32,7 +33,7 @@ async function postPedido(
     cuerpo.id_produccion = id_produccion;
   }
   cuerpo.fecha_entrega = fecha_entrega + "T10:00:00";
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/pedidos",
     payload: cuerpo,

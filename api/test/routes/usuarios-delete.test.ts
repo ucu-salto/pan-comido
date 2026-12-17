@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import {
   crearUsuarioDePrueba,
   datosAleatorios,
@@ -13,7 +14,7 @@ test("DELETE /usuarios/:id devuelve 204", async (t) => {
   const app = await build(t);
   const usuario = await usuariosRepository.create(datosAleatorios());
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/" + usuario.id_usuario,
   });
@@ -25,7 +26,7 @@ test("DELETE /usuarios/:id elimina al usuario de la base", async (t) => {
   const app = await build(t);
   const usuario = await usuariosRepository.create(datosAleatorios());
 
-  await app.inject({
+  await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/" + usuario.id_usuario,
   });
@@ -38,11 +39,11 @@ test("DELETE /usuarios/:id hace que GET por id de 404", async (t) => {
   const app = await build(t);
   const usuario = await usuariosRepository.create(datosAleatorios());
 
-  await app.inject({
+  await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/" + usuario.id_usuario,
   });
-  const res = await app.inject({ url: "/usuarios/" + usuario.id_usuario });
+  const res = await app.inject({ headers: headersAdmin(app), url: "/usuarios/" + usuario.id_usuario });
 
   assert.strictEqual(res.statusCode, 404);
 });
@@ -51,11 +52,11 @@ test("DELETE /usuarios/:id saca al usuario del listado", async (t) => {
   const app = await build(t);
   const usuario = await usuariosRepository.create(datosAleatorios());
 
-  await app.inject({
+  await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/" + usuario.id_usuario,
   });
-  const res = await app.inject({ url: "/usuarios" });
+  const res = await app.inject({ headers: headersAdmin(app), url: "/usuarios" });
   const usuarios: Usuario[] = JSON.parse(res.payload);
   const encontrado = usuarios.find((u) => u.id_usuario === usuario.id_usuario);
 
@@ -67,7 +68,7 @@ test("DELETE /usuarios/:id no afecta a otros usuarios", async (t) => {
   const aBorrar = await usuariosRepository.create(datosAleatorios());
   const aConservar = await crearUsuarioDePrueba(t);
 
-  await app.inject({
+  await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/" + aBorrar.id_usuario,
   });
@@ -80,11 +81,11 @@ test("DELETE /usuarios/:id dos veces devuelve 404 la segunda", async (t) => {
   const app = await build(t);
   const usuario = await usuariosRepository.create(datosAleatorios());
 
-  const primera = await app.inject({
+  const primera = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/" + usuario.id_usuario,
   });
-  const segunda = await app.inject({
+  const segunda = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/" + usuario.id_usuario,
   });
@@ -96,7 +97,7 @@ test("DELETE /usuarios/:id dos veces devuelve 404 la segunda", async (t) => {
 test("DELETE /usuarios/:id inexistente devuelve 404", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/" + ID_INEXISTENTE,
   });
@@ -107,7 +108,7 @@ test("DELETE /usuarios/:id inexistente devuelve 404", async (t) => {
 test("DELETE /usuarios/:id con texto como id devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/abc",
   });

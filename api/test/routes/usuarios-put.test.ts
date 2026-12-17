@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert";
 import { randomBytes } from "node:crypto";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import { crearUsuarioDePrueba, ID_INEXISTENTE } from "../usuarios-helper.ts";
 import { usuariosRepository } from "../../src/repositories/usuarios-repo.ts";
 import type { Usuario } from "../../src/models/usuarios-models.ts";
@@ -20,7 +21,7 @@ test("PUT /usuarios/:id modifica todos los campos", async (t) => {
   const original = await crearUsuarioDePrueba(t);
   const nuevo = randomBytes(10).toString("hex");
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: {
@@ -44,7 +45,7 @@ test("PUT /usuarios/:id cambia el rol", async (t) => {
   const app = await build(t);
   const original = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: { ...cuerpoDe(original), rol: "RECEPCION" },
@@ -59,7 +60,7 @@ test("PUT /usuarios/:id guarda el cambio en la base", async (t) => {
   const app = await build(t);
   const original = await crearUsuarioDePrueba(t);
 
-  await app.inject({
+  await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: { ...cuerpoDe(original), nombre: "Guardado en base" },
@@ -73,7 +74,7 @@ test("PUT /usuarios/:id no cambia el estado activo", async (t) => {
   const app = await build(t);
   const original = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: { ...cuerpoDe(original), nombre: "Sigue activo" },
@@ -88,7 +89,7 @@ test("PUT /usuarios/:id con su propio username devuelve 200", async (t) => {
   const app = await build(t);
   const original = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: cuerpoDe(original),
@@ -101,7 +102,7 @@ test("PUT /usuarios/:id inexistente devuelve 404", async (t) => {
   const app = await build(t);
   const original = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + ID_INEXISTENTE,
     payload: cuerpoDe(original),
@@ -114,7 +115,7 @@ test("PUT /usuarios/:id con rol invalido devuelve 400", async (t) => {
   const app = await build(t);
   const original = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: { ...cuerpoDe(original), rol: "JEFE" },
@@ -128,7 +129,7 @@ test("PUT /usuarios/:id con username de 21 caracteres devuelve 400", async (t) =
   const original = await crearUsuarioDePrueba(t);
   const username21 = randomBytes(11).toString("hex").slice(0, 21);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: { ...cuerpoDe(original), username: username21 },
@@ -141,7 +142,7 @@ test("PUT /usuarios/:id con nombre vacio devuelve 400", async (t) => {
   const app = await build(t);
   const original = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: { ...cuerpoDe(original), nombre: "" },
@@ -156,7 +157,7 @@ test("PUT /usuarios/:id sin email devuelve 400", async (t) => {
   const cuerpo: any = cuerpoDe(original);
   delete cuerpo.email;
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/" + original.id_usuario,
     payload: cuerpo,
@@ -169,7 +170,7 @@ test("PUT /usuarios/:id con texto como id devuelve 400", async (t) => {
   const app = await build(t);
   const original = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: "/usuarios/abc",
     payload: cuerpoDe(original),

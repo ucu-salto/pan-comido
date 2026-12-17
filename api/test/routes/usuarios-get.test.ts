@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import { crearUsuarioDePrueba, ID_INEXISTENTE } from "../usuarios-helper.ts";
 import type { Usuario } from "../../src/models/usuarios-models.ts";
 
 test("GET /usuarios devuelve 200 y un array", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ url: "/usuarios" });
+  const res = await app.inject({ headers: headersAdmin(app), url: "/usuarios" });
   const usuarios = JSON.parse(res.payload);
 
   assert.strictEqual(res.statusCode, 200);
@@ -18,7 +19,7 @@ test("GET /usuarios incluye al usuario recien creado", async (t) => {
   const app = await build(t);
   const creado = await crearUsuarioDePrueba(t, "RECEPCION");
 
-  const res = await app.inject({ url: "/usuarios" });
+  const res = await app.inject({ headers: headersAdmin(app), url: "/usuarios" });
   const usuarios: Usuario[] = JSON.parse(res.payload);
   const encontrado = usuarios.find((u) => u.id_usuario === creado.id_usuario);
 
@@ -29,7 +30,7 @@ test("GET /usuarios devuelve los campos del schema", async (t) => {
   const app = await build(t);
   await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({ url: "/usuarios" });
+  const res = await app.inject({ headers: headersAdmin(app), url: "/usuarios" });
   const usuarios: Usuario[] = JSON.parse(res.payload);
 
   assert.deepStrictEqual(Object.keys(usuarios[0]).sort(), [
@@ -48,7 +49,7 @@ test("GET /usuarios viene ordenado por id_usuario", async (t) => {
   await crearUsuarioDePrueba(t);
   await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({ url: "/usuarios" });
+  const res = await app.inject({ headers: headersAdmin(app), url: "/usuarios" });
   const usuarios: Usuario[] = JSON.parse(res.payload);
 
   for (let i = 1; i < usuarios.length; i++) {

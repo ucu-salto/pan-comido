@@ -3,13 +3,13 @@ import assert from "node:assert";
 import { randomUUID } from "node:crypto";
 import { build } from "../helper.js";
 import { myPool } from "../../src/db/database.ts";
-import { crearUsuarioConPassword, PASSWORD } from "../auth-helper.ts";
+import { headersAdmin, crearUsuarioConPassword, PASSWORD } from "../auth-helper.ts";
 import { crearUsuarioDePrueba, ID_INEXISTENTE } from "../usuarios-helper.ts";
 
 const NUEVA = "5678";
 
 async function restablecer(app: any, id: number | string, password: any) {
-  return await app.inject({
+  return await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: `/usuarios/${id}/password`,
     payload: { password },
@@ -125,7 +125,7 @@ test("PUT /usuarios/:id/password sin body devuelve 400", async (t) => {
   const app = await build(t);
   const usuario = await crearUsuarioConPassword(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "PUT",
     url: `/usuarios/${usuario.id_usuario}/password`,
     payload: {},
@@ -142,7 +142,7 @@ test("DELETE /usuarios/:id/sesiones devuelve 204 y borra sus sesiones", async (t
   await crearRefreshToken(usuario.id_usuario);
   await crearRefreshToken(usuario.id_usuario);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: `/usuarios/${usuario.id_usuario}/sesiones`,
   });
@@ -158,7 +158,7 @@ test("DELETE /usuarios/:id/sesiones no toca las sesiones de otro usuario", async
   await crearRefreshToken(usuario.id_usuario);
   await crearRefreshToken(otro.id_usuario);
 
-  await app.inject({
+  await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: `/usuarios/${usuario.id_usuario}/sesiones`,
   });
@@ -170,7 +170,7 @@ test("DELETE /usuarios/:id/sesiones sin sesiones devuelve 204", async (t) => {
   const app = await build(t);
   const usuario = await crearUsuarioDePrueba(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: `/usuarios/${usuario.id_usuario}/sesiones`,
   });
@@ -181,7 +181,7 @@ test("DELETE /usuarios/:id/sesiones sin sesiones devuelve 204", async (t) => {
 test("DELETE /usuarios/:id/sesiones de usuario inexistente devuelve 404", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: `/usuarios/${ID_INEXISTENTE}/sesiones`,
   });
@@ -192,7 +192,7 @@ test("DELETE /usuarios/:id/sesiones de usuario inexistente devuelve 404", async 
 test("DELETE /usuarios/:id/sesiones con id de texto devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "DELETE",
     url: "/usuarios/abc/sesiones",
   });
