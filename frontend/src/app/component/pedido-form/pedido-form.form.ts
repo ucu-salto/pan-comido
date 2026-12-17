@@ -83,6 +83,7 @@ export class PedidoFormForm {
 
   public productoSeleccionado = signal<number | null>(null);
   public cantidadSeleccionada = signal<number | string>(1);
+  public cantidadBorradores = signal<Record<number, string>>({});
   public busquedaCliente = signal('');
   public mostrarClientes = signal(false);
   public indiceClienteActivo = signal(-1);
@@ -94,6 +95,7 @@ export class PedidoFormForm {
     this.indiceClienteActivo.set(-1);
     this.productoSeleccionado.set(null);
     this.cantidadSeleccionada.set(1);
+    this.cantidadBorradores.set({});
   });
 
   // true cuando el pedido lo hace el propio cliente: no se muestra el buscador de cliente
@@ -177,7 +179,22 @@ export class PedidoFormForm {
     return this.pedidoModel().productos.find((linea) => linea.id_producto === idProducto)?.cantidad ?? 0;
   }
 
+  public cantidadValor(idProducto: number): string {
+    return this.cantidadBorradores()[idProducto] ?? String(this.cantidadProducto(idProducto));
+  }
+
+  public cantidadInvalida(idProducto: number): boolean {
+    const borrador = this.cantidadBorradores()[idProducto];
+    if (borrador === undefined) return false;
+    return !/^\d+$/.test(borrador) || !Number.isSafeInteger(Number(borrador));
+  }
+
   public cambiarCantidad(idProducto: number, cambio: number): void {
+    this.cantidadBorradores.update((borradores) => {
+      const { [idProducto]: _, ...resto } = borradores;
+      return resto;
+    });
+
     this.pedidoModel.update((pedido) => {
       const cantidadActual = pedido.productos.find((linea) => linea.id_producto === idProducto)?.cantidad ?? 0;
 
@@ -199,14 +216,17 @@ export class PedidoFormForm {
     });
   }
 
-  public actualizarCantidad(idProducto: number, valor: string | null | undefined): void {
-    const cantidadTexto = (valor ?? '').replace(/[^0-9]/g, '');
-    const cantidad = Number(cantidadTexto) || 0;
+  public actualizarCantidad(idProducto: number, event: CustomEvent<{ value?: string | null }>): void {
+    const valor = event.detail.value ?? '';
+    const cantidad = Number(valor);
+
+    this.cantidadBorradores.update((borradores) => ({ ...borradores, [idProducto]: valor }));
+    if (!/^\d+$/.test(valor) || !Number.isSafeInteger(cantidad)) return;
 
     this.pedidoModel.update((pedido) => {
       const productos = pedido.productos.filter((linea) => linea.id_producto !== idProducto);
 
-      if (cantidad > 0) {
+      if (valor !== '' && cantidad > 0) {
         productos.push({
           id_producto: idProducto,
           cantidad,
@@ -217,6 +237,11 @@ export class PedidoFormForm {
         ...pedido,
         productos,
       };
+    });
+
+    this.cantidadBorradores.update((borradores) => {
+      const { [idProducto]: _, ...resto } = borradores;
+      return resto;
     });
   }
 
@@ -335,6 +360,11 @@ export class PedidoFormForm {
   public enviar(event: SubmitEvent): void {
     event.preventDefault();
     this.pedidoForm().markAsTouched();
+
+    if (Object.keys(this.cantidadBorradores()).some((id) => this.cantidadInvalida(Number(id)))) {
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Ingresá cantidades enteras en todos los productos');
+      return;
+    }
 
     const pedido = this.pedidoModel();
     const camposFaltantes: string[] = [];

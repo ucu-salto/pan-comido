@@ -148,9 +148,11 @@
                     type="text"
                     inputmode="numeric"
                     fill="outline"
+                    [style.--border-color]="cantidadInvalida(producto.id_producto) ? 'var(--ion-color-danger)' : null"
+                    [attr.aria-invalid]="cantidadInvalida(producto.id_producto)"
                     style="max-width: 65px; text-align: center"
-                    [value]="cantidadProducto(producto.id_producto)"
-                    (ionInput)="actualizarCantidad(producto.id_producto, $event.detail.value)"
+                    [value]="cantidadValor(producto.id_producto)"
+                    (ionInput)="actualizarCantidad(producto.id_producto, $event)"
                   ></ion-input>
 
                   <ion-button
