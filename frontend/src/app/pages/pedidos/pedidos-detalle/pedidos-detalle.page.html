@@ -151,11 +151,15 @@
                   <ion-col size="6" size-md="2"> ${{ producto.importe }} </ion-col>
 
                   <ion-col size="12" size-md="3">
-                    @if (!producto.elaborado) {
-                    <ion-text color="medium">Pendiente de elaborado</ion-text>
-                    } @else if (producto.envasado) {
+                    @if (producto.envasado) {
                     <ion-text color="success">Envasado</ion-text>
-                    } @else if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {
+                    } @else if (!producto.elaborado) { @if (produccion()?.abierta !== false) {
+                    <ion-text color="medium">Elaboración pendiente</ion-text>
+                    } @else {
+                    <ion-text color="medium">En elaboración</ion-text>
+                    } } @else {
+                    @if ( produccion()?.elaborado === true && produccion()?.abierta === false && pedido.estado ===
+                    "ELABORACION" ) {
                     <ion-button
                       size="small"
                       color="success"
@@ -164,8 +168,8 @@
                       Marcar envasado
                     </ion-button>
                     } @else {
-                    <ion-text color="warning">Para envasar</ion-text>
-                    }
+                    <ion-text color="success">Elaborado</ion-text>
+                    } }
                   </ion-col>
                 </ion-row>
               </ion-grid>

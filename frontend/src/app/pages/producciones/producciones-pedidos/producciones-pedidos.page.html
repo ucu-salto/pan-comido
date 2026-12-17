@@ -27,12 +27,16 @@
 
           @if (producto.envasado) {
           <ion-text slot="end" color="success">Envasado</ion-text>
-          } @else if (!producto.elaborado) {
-          <ion-text slot="end" color="medium">Pendiente de elaborado</ion-text>
-          } @else {
+          } @else if (producto.elaborado && produccionResource.value()?.elaborado === true) {
           <ion-button slot="end" color="success" (click)="marcarProductoListo(pedido.id_pedido, producto.id_producto)">
             Marcar envasado
           </ion-button>
+          } @else if (producto.elaborado) {
+          <ion-text slot="end" color="success">Elaborado</ion-text>
+          } @else if (produccionResource.value()?.abierta !== false) {
+          <ion-text slot="end" color="medium">Elaboración pendiente</ion-text>
+          } @else {
+          <ion-text slot="end" color="medium">En elaboración</ion-text>
           }
         </ion-item>
         }

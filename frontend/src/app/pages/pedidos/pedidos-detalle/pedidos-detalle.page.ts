@@ -158,5 +158,6 @@ export class PedidosDetallePage {
 
   ionViewWillEnter() {
     this.pedidoResource.reload();
+    this.produccionResource.reload();
   }
 }

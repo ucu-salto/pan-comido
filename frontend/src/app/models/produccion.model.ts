@@ -6,6 +6,7 @@ export interface Produccion {
   fecha_inicio: string | null;
   fecha_fin: string | null;
   abierta: boolean;
+  elaborado: boolean;
 }
 
 export interface ProduccionInput {
