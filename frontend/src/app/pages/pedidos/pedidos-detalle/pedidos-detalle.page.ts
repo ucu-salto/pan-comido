@@ -53,27 +53,37 @@ export class PedidosDetallePage {
   private router = inject(Router);
 
   public id_pedido = input.required<number>();
-  public id_produccion = input.required<number>();
+  public id_produccion = input<number>();
+  public id_cliente = input<number>();
 
+  // Si viene de administración busca por producción
+  // Si viene del cliente busca directamente por id_pedido
   public pedidoResource = resource({
     params: () => ({
       id_produccion: this.id_produccion(),
       id_pedido: this.id_pedido(),
     }),
     loader: async ({ params }) => {
-      return await this.pedidosService.getByIdProduccion(params.id_produccion, params.id_pedido);
+      if (params.id_produccion !== undefined) {
+        return await this.pedidosService.getByIdProduccion(params.id_produccion, params.id_pedido);
+      }
+
+      return await this.pedidosService.getById(params.id_pedido);
     },
   });
 
   public produccionResource = resource({
-    params: () => this.id_produccion(),
-    loader: async ({ params: id_produccion }) => {
-      return await this.produccionesService.getById(id_produccion);
+    params: () => this.id_produccion() ?? undefined,
+    loader: async ({ params }) => {
+      return await this.produccionesService.getById(params);
     },
   });
 
   public clientesResource = resource({
-    loader: async () => await this.clientesService.getAll(),
+    loader: async () => {
+      if (this.esCliente()) return [];
+      return await this.clientesService.getAll();
+    },
   });
 
   public productosResource = resource({
@@ -82,6 +92,9 @@ export class PedidosDetallePage {
 
   public pedido = computed(() => this.pedidoResource.value() ?? null);
   public produccion = computed(() => this.produccionResource.value() ?? null);
+
+  // Permite distinguir si ingresó un cliente o admin
+  public esCliente = computed(() => this.id_cliente() !== undefined);
 
   public totalPagado(): number {
     return this.importeTotal() - (this.pedido()?.saldo ?? 0);
@@ -92,9 +105,6 @@ export class PedidosDetallePage {
       return 'Pendiente';
     }
 
-    console.log('Fecha recibida:', fecha);
-    console.log('Fecha interpretada:', new Date(fecha).toString());
-
     return new Intl.DateTimeFormat('es-UY', {
       dateStyle: 'short',
       timeStyle: 'short',
@@ -102,6 +112,8 @@ export class PedidosDetallePage {
   }
 
   public nombreCliente(id_cliente: number): string {
+    if (this.esCliente()) return `Cliente #${id_cliente}`;
+
     const cliente = this.clientesResource.value()?.find((cliente) => cliente.id_cliente === id_cliente);
 
     return cliente?.nombre ?? `Cliente #${id_cliente}`;
@@ -141,7 +153,11 @@ export class PedidosDetallePage {
   }
 
   public async volver() {
-    await this.router.navigate(['/admin/pedidos']);
+    if (this.id_cliente() !== undefined) {
+      await this.router.navigate(['/clientes', this.id_cliente(), 'pedidos']);
+    } else {
+      await this.router.navigate(['/admin/pedidos']);
+    }
   }
 
   ionViewWillEnter() {

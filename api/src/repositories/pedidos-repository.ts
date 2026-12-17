@@ -373,17 +373,17 @@ export const pedidosRepository = {
         return null;
       }
 
-      if (actual.rows[0].abierta) {
-        await borrarPedido(client, id_pedido);
-        await client.query("COMMIT");
-        return { accion: "ELIMINADO" };
-      }
-
       if (actual.rows[0].estado === "ENTREGADO") {
         throw errorHttp(
           409,
           "Un pedido ENTREGADO no se puede eliminar ni cancelar",
         );
+      }
+
+      if (actual.rows[0].abierta) {
+        await borrarPedido(client, id_pedido);
+        await client.query("COMMIT");
+        return { accion: "ELIMINADO" };
       }
       await verificarSinPagos(client, id_pedido);
       const id_mostrador = await obtenerIdMostrador(client);
