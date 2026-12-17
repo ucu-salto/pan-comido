@@ -219,7 +219,7 @@
             <ion-grid>
               <ion-row>
                 @if (filtroVista() !== 'pasados') { @if (pedido.estado === 'INGRESADO') {
-                <ion-col size="3">
+                <ion-col [size]="esAdmin ? (pedido.saldo > 0 ? '3' : '6') : (pedido.saldo > 0 ? '6' : '12')">
                   <ion-button
                     expand="block"
                     fill="outline"
@@ -230,7 +230,8 @@
                   </ion-button>
                 </ion-col>
 
-                <ion-col size="4">
+                @if (pedido.saldo > 0) {
+                <ion-col [size]="esAdmin ? '4' : '6'">
                   <ion-button
                     expand="block"
                     color="primary"
@@ -239,9 +240,10 @@
                     Editar
                   </ion-button>
                 </ion-col>
+                }
 
                 @if (esAdmin) {
-                <ion-col size="5">
+                <ion-col [size]="pedido.saldo > 0 ? '5' : '6'">
                   <ion-button expand="block" color="danger" (click)="eliminarPedido(pedido)"> Cancelar </ion-button>
                 </ion-col>
                 } } @else {

@@ -183,7 +183,7 @@
     </ion-card>
 
     <ion-row>
-      @if (!esCliente() && pedido.estado === 'INGRESADO') {
+      @if (!esCliente() && pedido.estado === 'INGRESADO' && pedido.saldo > 0) {
       <ion-col size="12" size-sm="6">
         <ion-button expand="block" color="danger" (click)="volver()">Volver</ion-button>
       </ion-col>

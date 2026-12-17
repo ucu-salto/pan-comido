@@ -279,8 +279,8 @@ export const pedidosRepository = {
       await client.query("BEGIN");
 
       // Verificar que el pedido pertenezca a una producción abierta
-      const produccion = await client.query(
-        `SELECT pr.abierta
+      const produccion = await client.query<{ abierta: boolean; saldo: string | number }>(
+        `SELECT pr.abierta, p.saldo
          FROM pedidos p
          JOIN produccion pr ON pr.id_produccion = p.id_produccion
          WHERE p.id_pedido = $1
@@ -298,6 +298,10 @@ export const pedidosRepository = {
           409,
           "No se puede modificar un pedido cuya producción ya comenzó",
         );
+      }
+
+      if (Number(produccion.rows[0].saldo) <= 0) {
+        throw errorHttp(409, "No se puede modificar un pedido que ya está pagado");
       }
 
       // Actualizar los datos del pedido
