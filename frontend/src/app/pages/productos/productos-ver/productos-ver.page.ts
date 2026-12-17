@@ -4,12 +4,16 @@ import {
   IonButton,
   IonCard,
   IonCardContent,
+  IonCol,
   IonContent,
+  IonGrid,
   IonHeader,
   IonImg,
   IonItem,
   IonLabel,
   IonList,
+  IonListHeader,
+  IonRow,
   IonSpinner,
   IonText,
 } from '@ionic/angular';
@@ -24,12 +28,16 @@ import { ProductosService } from '../../../services/api/productos.service';
     IonButton,
     IonCard,
     IonCardContent,
+    IonCol,
     IonContent,
+    IonGrid,
     IonHeader,
     IonImg,
     IonItem,
     IonLabel,
     IonList,
+    IonListHeader,
+    IonRow,
     IonSpinner,
     IonText,
   ],
@@ -42,6 +50,11 @@ export class ProductosVerPage {
   public productoResource = resource({
     params: () => ({ id: Number(this.id_producto()) }),
     loader: ({ params }) => this.productosService.getById(params.id),
+  });
+
+  public ingredientesResource = resource({
+    params: () => ({ id: Number(this.id_producto()) }),
+    loader: ({ params }) => this.productosService.getIngredientes(params.id),
   });
 
   // true si el producto no tiene imagen en assets/images/productos
