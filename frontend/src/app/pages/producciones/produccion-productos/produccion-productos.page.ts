@@ -3,6 +3,7 @@ import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import {
   IonContent,
   IonTitle,
@@ -63,6 +64,7 @@ interface PedidoProduccion {
     IonContent,
     IonTitle,
     IonCard,
+    RouterLink,
     IonCardHeader,
     IonCardTitle,
     IonCardSubtitle,

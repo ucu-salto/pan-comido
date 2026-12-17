@@ -10,7 +10,7 @@
         </ion-card-header>
 
         <ion-card-content>
-          <!-- Lista de productos actuales en este pedido (Modificar cantidad / Quitar) -->
+          <!-- Lista de productos actuales en este pedido (Modificar cantidad / Ingredientes / Quitar) -->
           <ion-list>
             @for (prod of pedido.productos; track prod.id_producto) {
               <ion-item>
@@ -24,6 +24,15 @@
                   [(ngModel)]="prod.cantidad"
                   style="max-width: 90px; text-align: right;"
                 ></ion-input>
+
+                <ion-button
+                  slot="end"
+                  size="small"
+                  color="secondary"
+                  [routerLink]="['/admin/producciones', id_produccion(), 'productos', prod.id_producto, 'ingredientes']"
+                >
+                  Ingredientes
+                </ion-button>
 
                 <ion-button
                   slot="end"
