@@ -10,11 +10,12 @@
       <ion-col size="12" size-md="6">
         <ion-row class="ion-align-items-center ion-justify-content-md-end">
           <ion-col size="auto">
-            <ion-chip
-              [color]="pedido.estado === 'LISTO' || pedido.estado === 'ENTREGADO' ? 'success' : pedido.estado === 'CANCELADO' ? 'danger' : 'warning'"
+            <div
+              [style.background-color]="'var(--ion-color-' + (pedido.estado === 'LISTO' || pedido.estado === 'ENTREGADO' ? 'success' : pedido.estado === 'CANCELADO' ? 'danger' : pedido.estado === 'ELABORACION' ? 'warning' : 'medium') + ')'"
+              style="color: white; padding: 6px 12px; border-radius: 6px; font-weight: bold; text-align: center"
             >
-              <ion-label>{{ pedido.estado }}</ion-label>
-            </ion-chip>
+              {{ pedido.estado }}
+            </div>
           </ion-col>
         </ion-row>
       </ion-col>
@@ -150,11 +151,15 @@
                   <ion-col size="6" size-md="2"> ${{ producto.importe }} </ion-col>
 
                   <ion-col size="12" size-md="3">
-                    @if (!producto.elaborado) {
-                    <ion-text color="medium">Pendiente de elaborado</ion-text>
-                    } @else if (producto.envasado) {
+                    @if (producto.envasado) {
                     <ion-text color="success">Envasado</ion-text>
-                    } @else if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {
+                    } @else if (!producto.elaborado) { @if (produccion()?.abierta !== false) {
+                    <ion-text color="medium">Elaboración pendiente</ion-text>
+                    } @else {
+                    <ion-text color="medium">En elaboración</ion-text>
+                    } } @else {
+                    @if ( produccion()?.elaborado === true && produccion()?.abierta === false && pedido.estado ===
+                    "ELABORACION" ) {
                     <ion-button
                       size="small"
                       color="success"
@@ -163,8 +168,8 @@
                       Marcar envasado
                     </ion-button>
                     } @else {
-                    <ion-text color="warning">Para envasar</ion-text>
-                    }
+                    <ion-text color="success">Elaborado</ion-text>
+                    } }
                   </ion-col>
                 </ion-row>
               </ion-grid>

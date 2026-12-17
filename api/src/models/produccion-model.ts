@@ -19,6 +19,7 @@ export const ProduccionSchema = Type.Object({
   fecha_inicio: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
   fecha_fin: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
   abierta: Type.Boolean(),
+  elaborado: Type.Boolean(),
 });
 
 export const ProduccionProductoSchema = Type.Object({

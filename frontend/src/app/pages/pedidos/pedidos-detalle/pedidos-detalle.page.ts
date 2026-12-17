@@ -13,8 +13,6 @@ import {
   IonRow,
   IonCol,
   IonButton,
-  IonChip,
-  IonLabel,
 } from '@ionic/angular';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { ProductosService } from '../../../services/api/productos.service';
@@ -40,8 +38,6 @@ import { ProduccionPedidosService } from '../../../services/api/produccion-pedid
     IonCol,
     IonButton,
     RouterLink,
-    IonChip,
-    IonLabel,
   ],
 })
 export class PedidosDetallePage {
@@ -162,5 +158,6 @@ export class PedidosDetallePage {
 
   ionViewWillEnter() {
     this.pedidoResource.reload();
+    this.produccionResource.reload();
   }
 }

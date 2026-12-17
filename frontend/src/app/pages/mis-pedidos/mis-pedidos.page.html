@@ -23,9 +23,12 @@
                 <ion-card-title> Pedido #{{ pedido.id_pedido }} </ion-card-title>
               </ion-col>
               <ion-col size="auto">
-                <ion-text [color]="colorEstado(pedido.estado)">
-                  <strong>{{ estadoPedido(pedido) }}</strong>
-                </ion-text>
+                <div
+                  [style.background-color]="'var(--ion-color-' + colorEstado(pedido.estado) + ')'"
+                  style="color: white; padding: 5px 10px; border-radius: 6px; font-weight: bold"
+                >
+                  {{ estadoPedido(pedido) }}
+                </div>
               </ion-col>
             </ion-row>
           </ion-card-header>

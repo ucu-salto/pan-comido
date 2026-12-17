@@ -154,8 +154,8 @@ export class PedidosPage {
     if (this.filtroVista() === 'hoy') {
       const ordenEstados: Record<string, number> = {
         INGRESADO: 1,
-        ELABORACION: 2,
-        LISTO: 3,
+        LISTO: 2,
+        ELABORACION: 3,
         ENTREGADO: 4,
         CANCELADO: 5,
       };
