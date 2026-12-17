@@ -17,16 +17,19 @@ import {
   IonRow,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, createOutline } from 'ionicons/icons';
+import { arrowBackOutline, createOutline, documentTextOutline } from 'ionicons/icons';
 
 import { PdfFormComponent } from '../../../component/pdf-form/pdf-form.form';
 import type { Pedido } from '../../../models/pedidos-models';
 import { PedidosService } from '../../../services/api/pedidos.service';
+import type { Producto } from '../../../services/api/productos.service';
+import { ProductosService } from '../../../services/api/productos.service';
 import type { Cliente } from '../../../services/api/services/api/clientes.service';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import type { Pago } from '../../../services/api/services/api/pagos.service';
 import { PagosService } from '../../../services/api/services/api/pagos.service';
 import type { PdfDatoCabecera } from '../../../services/api/services/api/pdf.service';
+import { PdfService } from '../../../services/api/services/api/pdf.service';
 
 interface PedidoConPago extends Pedido {
   pagado: number;
@@ -63,9 +66,15 @@ export class ClientesVerPage implements ViewWillEnter {
   private clientesService = inject(ClientesService);
   private pedidosService = inject(PedidosService);
   private pagosService = inject(PagosService);
+  private productosService = inject(ProductosService);
+  private pdfService = inject(PdfService);
+
+  private productosPorId = new Map<number, Producto>();
+  private productosCargados = false;
 
   public cliente = signal<Cliente | null>(null);
   public pedidos = signal<PedidoConPago[]>([]);
+  public exportandoPedidoId = signal<number | null>(null);
 
   public datosClientePdf = computed<PdfDatoCabecera[]>(() => {
     const c = this.cliente();
@@ -129,7 +138,7 @@ export class ClientesVerPage implements ViewWillEnter {
   });
 
   constructor() {
-    addIcons({ arrowBackOutline, createOutline });
+    addIcons({ arrowBackOutline, createOutline, documentTextOutline });
   }
 
   async ionViewWillEnter() {
@@ -173,6 +182,148 @@ export class ClientesVerPage implements ViewWillEnter {
       } catch {
         this.pedidos.set([]);
       }
+    }
+  }
+
+  private async asegurarProductos(ids: number[]): Promise<void> {
+    if (!this.productosCargados) {
+      try {
+        const lista = await this.productosService.getAll();
+        for (const prod of lista) {
+          this.productosPorId.set(Number(prod.id_producto), prod);
+        }
+        this.productosCargados = true;
+      } catch {
+        // Si falla getAll, intenta buscar cada producto por ID
+      }
+    }
+
+    const faltantes = [...new Set(ids.map((id) => Number(id)))].filter(
+      (id) => !this.productosPorId.has(id),
+    );
+
+    if (faltantes.length > 0) {
+      await Promise.all(
+        faltantes.map(async (id) => {
+          try {
+            const prod = await this.productosService.getById(id);
+            if (prod) {
+              this.productosPorId.set(Number(prod.id_producto), prod);
+            }
+          } catch {
+            // Si tampoco se puede obtener, se mostrará Producto #ID
+          }
+        }),
+      );
+    }
+  }
+
+  public async exportarPdfPedido(pedido: PedidoConPago): Promise<void> {
+    this.exportandoPedidoId.set(pedido.id_pedido);
+
+    try {
+      const c = this.cliente();
+
+      let pedidoCompleto: Pedido = pedido;
+      if (!pedido.productos || pedido.productos.length === 0) {
+        try {
+          const obtenido = await this.pedidosService.getById(pedido.id_pedido);
+          if (obtenido) {
+            pedidoCompleto = obtenido;
+          }
+        } catch {
+          // Mantiene los datos disponibles si falla getById
+        }
+      }
+
+      const productosPedido = pedidoCompleto.productos ?? [];
+      await this.asegurarProductos(productosPedido.map((item) => item.id_producto));
+
+      const importeTotal = Number(pedidoCompleto.importe) || 0;
+      const totalPagado = pedido.pagos.reduce((acc, pago) => acc + Number(pago.importe), 0);
+      const deudor = Math.max(0, importeTotal - totalPagado);
+      const estadoPago: 'IMPAGO' | 'PAGO PARCIAL' | 'PAGADO' =
+        deudor === 0 ? 'PAGADO' : totalPagado > 0 ? 'PAGO PARCIAL' : 'IMPAGO';
+
+      const datosCabecera: PdfDatoCabecera[] = [
+        { etiqueta: 'Pedido', valor: `#${pedidoCompleto.id_pedido}` },
+        { etiqueta: 'Estado pedido', valor: pedidoCompleto.estado },
+        {
+          etiqueta: 'Cliente',
+          valor: c ? `${c.nombre} (@${c.username})` : `Cliente #${pedidoCompleto.id_cliente}`,
+        },
+        { etiqueta: 'Teléfono', valor: c?.telefono ?? '-' },
+        { etiqueta: 'Email', valor: c?.email ?? '-' },
+        { etiqueta: 'Producción', valor: `#${pedidoCompleto.id_produccion}` },
+        {
+          etiqueta: 'Fecha del pedido',
+          valor: pedidoCompleto.fecha_creacion
+            ? new Date(pedidoCompleto.fecha_creacion).toLocaleString('es-UY')
+            : '-',
+        },
+        {
+          etiqueta: 'Fecha de entrega',
+          valor: pedidoCompleto.fecha_entrega
+            ? new Date(pedidoCompleto.fecha_entrega).toLocaleString('es-UY')
+            : '-',
+        },
+        {
+          etiqueta: 'Entregado el',
+          valor: pedidoCompleto.fecha_entregado
+            ? new Date(pedidoCompleto.fecha_entregado).toLocaleString('es-UY')
+            : 'Pendiente',
+        },
+        { etiqueta: 'Estado pago', valor: estadoPago },
+        { etiqueta: 'Importe total', valor: `$${importeTotal}` },
+        { etiqueta: 'Pagado', valor: `$${totalPagado}` },
+        { etiqueta: 'Saldo pendiente', valor: `$${deudor}` },
+        { etiqueta: 'Pagos registrados', valor: pedido.pagos.length },
+      ];
+
+      const filasProductos = productosPedido.map((item) => {
+        const prod = this.productosPorId.get(Number(item.id_producto));
+        const nombreProducto = prod
+          ? `#${item.id_producto} - ${prod.nombre}`
+          : `Producto #${item.id_producto}`;
+
+        return [
+          nombreProducto,
+          item.cantidad,
+          item.peso_unitario,
+          `$${item.precio_unitario}`,
+          `$${item.importe}`,
+        ];
+      });
+
+      const filasPagos = pedido.pagos.map((pago) => [
+        `#${pago.numero_pago}`,
+        pago.fecha ? new Date(pago.fecha).toLocaleDateString('es-UY') : '-',
+        `$${pago.importe}`,
+        pago.metodo_pago,
+        `#${pago.id_usuario}`,
+      ]);
+
+      await this.pdfService.generarTablaPdf({
+        titulo: `Detalle de Pedido #${pedidoCompleto.id_pedido}`,
+        subtitulo: c ? `Cliente: ${c.nombre}` : undefined,
+        datosCabecera,
+        notas: pedidoCompleto.notas,
+        tituloTabla: 'Productos del pedido',
+        columnas: ['Producto', 'Cantidad', 'Peso unit.', 'Precio unit.', 'Importe'],
+        filas: filasProductos,
+        mensajeVacio: 'Este pedido no tiene productos cargados.',
+        tablasAdicionales: [
+          {
+            titulo: 'Pagos asociados',
+            columnas: ['N° Pago', 'Fecha', 'Importe', 'Método', 'Registrado por'],
+            filas: filasPagos,
+            mensajeVacio: 'No hay pagos registrados para este pedido.',
+          },
+        ],
+        nombreArchivo: `pedido-${pedidoCompleto.id_pedido}`,
+      });
+    } finally {
+      this.exportandoPedidoId.set(null);
     }
   }
 

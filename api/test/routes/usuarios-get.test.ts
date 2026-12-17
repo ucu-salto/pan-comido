@@ -16,7 +16,7 @@ test("GET /usuarios devuelve 200 y un array", async (t) => {
 
 test("GET /usuarios incluye al usuario recien creado", async (t) => {
   const app = await build(t);
-  const creado = await crearUsuarioDePrueba(t);
+  const creado = await crearUsuarioDePrueba(t, "RECEPCION");
 
   const res = await app.inject({ url: "/usuarios" });
   const usuarios: Usuario[] = JSON.parse(res.payload);
