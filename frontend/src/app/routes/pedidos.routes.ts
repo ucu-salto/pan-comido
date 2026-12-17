@@ -12,19 +12,19 @@ export const pedidosRoutes: Routes = [
   {
     title: 'Editar pedido',
     path: ':id_pedido/editar',
-    canActivate: [verificarRol(['ADMIN', 'RECEPCION', 'PANADERO'])],
+    canActivate: [verificarRol(['ADMIN', 'RECEPCION'])],
     loadComponent: () => import('../pages/pedidos/pedidos-editar/pedidos-editar.page').then((m) => m.PedidosEditarPage),
   },
   {
     title: 'Crear pedido',
     path: 'crear',
-    canActivate: [verificarRol(['ADMIN', 'RECEPCION', 'PANADERO', 'CLIENTE'])],
+    canActivate: [verificarRol(['ADMIN', 'RECEPCION', 'CLIENTE'])],
     loadComponent: () => import('../pages/pedidos/pedidos-crear/pedidos-crear.page').then((m) => m.PedidosCrearPage),
   },
   {
     title: 'Detalle del pedido',
     path: 'producciones/:id_produccion/pedidos/:id_pedido',
-    canActivate: [verificarRol(['ADMIN', 'RECEPCION', 'PANADERO'])],
+    canActivate: [verificarRol(['ADMIN', 'RECEPCION'])],
     loadComponent: () =>
       import('../pages/pedidos/pedidos-detalle/pedidos-detalle.page').then((m) => m.PedidosDetallePage),
   },

@@ -10,11 +10,12 @@
       <ion-col size="12" size-md="6">
         <ion-row class="ion-align-items-center ion-justify-content-md-end">
           <ion-col size="auto">
-            <ion-chip
-              [color]="pedido.estado === 'LISTO' || pedido.estado === 'ENTREGADO' ? 'success' : pedido.estado === 'CANCELADO' ? 'danger' : 'warning'"
+            <div
+              [style.background-color]="'var(--ion-color-' + (pedido.estado === 'LISTO' || pedido.estado === 'ENTREGADO' ? 'success' : pedido.estado === 'CANCELADO' ? 'danger' : pedido.estado === 'ELABORACION' ? 'warning' : 'medium') + ')'"
+              style="color: white; padding: 6px 12px; border-radius: 6px; font-weight: bold; text-align: center"
             >
-              <ion-label>{{ pedido.estado }}</ion-label>
-            </ion-chip>
+              {{ pedido.estado }}
+            </div>
           </ion-col>
         </ion-row>
       </ion-col>
