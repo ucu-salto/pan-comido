@@ -26,8 +26,16 @@ export function borrarAlFinal(t: TestContext, id_usuario: number) {
   });
 }
 
-export async function crearUsuarioDePrueba(t: TestContext): Promise<Usuario> {
-  const usuario = await usuariosRepository.create(datosAleatorios());
+// GET /usuarios solo lista al personal (rol distinto de CLIENTE): para los
+// tests del listado hay que pasar un rol como "RECEPCION"
+export async function crearUsuarioDePrueba(
+  t: TestContext,
+  rol: UsuarioInput["rol"] = "CLIENTE",
+): Promise<Usuario> {
+  const usuario = await usuariosRepository.create({
+    ...datosAleatorios(),
+    rol,
+  });
   borrarAlFinal(t, usuario.id_usuario);
   return usuario;
 }
