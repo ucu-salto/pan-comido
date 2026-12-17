@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonCard, IonCardContent, IonContent, IonText, IonTitle } from '@ionic/angular';
+import { IonContent, IonText } from '@ionic/angular';
 import type { Pedido, PedidoInput } from '../../../models/pedidos-models';
 import { PedidoFormForm } from '../../../component/pedido-form/pedido-form.form';
 import { PedidosService } from '../../../services/api/pedidos.service';
@@ -11,7 +11,7 @@ import { NOTIFICATION_TYPES } from '../../../models/notifications';
   selector: 'app-pedidos-editar',
   templateUrl: './pedidos-editar.page.html',
   styleUrls: ['./pedidos-editar.page.scss'],
-  imports: [IonContent, PedidoFormForm, IonText, IonTitle],
+  imports: [IonContent, PedidoFormForm, IonText],
 })
 export class PedidosEditarPage {
   public id_pedido = input.required<number>();

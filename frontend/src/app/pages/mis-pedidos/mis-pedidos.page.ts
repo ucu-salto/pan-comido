@@ -5,16 +5,11 @@ import {
   IonCardContent,
   IonCardHeader,
   IonCardTitle,
-  IonItem,
-  IonLabel,
   IonText,
-  IonList,
   IonGrid,
   IonRow,
   IonCol,
-  ModalController,
   IonButton,
-  IonModal,
 } from '@ionic/angular';
 import { DatePipe } from '@angular/common';
 import { PedidosService } from '../../services/api/pedidos.service';
@@ -38,16 +33,11 @@ import { RouterLink } from '@angular/router';
     IonRow,
     IonCol,
     IonButton,
-    IonList,
-    IonItem,
-    IonLabel,
-    IonModal,
     RouterLink,
   ],
 })
 export class MisPedidosPage {
   private pedidosService = inject(PedidosService);
-  private modalCtrl = inject(ModalController);
   private productosService = inject(ProductosService);
 
   public id_cliente = input.required<number>();
@@ -62,9 +52,6 @@ export class MisPedidosPage {
   public productosResource = resource({
     loader: async () => await this.productosService.getAll(),
   });
-
-  public modalAbierto = false;
-  public pedidoSeleccionado: Pedido | null = null;
 
   public nombreProducto(id_producto: number): string {
     const producto = this.productosResource.value()?.find((producto) => producto.id_producto === id_producto);
@@ -81,17 +68,33 @@ export class MisPedidosPage {
     }).format(new Date(fecha));
   }
 
-  public async verDetalle(id_pedido: number) {
-    this.pedidoSeleccionado = await this.pedidosService.getById(id_pedido);
-    this.modalAbierto = true;
-  }
-
-  public cerrarModal() {
-    this.modalAbierto = false;
-    this.pedidoSeleccionado = null;
-  }
-
   public pedidos = computed(() => this.pedidosResource.value() ?? []);
+
+  public estadoPedido(pedido: Pedido): string {
+    return pedido.fecha_entregado ? 'ENTREGADO' : pedido.estado;
+  }
+
+  colorEstado(estado: string): string {
+    switch (estado) {
+      case 'INGRESADO':
+        return 'medium';
+
+      case 'ELABORACION':
+        return 'warning';
+
+      case 'LISTO':
+        return 'primary';
+
+      case 'ENTREGADO':
+        return 'success';
+
+      case 'CANCELADO':
+        return 'danger';
+
+      default:
+        return 'medium';
+    }
+  }
 
   ionViewWillEnter(): void {
     this.pedidosResource.reload();
