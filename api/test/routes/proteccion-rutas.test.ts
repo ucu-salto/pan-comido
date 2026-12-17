@@ -73,7 +73,6 @@ const PERSONAL = ["ADMIN", "RECEPCION", "PANADERO"] as const;
 
 const rutasPedidosDelPersonal: Ruta[] = [
   { metodo: "GET", url: "/pedidos" },
-  { metodo: "PUT", url: `/pedidos/${ID_INEXISTENTE}`, payload: pedidoValido },
   {
     metodo: "PATCH",
     url: `/pedidos/${ID_INEXISTENTE}/estado`,
@@ -123,6 +122,51 @@ for (const ruta of rutasPedidosDelPersonal) {
     });
   }
 }
+
+// ---------- pedidos: editar (solo ADMIN) ----------
+
+const urlEditar = `/pedidos/${ID_INEXISTENTE}`;
+
+test("PUT /pedidos/:id sin token devuelve 401", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({
+    method: "PUT",
+    url: urlEditar,
+    payload: pedidoValido,
+  });
+
+  assert.strictEqual(res.statusCode, 401);
+});
+
+for (const rol of ["RECEPCION", "PANADERO", "CLIENTE"] as const) {
+  test(`PUT /pedidos/:id con rol ${rol} devuelve 403`, async (t) => {
+    const app = await build(t);
+
+    const res = await app.inject({
+      method: "PUT",
+      url: urlEditar,
+      headers: headersConRol(app, rol),
+      payload: pedidoValido,
+    });
+
+    assert.strictEqual(res.statusCode, 403);
+  });
+}
+
+test("PUT /pedidos/:id con rol ADMIN pasa la proteccion", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({
+    method: "PUT",
+    url: urlEditar,
+    headers: headersConRol(app, "ADMIN"),
+    payload: pedidoValido,
+  });
+
+  // el pedido no existe: pasa la proteccion y responde 404
+  assert.strictEqual(res.statusCode, 404);
+});
 
 // ---------- pedidos: ver un pedido (el cliente ve solo los suyos) ----------
 
@@ -227,8 +271,8 @@ test("POST /pedidos con rol CLIENTE a su propio nombre pasa la proteccion", asyn
   assert.notStrictEqual(res.statusCode, 403);
 });
 
-for (const rol of PERSONAL) {
-  test(`POST /pedidos con rol ${rol} pasa la proteccion`, async (t) => {
+for (const rol of ["RECEPCION", "PANADERO"] as const) {
+  test(`POST /pedidos con rol ${rol} devuelve 403`, async (t) => {
     const app = await build(t);
 
     const res = await app.inject({
@@ -238,12 +282,25 @@ for (const rol of PERSONAL) {
       payload: pedidoValido,
     });
 
-    assert.notStrictEqual(res.statusCode, 401);
-    assert.notStrictEqual(res.statusCode, 403);
+    assert.strictEqual(res.statusCode, 403);
   });
 }
 
-// ---------- pedidos: envasar un producto (ADMIN y PANADERO) ----------
+test("POST /pedidos con rol ADMIN pasa la proteccion", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/pedidos",
+    headers: headersConRol(app, "ADMIN"),
+    payload: pedidoValido,
+  });
+
+  assert.notStrictEqual(res.statusCode, 401);
+  assert.notStrictEqual(res.statusCode, 403);
+});
+
+// ---------- pedidos: envasar un producto (solo ADMIN) ----------
 
 const urlEnvasar = `/pedidos/${ID_INEXISTENTE}/productos/${ID_INEXISTENTE}`;
 
@@ -259,7 +316,7 @@ test("PATCH /pedidos/:id/productos/:id sin token devuelve 401", async (t) => {
   assert.strictEqual(res.statusCode, 401);
 });
 
-for (const rol of ["RECEPCION", "CLIENTE"] as const) {
+for (const rol of ["RECEPCION", "PANADERO", "CLIENTE"] as const) {
   test(`PATCH /pedidos/:id/productos/:id con rol ${rol} devuelve 403`, async (t) => {
     const app = await build(t);
 
@@ -274,7 +331,7 @@ for (const rol of ["RECEPCION", "CLIENTE"] as const) {
   });
 }
 
-for (const rol of ["ADMIN", "PANADERO"] as const) {
+for (const rol of ["ADMIN"] as const) {
   test(`PATCH /pedidos/:id/productos/:id con rol ${rol} pasa la proteccion`, async (t) => {
     const app = await build(t);
 

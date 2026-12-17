@@ -5,7 +5,7 @@
 // - `PUT /:id_pedido`: reemplaza el pedido completo. El front debe mandar siempre el body entero (cliente, fecha y todos los productos).
 // - `DELETE /:id_pedido`: solo ADMIN. Produccion abierta: borra y responde 204. Produccion iniciada: cancela el pedido, lo pasa al cliente Mostrador y responde 200 con el pedido.
 // - Todas llevan `tags: ["pedidos"]` para agruparse en Swagger.
-// - Permisos (sin token 401, rol no permitido 403): listar, editar y cambiar el estado es del personal (ADMIN, RECEPCION, PANADERO); ver un pedido tambien lo puede hacer un CLIENTE, pero solo los suyos; crear tambien lo puede hacer un CLIENTE, pero solo a su nombre; envasar un producto es de ADMIN y PANADERO; eliminar y cancelar es solo de ADMIN.
+// - Permisos (sin token 401, rol no permitido 403): editar (PUT), eliminar, cancelar y envasar un producto son solo de ADMIN. Crear es de ADMIN y CLIENTE (el cliente solo a su nombre). Listar y cambiar el estado (entregar, volver a elaboracion) son de ADMIN, RECEPCION y PANADERO; ver un pedido tambien lo puede hacer un CLIENTE, pero solo los suyos.
 
 import { type FastifyPluginAsync } from "fastify";
 import { Type } from "typebox";
@@ -48,10 +48,8 @@ function responderError(error: any, reply: any) {
 }
 
 const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
-  const PERSONAL = fastify.tieneRol(["ADMIN", "RECEPCION", "PANADERO"]);
-
   fastify.get("/", {
-    preHandler: PERSONAL,
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION", "PANADERO"]),
     // schema: { tags: ["pedidos"], response: { 200: Type.Array(Pedido) } },
     schema: {
       tags: ["pedidos"],
@@ -90,7 +88,7 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
   });
 
   fastify.post("/", {
-    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION", "PANADERO", "CLIENTE"]),
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION", "CLIENTE"]),
     schema: {
       tags: ["pedidos"],
       body: PedidoInput,
@@ -114,7 +112,8 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
   });
 
   fastify.put("/:id_pedido", {
-    preHandler: PERSONAL,
+    // Editar un pedido es solo del ADMIN
+    preHandler: fastify.tieneRol(["ADMIN"]),
     schema: {
       tags: ["pedidos"],
       params: PedidoParams,
@@ -163,7 +162,7 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
 
   // Cancelar, entregar, o volver un pedido a un estado anterior
   fastify.patch("/:id_pedido/estado", {
-    preHandler: PERSONAL,
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION", "PANADERO"]),
     schema: {
       tags: ["pedidos"],
       params: PedidoParams,
@@ -195,7 +194,7 @@ const pedidos: FastifyPluginAsync = async (fastify): Promise<void> => {
 
   // Marcar o desmarcar un producto del pedido como envasado
   fastify.patch("/:id_pedido/productos/:id_producto", {
-    preHandler: fastify.tieneRol(["ADMIN", "PANADERO"]),
+    preHandler: fastify.tieneRol(["ADMIN", "RECEPCION", "PANADERO"]),
     schema: {
       tags: ["pedidos"],
       params: PedidoProductoParams,
