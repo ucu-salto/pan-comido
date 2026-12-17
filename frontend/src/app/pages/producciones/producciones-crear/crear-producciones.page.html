@@ -20,7 +20,7 @@
     <ion-button 
       type="button" 
       color="primary" 
-      [disabled]="!datosGenericos.fecha"
+      [disabled]="!datosGenericos.fecha || guardando"
       (click)="Guardar(datosGenericos)">
       GUARDAR
     </ion-button>
