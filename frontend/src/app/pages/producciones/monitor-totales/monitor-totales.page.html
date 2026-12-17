@@ -12,8 +12,17 @@
       <span class="subtitulo-hora"> Última actualización: {{ ultimaActualizacion() | date:'HH:mm:ss' }} </span>
     </div>
 
-    <ion-button fill="outline" color="medium" (click)="volver()"> Salir del monitor </ion-button>
+    <ion-button fill="outline" color="medium" (click)="volver()"> Salir </ion-button>
   </div>
+
+  @if (!hayProduccionIniciada() && totalesProductos().length > 0) {
+  <ion-card color="warning" class="ion-margin-bottom">
+    <ion-card-content class="ion-text-center">
+      <strong> No se inicio ninguna produccion.</strong>
+      <span> Iniciá una producción para poder marcar productos como elaborados.</span>
+    </ion-card-content>
+  </ion-card>
+  }
 
   <ion-card color="success" class="tarjeta-global">
     <ion-card-content class="fila-producto">
@@ -30,11 +39,17 @@
         <div style="display: flex; align-items: center; gap: 12px">
           <ion-badge color="primary" class="cantidad-gigante"> {{ prod.cantidad }} un. </ion-badge>
           <ion-button
-            [color]="prod.elaborado ? 'medium' : 'warning'"
-            [disabled]="prod.elaborado"
+            [color]="prod.elaborado ? 'medium' : !hayProduccionIniciada() || prod.idsProduccion.length === 0 ? 'medium' : 'warning'"
+            [disabled]="prod.elaborado || !hayProduccionIniciada() || prod.idsProduccion.length === 0"
             (click)="marcarElaborado(prod)"
           >
-            {{ prod.elaborado ? '🔥 ELABORADO' : '🔥 MARCAR ELABORADO' }}
+            @if (prod.elaborado) {
+              🔥 ELABORADO
+            } @else if (!hayProduccionIniciada() || prod.idsProduccion.length === 0) {
+              ⏳ ESPERANDO INICIO
+            } @else {
+              🔥 MARCAR ELABORADO
+            }
           </ion-button>
         </div>
       </ion-card-content>
