@@ -90,6 +90,17 @@
                   <ion-col size="12" size-sm="6" class="ion-text-sm-end">
                     <p><strong>Fecha del pedido:</strong> {{ pedido.fecha_creacion | date:'dd/MM/yyyy' }}</p>
                     <p><strong>Fecha de entrega:</strong> {{ pedido.fecha_entrega | date:'dd/MM/yyyy' }}</p>
+
+                    <ion-button
+                      size="small"
+                      color="secondary"
+                      class="ion-margin-top"
+                      [disabled]="exportandoPedidoId() === pedido.id_pedido"
+                      (click)="exportarPdfPedido(pedido)"
+                    >
+                      <ion-icon slot="start" name="document-text-outline"></ion-icon>
+                      Exportar PDF del pedido
+                    </ion-button>
                   </ion-col>
                 </ion-row>
               } @empty {
