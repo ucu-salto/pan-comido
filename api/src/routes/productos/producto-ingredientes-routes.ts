@@ -24,6 +24,7 @@ const productoIngredientes: FastifyPluginAsyncTypebox = async (
       params: ProductoIdParamsSchema,
       response: { 200: Type.Array(ProductoIngredienteDetalleSchema) },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "PANADERO"]),
     handler: async function (request, reply) {
       const producto = await productosRepository.getById(
         request.params.id_producto,
@@ -44,6 +45,7 @@ const productoIngredientes: FastifyPluginAsyncTypebox = async (
       body: ProductoIngredienteInputSchema,
       response: { 201: ProductoIngredienteSchema },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const { id_producto } = request.params;
       const { id_ingrediente } = request.body;
@@ -77,6 +79,7 @@ const productoIngredientes: FastifyPluginAsyncTypebox = async (
       body: ProductoIngredienteUpdateSchema,
       response: { 200: ProductoIngredienteSchema },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const relacion = await productoIngredientesRepository.update(
         request.params.id_producto,
@@ -99,6 +102,7 @@ const productoIngredientes: FastifyPluginAsyncTypebox = async (
       params: ProductoIngredienteParamsSchema,
       response: { 204: Type.Null() },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const eliminado = await productoIngredientesRepository.delete(
         request.params.id_producto,

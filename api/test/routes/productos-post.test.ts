@@ -85,7 +85,10 @@ test("POST /productos hace que el producto se pueda obtener por id", async (t) =
   });
   const creado: Producto = JSON.parse(resPost.payload);
   borrarAlFinal(t, creado.id_producto);
-  const resGet = await app.inject({ url: "/productos/" + creado.id_producto });
+  const resGet = await app.inject({
+    url: "/productos/" + creado.id_producto,
+    headers: { authorization: "Bearer " + token },
+  });
 
   assert.strictEqual(resGet.statusCode, 200);
   assert.deepStrictEqual(JSON.parse(resGet.payload), creado);
