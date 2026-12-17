@@ -28,7 +28,7 @@
           @if (producto.envasado) {
           <ion-text slot="end" color="success">Envasado</ion-text>
           } @else if (!producto.horneado) {
-          <ion-text slot="end" color="medium">Pendiente de horneado</ion-text>
+          <ion-text slot="end" color="medium">Por elaborar</ion-text>
           } @else {
           <ion-button slot="end" color="success" (click)="marcarProductoListo(pedido.id_pedido, producto.id_producto)">
             Marcar envasado

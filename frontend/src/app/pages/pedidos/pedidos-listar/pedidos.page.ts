@@ -151,6 +151,18 @@ export class PedidosPage {
       pedidos = pedidos.filter((pedido) => pedido.estado === estado);
     }
 
+    if (this.filtroVista() === 'hoy') {
+      const ordenEstados: Record<string, number> = {
+        INGRESADO: 1,
+        ELABORACION: 2,
+        LISTO: 3,
+        ENTREGADO: 4,
+        CANCELADO: 5,
+      };
+
+      pedidos.sort((a, b) => ordenEstados[a.estado] - ordenEstados[b.estado]);
+    }
+
     if (this.filtroVista() === 'pasados') {
       pedidos.sort((a, b) => new Date(b.fecha_entrega).getTime() - new Date(a.fecha_entrega).getTime());
     }
@@ -259,6 +271,28 @@ export class PedidosPage {
     this.filtroCliente.set(undefined);
     this.filtroProduccion.set(undefined);
     this.filtroEstado.set(undefined);
+  }
+
+  colorEstado(estado: string): string {
+    switch (estado) {
+      case 'INGRESADO':
+        return 'medium';
+
+      case 'ELABORACION':
+        return 'warning';
+
+      case 'LISTO':
+        return 'primary';
+
+      case 'ENTREGADO':
+        return 'success';
+
+      case 'CANCELADO':
+        return 'danger';
+
+      default:
+        return 'medium';
+    }
   }
 
   // Recarga PedidosDetalle cada vez que se vuelve a entrar
