@@ -99,6 +99,8 @@ const producciones: FastifyPluginAsyncTypebox = async (
       body: ProduccionInputSchema,
       response: { 201: ProduccionSchema },
     },
+    // Solo ADMIN.
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const produccion = await produccionesRepository.create(request.body);
       return reply.code(201).send(produccion);
@@ -113,6 +115,8 @@ const producciones: FastifyPluginAsyncTypebox = async (
       body: ProduccionUpdateSchema,
       response: { 200: ProduccionSchema },
     },
+    // Solo ADMIN.
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const produccion = await produccionesRepository.update(
         request.params.id_produccion,
@@ -130,6 +134,8 @@ const producciones: FastifyPluginAsyncTypebox = async (
       params: ProduccionParamsSchema,
       response: { 204: Type.Null() },
     },
+    // Solo ADMIN.
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const eliminada = await produccionesRepository.delete(
         request.params.id_produccion,

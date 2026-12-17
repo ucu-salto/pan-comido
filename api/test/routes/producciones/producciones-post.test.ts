@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { before, test } from "node:test";
 import assert from "node:assert";
 import { build } from "../../helper.js";
 import {
@@ -8,6 +8,19 @@ import {
 } from "../../producciones-helper.ts";
 import type { Produccion } from "../../../src/models/produccion-model.ts";
 import { produccionesRepository } from "../../../src/repositories/producciones-repository.ts";
+
+// Token de admin del seed para las rutas protegidas
+let token: string;
+
+before(async () => {
+  const app = await build({ after: test.after });
+  const res = await app.inject({
+    method: "POST",
+    url: "/auth/login/username",
+    payload: { username: "admin", password: "5678" },
+  });
+  token = JSON.parse(res.payload).token;
+});
 
 // test("POST /producciones crea una producción con valores por defecto", async (t) => {
 //   const app = await build(t);
@@ -41,6 +54,7 @@ test("POST /producciones incrementa el número para la misma fecha", async (t) =
 
   const res = await app.inject({
     method: "POST",
+    headers: { authorization: "Bearer " + token },
     url: "/producciones",
     payload: { fecha, fecha_inicio: new Date().toISOString() },
   });
@@ -60,6 +74,7 @@ test("POST /producciones guarda inicio y fechas enviadas", async (t) => {
 
   const res = await app.inject({
     method: "POST",
+    headers: { authorization: "Bearer " + token },
     url: "/producciones",
     payload: {
       fecha,
@@ -93,6 +108,7 @@ test("POST /producciones sin fecha devuelve 400", async (t) => {
 
   const res = await app.inject({
     method: "POST",
+    headers: { authorization: "Bearer " + token },
     url: "/producciones",
     payload: {},
   });
@@ -105,6 +121,7 @@ test("POST /producciones con fecha inválida devuelve 400", async (t) => {
 
   const res = await app.inject({
     method: "POST",
+    headers: { authorization: "Bearer " + token },
     url: "/producciones",
     payload: { fecha: "no-es-una-fecha" },
   });
@@ -117,9 +134,43 @@ test("POST /producciones con inicio inválido devuelve 400", async (t) => {
 
   const res = await app.inject({
     method: "POST",
+    headers: { authorization: "Bearer " + token },
     url: "/producciones",
     payload: { fecha: await fechaAleatoria(), inicio: 0 },
   });
 
   assert.strictEqual(res.statusCode, 400);
+});
+
+
+test("POST /producciones sin token devuelve 401", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/producciones",
+    payload: { fecha: "2035-01-01" },
+  });
+
+  assert.strictEqual(res.statusCode, 401);
+});
+
+// Sin token 401, con cliente 403.
+test("POST /producciones con un cliente devuelve 403", async (t) => {
+  const app = await build(t);
+  const login = await app.inject({
+    method: "POST",
+    url: "/auth/login/username",
+    payload: { username: "cliente1", password: "5678" },
+  });
+  const tokenCliente = JSON.parse(login.payload).token;
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/producciones",
+    headers: { authorization: "Bearer " + tokenCliente },
+    payload: { fecha: "2035-01-01" },
+  });
+
+  assert.strictEqual(res.statusCode, 403);
 });
