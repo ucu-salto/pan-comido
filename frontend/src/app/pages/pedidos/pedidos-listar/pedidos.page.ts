@@ -16,6 +16,9 @@ import {
   IonSelectOption,
   IonInput,
   IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
 } from '@ionic/angular';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { RouterLink } from '@angular/router';
@@ -47,6 +50,9 @@ import { NOTIFICATION_TYPES } from '../../../models/notifications';
     IonSelectOption,
     IonInput,
     IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
   ],
 })
 export class PedidosPage {
@@ -61,6 +67,9 @@ export class PedidosPage {
 
   public filtroFecha = signal('');
   public filtroCliente = signal<number | undefined>(undefined);
+  public busquedaClienteFiltro = signal('');
+  public mostrarClientesFiltro = signal(false);
+  public indiceClienteFiltroActivo = signal(-1);
   public filtroProduccion = signal<number | undefined>(undefined);
   public filtroEstado = signal<Pedido['estado'] | undefined>(undefined);
 
@@ -83,6 +92,61 @@ export class PedidosPage {
     const cliente = this.clientesResource.value()?.find((cliente) => cliente.id_cliente === id_cliente);
 
     return cliente?.nombre ?? `Cliente #${id_cliente}`;
+  }
+
+  public clientesCoincidentesFiltro = computed(() => {
+    const busqueda = this.busquedaClienteFiltro().trim().toLowerCase();
+    return (this.clientesResource.value() ?? []).filter((cliente) => cliente.nombre.toLowerCase().includes(busqueda));
+  });
+
+  public actualizarBusquedaClienteFiltro(valor: string | null | undefined): void {
+    this.busquedaClienteFiltro.set(valor ?? '');
+    this.filtroCliente.set(undefined);
+    this.mostrarClientesFiltro.set(true);
+    this.indiceClienteFiltroActivo.set(-1);
+  }
+
+  public seleccionarClienteFiltro(idCliente: number, nombre: string): void {
+    this.filtroCliente.set(idCliente);
+    this.busquedaClienteFiltro.set(nombre);
+    this.mostrarClientesFiltro.set(false);
+    this.indiceClienteFiltroActivo.set(-1);
+  }
+
+  public manejarTeclaClienteFiltro(event: KeyboardEvent): void {
+    const clientes = this.clientesCoincidentesFiltro();
+
+    if (event.key === 'ArrowDown' && this.mostrarClientesFiltro()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        this.indiceClienteFiltroActivo.update((indice) => (indice + 1) % clientes.length);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowUp' && this.mostrarClientesFiltro()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        this.indiceClienteFiltroActivo.update((indice) => (indice <= 0 ? clientes.length - 1 : indice - 1));
+      }
+      return;
+    }
+
+    if (event.key === 'Enter' && this.mostrarClientesFiltro()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        const indice = this.indiceClienteFiltroActivo();
+        const cliente = clientes[indice >= 0 ? indice : 0];
+        this.seleccionarClienteFiltro(cliente.id_cliente, cliente.nombre);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && this.mostrarClientesFiltro()) {
+      event.preventDefault();
+      this.mostrarClientesFiltro.set(false);
+      this.indiceClienteFiltroActivo.set(-1);
+    }
   }
 
   public fechaProduccion(fecha: string): string {
@@ -219,11 +283,25 @@ export class PedidosPage {
     return pedido.fecha_entregado ? 'ENTREGADO' : pedido.estado;
   }
 
-  public estadoPago(pedido: Pedido): string {
+  public estadoPago(pedido: Pedido): 'PAGO' | 'PAGO PARCIAL' | 'NO PAGO' {
     if (pedido.saldo <= 0) {
-      return 'Pago';
+      return 'PAGO';
     }
-    return 'No pago';
+    if (pedido.saldo < pedido.importe) {
+      return 'PAGO PARCIAL';
+    }
+    return 'NO PAGO';
+  }
+
+  public colorEstadoPago(pedido: Pedido): 'success' | 'warning' | 'danger' {
+    switch (this.estadoPago(pedido)) {
+      case 'PAGO':
+        return 'success';
+      case 'PAGO PARCIAL':
+        return 'warning';
+      case 'NO PAGO':
+        return 'danger';
+    }
   }
 
   public puedeMarcarListo =
@@ -273,6 +351,9 @@ export class PedidosPage {
   public limpiarFiltros(): void {
     this.filtroFecha.set('');
     this.filtroCliente.set(undefined);
+    this.busquedaClienteFiltro.set('');
+    this.mostrarClientesFiltro.set(false);
+    this.indiceClienteFiltroActivo.set(-1);
     this.filtroProduccion.set(undefined);
     this.filtroEstado.set(undefined);
   }

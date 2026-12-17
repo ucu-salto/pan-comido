@@ -49,19 +49,47 @@
           </ion-col>
           }
           <ion-col size="12" size-md="6" size-lg="3">
-            <ion-select
+            <ion-input
               label-placement="stacked"
               fill="outline"
-              placeholder="Todos los clientes"
+              placeholder="Buscar cliente..."
               id="filtro_cliente_pedidos"
-              [value]="filtroCliente()"
-              (ionChange)="filtroCliente.set($event.detail.value)"
-              [interface]="'popover'"
-            >
-              @for (cliente of clientesResource.value() ?? []; track cliente.id_cliente) {
-              <ion-select-option [value]="cliente.id_cliente"> {{ cliente.nombre }} </ion-select-option>
+              [value]="busquedaClienteFiltro()"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="lista-clientes-filtro-pedidos"
+              [attr.aria-expanded]="mostrarClientesFiltro()"
+              [attr.aria-activedescendant]="indiceClienteFiltroActivo() >= 0 ? 'cliente-filtro-pedido-' + clientesCoincidentesFiltro()[indiceClienteFiltroActivo()]?.id_cliente : null"
+              (ionFocus)="mostrarClientesFiltro.set(true)"
+              (ionInput)="actualizarBusquedaClienteFiltro($event.detail.value)"
+              (keydown)="manejarTeclaClienteFiltro($event)"
+            ></ion-input>
+            @if (mostrarClientesFiltro()) {
+            <ion-list id="lista-clientes-filtro-pedidos" role="listbox">
+              @for (cliente of clientesCoincidentesFiltro(); track cliente.id_cliente; let i = $index) {
+              <ion-item
+                button
+                role="option"
+                [id]="'cliente-filtro-pedido-' + cliente.id_cliente"
+                [attr.aria-selected]="indiceClienteFiltroActivo() === i"
+                (mouseenter)="indiceClienteFiltroActivo.set(i)"
+                (click)="seleccionarClienteFiltro(cliente.id_cliente, cliente.nombre)"
+              >
+                <ion-label>
+                  @if (indiceClienteFiltroActivo() === i) {
+                  <strong>{{ cliente.nombre }}</strong>
+                  } @else {
+                  {{ cliente.nombre }}
+                  }
+                </ion-label>
+              </ion-item>
+              } @empty {
+              <ion-item>
+                <ion-label color="medium">No se encontraron clientes</ion-label>
+              </ion-item>
               }
-            </ion-select>
+            </ion-list>
+            }
           </ion-col>
 
           <ion-col size="12" size-md="6" size-lg="3">
@@ -187,7 +215,7 @@
 
           <ion-card-content>
             <p><strong>Entrega: </strong>{{ fechaEntrega(pedido.fecha_entrega) }}</p>
-
+            <ion-text [color]="colorEstadoPago(pedido)"><strong>{{ estadoPago(pedido) }}</strong></ion-text>
             <ion-grid>
               <ion-row>
                 @if (filtroVista() !== 'pasados') { @if (pedido.estado === 'INGRESADO') {
