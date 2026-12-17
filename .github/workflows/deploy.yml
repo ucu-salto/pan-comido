@@ -86,3 +86,20 @@ jobs:
           done
           echo "::error::El frontend no respondió bien en $URL después de 2 minutos"
           exit 1
+          
+  deploy-gen-prods:
+    name: Deploy cron de producciones
+    needs: ci
+    runs-on: ubuntu-latest
+    container: ghcr.io/railwayapp/cli:latest
+    environment:
+      name: production
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: >
+          railway up --ci
+          --project "${{ vars.RAILWAY_PROJECT_ID }}"
+          --environment "${{ vars.RAILWAY_ENVIRONMENT }}"
+          --service "${{ vars.RAILWAY_SERVICE_GEN_PRODS }}"
