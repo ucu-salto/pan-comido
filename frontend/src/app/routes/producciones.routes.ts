@@ -16,18 +16,19 @@ export const produccionesRoutes: Routes = [
     loadComponent: () =>
       import('../pages/producciones/monitor-totales/monitor-totales.page').then((m) => m.MonitorTotalesPage),
   },
-  {
-    path: ':id_produccion/ingredientes',
-    loadComponent: () =>
-      import('../pages/producciones/produccion-ingredientes/produccion-ingredientes.page').then(
-        (m) => m.ProductoIngredientesPage,
-      ),
-  },
+  
   {
     path: ':id_produccion/productos',
     loadComponent: () =>
       import('../pages/producciones/produccion-productos/produccion-productos.page').then(
         (m) => m.ProduccionProductosPage,
+      ),
+  },
+  {
+    path: ':id_produccion/productos/:id_producto/ingredientes',
+    loadComponent: () =>
+      import('../pages/producciones/produccion-ingredientes/produccion-ingredientes.page').then(
+        (m) => m.ProductoIngredientesPage,
       ),
   },
   {
