@@ -75,6 +75,13 @@ export const routes: Routes = [
       import('./pages/pedidos/pedidos-cliente-crear/pedidos-cliente-crear.page').then((m) => m.PedidosClienteCrearPage),
   },
   {
+    path: 'clientes/:id_cliente/pedidos/:id_pedido',
+    title: 'Detalle del pedido',
+    canActivate: [verificarRol(['ADMIN', 'CLIENTE'])],
+    loadComponent: () =>
+      import('./pages/pedidos/pedidos-detalle/pedidos-detalle.page').then((m) => m.PedidosDetallePage),
+  },
+  {
     path: 'mis-datos',
     canActivate: [verificarRol(['CLIENTE'])],
     loadComponent: () => import('./pages/mis-datos/mis-datos.page').then((m) => m.MisDatosPage),

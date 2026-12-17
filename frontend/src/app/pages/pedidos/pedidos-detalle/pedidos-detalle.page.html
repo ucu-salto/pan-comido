@@ -20,7 +20,7 @@
       </ion-col>
     </ion-row>
 
-    @if (pedido.estado === "LISTO") {
+    @if (!esCliente() && pedido.estado === "LISTO") {
     <ion-row>
       <ion-col size="12" size-md="4">
         <ion-button expand="block" color="primary" (click)="volverAElaboracion(pedido.id_pedido)">
@@ -74,7 +74,7 @@
               </ion-col>
 
               <ion-col size="auto">
-                @if (saldoPendiente() > 0) {
+                @if (!esCliente() && saldoPendiente() > 0 && pedido.estado !== 'CANCELADO') {
                 <ion-button size="small" color="primary" [routerLink]="'/admin/pagos/' + pedido.id_pedido + '/crear'">
                   Registrar pago
                 </ion-button>
@@ -153,7 +153,7 @@
                     @if (!producto.elaborado) {
                     <ion-text color="medium">Pendiente de elaborado</ion-text>
                     } @else if (producto.envasado) {
-                    <ion-text color="success"><strong>Envasado</strong></ion-text>
+                    <ion-text color="success">Envasado</ion-text>
                     } @else if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {
                     <ion-button
                       size="small"
@@ -163,7 +163,7 @@
                       Marcar envasado
                     </ion-button>
                     } @else {
-                    <ion-text color="warning"><strong>Para envasar</strong></ion-text>
+                    <ion-text color="warning">Para envasar</ion-text>
                     }
                   </ion-col>
                 </ion-row>
@@ -176,20 +176,21 @@
     </ion-card>
 
     <ion-row>
+      @if (!esCliente() && pedido.estado === 'INGRESADO') {
       <ion-col size="12" size-sm="6">
-        <ion-button expand="block" color="danger" (click)="volver()"> Volver </ion-button>
+        <ion-button expand="block" color="danger" (click)="volver()">Volver</ion-button>
       </ion-col>
 
       <ion-col size="12" size-sm="6">
-        <ion-button
-          expand="block"
-          color="primary"
-          [disabled]="pedido.estado !== 'INGRESADO'"
-          [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
-        >
+        <ion-button expand="block" color="primary" [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'">
           Editar
         </ion-button>
       </ion-col>
+      } @else {
+      <ion-col size="12">
+        <ion-button expand="block" color="danger" (click)="volver()">Volver</ion-button>
+      </ion-col>
+      }
     </ion-row>
   </ion-grid>
 
