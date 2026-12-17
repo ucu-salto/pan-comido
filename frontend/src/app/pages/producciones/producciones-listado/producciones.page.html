@@ -72,7 +72,7 @@
                   INGREDIENTES
                   </ion-button>
 
-                  <ion-button color="danger" size="small" (click)="Eliminar(prod.id_produccion)">
+                  <ion-button color="danger" size="small" (click)="confirmarEliminar(prod)">
                     ELIMINAR
                   </ion-button>
                 } @else if (prod.fecha_inicio && !prod.fecha_fin) {

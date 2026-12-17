@@ -168,6 +168,24 @@ export class ListarProducciones implements OnInit {
     }
   }
 
+  async confirmarEliminar(prod: Produccion) {
+    const alert = await this.alertController.create({
+      header: 'Eliminar producción',
+      message: '¿Está seguro de que desea eliminar esta producción?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: async () => {
+            await this.Eliminar(prod.id_produccion);
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
   obtenerEstado(prod: Produccion): 'Abierta' | 'Programada' | 'En curso' | 'Cerrada' {
     if (!prod.fecha_inicio) {
       return 'Abierta';
