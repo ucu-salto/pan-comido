@@ -8,7 +8,17 @@ import { produccionesRepository } from "./repositories/producciones-repository.t
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-loadEnvFile(path.join(__dirname, "../../.env"));
+// El .env es solo para desarrollo local. En Railway (cron) las variables llegan
+// por entorno y el archivo no existe: si falta, se avisa y se sigue.
+const envPath = path.join(__dirname, "../../.env");
+try {
+  loadEnvFile(envPath);
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  console.warn(
+    `[gen-prods] No se encontró ${envPath}; se usan las variables de entorno del sistema.`,
+  );
+}
 
 const DIAS_POR_DEFECTO = 7;
 

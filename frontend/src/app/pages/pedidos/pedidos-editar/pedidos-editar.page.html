@@ -1,7 +1,6 @@
 <ion-content>
-  <ion-title>Editar pedido #{{ id_pedido() }}</ion-title>
-  @if (pedidoResource.value(); as pedidoActual) {
-  @if (pedidoActual.estado === 'INGRESADO' && pedidoInicial(); as pedido) {
+  @if (pedidoResource.value(); as pedidoActual) { @if (pedidoActual.estado === 'INGRESADO' && pedidoInicial(); as
+  pedido) {
   <app-pedido-form
     [pedidoInicial]="pedido"
     [idProduccionInicial]="idProduccionInicial()"
@@ -9,7 +8,6 @@
     (cancelar)="cancelarPedido()"
   ></app-pedido-form>
   } @else {
-  <ion-text color="medium">No se puede editar este pedido porque ya no está en estado Ingresado.</ion-text>
-  }
-  }
+  <ion-text color="medium">No se puede editar este pedido porque ya no está en estado Ingresado</ion-text>
+  } }
 </ion-content>

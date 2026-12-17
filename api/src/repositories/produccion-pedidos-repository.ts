@@ -109,8 +109,8 @@ class ProduccionPedidosRepository {
     id_producto: number,
     envasado: boolean,
   ): Promise<boolean> {
-    const produccion = await myPool.query<{ abierta: boolean }>(
-      "SELECT abierta FROM produccion WHERE id_produccion = $1",
+    const produccion = await myPool.query<{ abierta: boolean; elaborado: boolean }>(
+      "SELECT abierta, elaborado FROM produccion WHERE id_produccion = $1",
       [id_produccion],
     );
     if (produccion.rows.length === 0) {
@@ -120,6 +120,12 @@ class ProduccionPedidosRepository {
       throw errorHttp(
         409,
         "No se puede envasar antes de iniciar la producción",
+      );
+    }
+    if (envasado && !produccion.rows[0].elaborado) {
+      throw errorHttp(
+        409,
+        "No se puede envasar hasta que todos los productos de la producción estén elaborados",
       );
     }
 

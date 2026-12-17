@@ -10,6 +10,10 @@ import { authRepository } from "../../repositories/auth-repository.ts";
 import type { FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 
 const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
+  // Toda la gestion de usuarios es solo del ADMIN (sin token 401, otro rol 403).
+  // Va como hook del plugin para que ninguna ruta de este archivo quede sin proteger.
+  fastify.addHook("preHandler", fastify.tieneRol(["ADMIN"]));
+
   // Listar todos los usuarios
   fastify.get("/", {
     schema: { tags: ["usuarios"], response: { 200: Type.Array(Usuario) } },

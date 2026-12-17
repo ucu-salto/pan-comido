@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import {
   crearPedidoDePrueba,
   ID_INEXISTENTE,
@@ -108,7 +109,7 @@ function ids(res: any): number[] {
 test("GET /pedidos con un estado que no existe devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ method: "GET", url: "/pedidos?estado=VOLANDO" });
+  const res = await app.inject({ headers: headersAdmin(app), method: "GET", url: "/pedidos?estado=VOLANDO" });
 
   assert.strictEqual(res.statusCode, 400);
 });
@@ -116,7 +117,7 @@ test("GET /pedidos con un estado que no existe devuelve 400", async (t) => {
 test("GET /pedidos con una fecha invalida devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({ method: "GET", url: "/pedidos?fecha=ayer" });
+  const res = await app.inject({ headers: headersAdmin(app), method: "GET", url: "/pedidos?fecha=ayer" });
 
   assert.strictEqual(res.statusCode, 400);
 });

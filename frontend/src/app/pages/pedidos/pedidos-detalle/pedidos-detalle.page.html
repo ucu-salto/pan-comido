@@ -10,17 +10,18 @@
       <ion-col size="12" size-md="6">
         <ion-row class="ion-align-items-center ion-justify-content-md-end">
           <ion-col size="auto">
-            <ion-chip
-              [color]="pedido.estado === 'LISTO' || pedido.estado === 'ENTREGADO' ? 'success' : pedido.estado === 'CANCELADO' ? 'danger' : 'warning'"
+            <div
+              [style.background-color]="'var(--ion-color-' + (pedido.estado === 'LISTO' || pedido.estado === 'ENTREGADO' ? 'success' : pedido.estado === 'CANCELADO' ? 'danger' : pedido.estado === 'ELABORACION' ? 'warning' : 'medium') + ')'"
+              style="color: white; padding: 6px 12px; border-radius: 6px; font-weight: bold; text-align: center"
             >
-              <ion-label>{{ pedido.estado }}</ion-label>
-            </ion-chip>
+              {{ pedido.estado }}
+            </div>
           </ion-col>
         </ion-row>
       </ion-col>
     </ion-row>
 
-    @if (pedido.estado === "LISTO") {
+    @if (!esCliente() && pedido.estado === "LISTO") {
     <ion-row>
       <ion-col size="12" size-md="4">
         <ion-button expand="block" color="primary" (click)="volverAElaboracion(pedido.id_pedido)">
@@ -74,7 +75,7 @@
               </ion-col>
 
               <ion-col size="auto">
-                @if (saldoPendiente() > 0) {
+                @if (!esCliente() && saldoPendiente() > 0 && pedido.estado !== 'CANCELADO') {
                 <ion-button size="small" color="primary" [routerLink]="'/admin/pagos/' + pedido.id_pedido + '/crear'">
                   Registrar pago
                 </ion-button>
@@ -150,11 +151,15 @@
                   <ion-col size="6" size-md="2"> ${{ producto.importe }} </ion-col>
 
                   <ion-col size="12" size-md="3">
-                    @if (!producto.elaborado) {
-                    <ion-text color="medium">Pendiente de elaborado</ion-text>
-                    } @else if (producto.envasado) {
-                    <ion-text color="success"><strong>Envasado</strong></ion-text>
-                    } @else if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {
+                    @if (producto.envasado) {
+                    <ion-text color="success">Envasado</ion-text>
+                    } @else if (!producto.elaborado) { @if (produccion()?.abierta !== false) {
+                    <ion-text color="medium">Elaboración pendiente</ion-text>
+                    } @else {
+                    <ion-text color="medium">En elaboración</ion-text>
+                    } } @else {
+                    @if ( produccion()?.elaborado === true && produccion()?.abierta === false && pedido.estado ===
+                    "ELABORACION" ) {
                     <ion-button
                       size="small"
                       color="success"
@@ -163,8 +168,8 @@
                       Marcar envasado
                     </ion-button>
                     } @else {
-                    <ion-text color="warning"><strong>Para envasar</strong></ion-text>
-                    }
+                    <ion-text color="success">Elaborado</ion-text>
+                    } }
                   </ion-col>
                 </ion-row>
               </ion-grid>
@@ -176,20 +181,21 @@
     </ion-card>
 
     <ion-row>
+      @if (!esCliente() && pedido.estado === 'INGRESADO') {
       <ion-col size="12" size-sm="6">
-        <ion-button expand="block" color="danger" (click)="volver()"> Volver </ion-button>
+        <ion-button expand="block" color="danger" (click)="volver()">Volver</ion-button>
       </ion-col>
 
       <ion-col size="12" size-sm="6">
-        <ion-button
-          expand="block"
-          color="primary"
-          [disabled]="pedido.estado !== 'INGRESADO'"
-          [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
-        >
+        <ion-button expand="block" color="primary" [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'">
           Editar
         </ion-button>
       </ion-col>
+      } @else {
+      <ion-col size="12">
+        <ion-button expand="block" color="danger" (click)="volver()">Volver</ion-button>
+      </ion-col>
+      }
     </ion-row>
   </ion-grid>
 

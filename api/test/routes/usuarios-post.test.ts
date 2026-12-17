@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert";
 import { randomBytes } from "node:crypto";
 import { build } from "../helper.js";
+import { headersAdmin } from "../auth-helper.ts";
 import { borrarAlFinal, datosAleatorios } from "../usuarios-helper.ts";
 import { usuariosRepository } from "../../src/repositories/usuarios-repo.ts";
 import type { Usuario } from "../../src/models/usuarios-models.ts";
@@ -10,7 +11,7 @@ test("POST /usuarios crea un usuario y devuelve 201", async (t) => {
   const app = await build(t);
   const datos = datosAleatorios();
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: datos,
@@ -31,7 +32,7 @@ test("POST /usuarios crea un usuario y devuelve 201", async (t) => {
 test("POST /usuarios guarda el usuario en la base", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: datosAleatorios(),
@@ -48,7 +49,7 @@ for (const rol of roles) {
   test("POST /usuarios acepta el rol " + rol, async (t) => {
     const app = await build(t);
 
-    const res = await app.inject({
+    const res = await app.inject({ headers: headersAdmin(app),
       method: "POST",
       url: "/usuarios",
       payload: { ...datosAleatorios(), rol: rol },
@@ -64,7 +65,7 @@ for (const rol of roles) {
 test("POST /usuarios con rol JEFE devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), rol: "JEFE" },
@@ -76,7 +77,7 @@ test("POST /usuarios con rol JEFE devuelve 400", async (t) => {
 test("POST /usuarios con rol en minuscula devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), rol: "admin" },
@@ -89,7 +90,7 @@ test("POST /usuarios acepta un username de 20 caracteres", async (t) => {
   const app = await build(t);
   const username20 = randomBytes(10).toString("hex");
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), username: username20 },
@@ -105,7 +106,7 @@ test("POST /usuarios con username de 21 caracteres devuelve 400", async (t) => {
   const app = await build(t);
   const username21 = randomBytes(11).toString("hex").slice(0, 21);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), username: username21 },
@@ -119,7 +120,7 @@ test("POST /usuarios con email de 255 caracteres devuelve 400", async (t) => {
   const app = await build(t);
   const email255 = "a".repeat(246) + "@test.com";
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), email: email255 },
@@ -132,7 +133,7 @@ test("POST /usuarios con email de 255 caracteres devuelve 400", async (t) => {
 test("POST /usuarios con username vacio devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), username: "" },
@@ -144,7 +145,7 @@ test("POST /usuarios con username vacio devuelve 400", async (t) => {
 test("POST /usuarios con nombre vacio devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: { ...datosAleatorios(), nombre: "" },
@@ -160,7 +161,7 @@ for (const campo of camposObligatorios) {
     const datos: any = datosAleatorios();
     delete datos[campo];
 
-    const res = await app.inject({
+    const res = await app.inject({ headers: headersAdmin(app),
       method: "POST",
       url: "/usuarios",
       payload: datos,
@@ -173,7 +174,7 @@ for (const campo of camposObligatorios) {
 test("POST /usuarios con body vacio devuelve 400", async (t) => {
   const app = await build(t);
 
-  const res = await app.inject({
+  const res = await app.inject({ headers: headersAdmin(app),
     method: "POST",
     url: "/usuarios",
     payload: {},

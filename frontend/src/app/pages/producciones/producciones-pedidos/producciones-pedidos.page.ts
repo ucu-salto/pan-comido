@@ -160,4 +160,9 @@ export class ProduccionPedidosPage {
   public volver() {
     this.loc.back();
   }
+
+  ionViewWillEnter() {
+    this.pedidosProductosResource.reload();
+    this.produccionResource.reload();
+  }
 }

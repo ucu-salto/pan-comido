@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, inject, input, signal, computed } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -9,7 +9,6 @@ import {
   IonCard,
   IonCardHeader,
   IonCardTitle,
-  IonCardSubtitle,
   IonCardContent,
   IonList,
   IonItem,
@@ -23,23 +22,10 @@ import {
 } from '@ionic/angular';
 import { environment } from '../../../../environments/environment';
 import { ProductosService, ProductoIngrediente } from '../../../services/api/productos.service';
-import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 
 interface IngredienteCatalogo {
   id_ingrediente: number;
   nombre: string;
-}
-
-interface ProductoConReceta {
-  id_producto: number;
-  nombre: string;
-  cantidad_pedida: number;
-  ingredientes: ProductoIngrediente[];
-  // Campos auxiliares en UI por producto
-  ingredienteSeleccionadoId?: number | null;
-  cantidadNueva?: number | null;
-  nuevoIngredienteNombre?: string;
-  nuevaCantidadCrear?: number | null;
 }
 
 @Component({
@@ -54,7 +40,6 @@ interface ProductoConReceta {
     IonCard,
     IonCardHeader,
     IonCardTitle,
-    IonCardSubtitle,
     IonCardContent,
     IonList,
     IonItem,
@@ -69,57 +54,47 @@ interface ProductoConReceta {
 export class ProductoIngredientesPage implements OnInit {
   private http = inject(HttpClient);
   private productosService = inject(ProductosService);
-  private produccionPedidosService = inject(ProduccionPedidosService);
   private loc = inject(Location);
   private alertCtrl = inject(AlertController);
 
-  id_produccion = input.required<number>();
+  id_producto = input.required<number>();
 
-  productosRecetas = signal<ProductoConReceta[]>([]);
+  nombreProducto = signal<string>('');
+  receta = signal<ProductoIngrediente[]>([]);
   catalogoIngredientes = signal<IngredienteCatalogo[]>([]);
+
+  ingredienteSeleccionadoId: number | null = null;
+  cantidadNueva: number | null = null;
+  nuevoIngredienteNombre = '';
+  nuevaCantidadCrear: number | null = null;
+
+  ingredientesDisponibles = computed(() => {
+    const usados = new Set(this.receta().map((r) => r.id_ingrediente));
+    return this.catalogoIngredientes().filter((ing) => !usados.has(ing.id_ingrediente));
+  });
 
   async ngOnInit() {
     await this.cargarDatos();
   }
 
   async cargarDatos() {
-    const idProd = Number(this.id_produccion());
+    const id = Number(this.id_producto());
     try {
-      const [productosDeProduccion, todosIngredientes] = await Promise.all([
-        this.produccionPedidosService.getProduccionProductos(idProd),
+      const [producto, recetaActual, todosIngredientes] = await Promise.all([
+        this.productosService.getById(id),
+        this.productosService.getIngredientes(id),
         firstValueFrom(this.http.get<IngredienteCatalogo[]>(`${environment.apiUrl}/ingredientes`)),
       ]);
 
+      this.nombreProducto.set(producto?.nombre ?? `Producto #${id}`);
+      this.receta.set(recetaActual);
       this.catalogoIngredientes.set(todosIngredientes);
-
-      const listaConRecetas: ProductoConReceta[] = await Promise.all(
-        productosDeProduccion.map(async (prod: any) => {
-          const ingredientes = await this.productosService.getIngredientes(prod.id_producto);
-          return {
-            id_producto: prod.id_producto,
-            nombre: prod.nombre ?? prod.nombre_producto ?? `Producto #${prod.id_producto}`,
-            cantidad_pedida: Number(prod.cantidad ?? 0),
-            ingredientes,
-            ingredienteSeleccionadoId: null,
-            cantidadNueva: null,
-            nuevoIngredienteNombre: '',
-            nuevaCantidadCrear: null,
-          };
-        }),
-      );
-
-      this.productosRecetas.set(listaConRecetas);
     } catch (err) {
-      console.error('Error al cargar ingredientes de la producción:', err);
+      console.error('Error al cargar ingredientes del producto:', err);
     }
   }
 
-  ingredientesDisponibles(prod: ProductoConReceta): IngredienteCatalogo[] {
-    const yaUsados = new Set(prod.ingredientes.map((i) => i.id_ingrediente));
-    return this.catalogoIngredientes().filter((ing) => !yaUsados.has(ing.id_ingrediente));
-  }
-
-  async guardarCantidad(prod: ProductoConReceta, ing: ProductoIngrediente) {
+  async guardarCantidad(ing: ProductoIngrediente) {
     const cant = Math.floor(Number(ing.cantidad));
     if (!cant || cant < 1) {
       await this.mostrarAviso('Error', 'La cantidad debe ser un número entero mayor o igual a 1.');
@@ -128,36 +103,38 @@ export class ProductoIngredientesPage implements OnInit {
 
     try {
       await firstValueFrom(
-        this.http.put(`${environment.apiUrl}/productos/${prod.id_producto}/ingredientes/${ing.id_ingrediente}`, {
+        this.http.put(`${environment.apiUrl}/productos/${this.id_producto()}/ingredientes/${ing.id_ingrediente}`, {
           cantidad: cant,
         }),
       );
-      await this.mostrarAviso('Guardado', `Se actualizó la cantidad de "${ing.nombre}" en ${prod.nombre}.`);
+      await this.mostrarAviso('Guardado', `Se actualizó "${ing.nombre}".`);
       await this.cargarDatos();
     } catch (err: any) {
       await this.mostrarAviso('Error', err?.error?.message || 'No se pudo actualizar la cantidad.');
     }
   }
 
-  async agregarExistente(prod: ProductoConReceta) {
-    if (!prod.ingredienteSeleccionadoId || !prod.cantidadNueva || prod.cantidadNueva < 1) return;
+  async agregarExistente() {
+    if (!this.ingredienteSeleccionadoId || !this.cantidadNueva || this.cantidadNueva < 1) return;
 
     try {
       await firstValueFrom(
-        this.http.post(`${environment.apiUrl}/productos/${prod.id_producto}/ingredientes`, {
-          id_ingrediente: Number(prod.ingredienteSeleccionadoId),
-          cantidad: Math.floor(Number(prod.cantidadNueva)),
+        this.http.post(`${environment.apiUrl}/productos/${this.id_producto()}/ingredientes`, {
+          id_ingrediente: Number(this.ingredienteSeleccionadoId),
+          cantidad: Math.floor(Number(this.cantidadNueva)),
         }),
       );
+      this.ingredienteSeleccionadoId = null;
+      this.cantidadNueva = null;
       await this.cargarDatos();
     } catch (err: any) {
       await this.mostrarAviso('Error', err?.error?.message || 'No se pudo añadir el ingrediente.');
     }
   }
 
-  async crearYAgregarNuevo(prod: ProductoConReceta) {
-    const nombreLimpio = (prod.nuevoIngredienteNombre || '').trim();
-    if (!nombreLimpio || !prod.nuevaCantidadCrear || prod.nuevaCantidadCrear < 1) return;
+  async crearYAgregarNuevo() {
+    const nombreLimpio = this.nuevoIngredienteNombre.trim();
+    if (!nombreLimpio || !this.nuevaCantidadCrear || this.nuevaCantidadCrear < 1) return;
 
     try {
       const creado = await firstValueFrom(
@@ -167,22 +144,24 @@ export class ProductoIngredientesPage implements OnInit {
       );
 
       await firstValueFrom(
-        this.http.post(`${environment.apiUrl}/productos/${prod.id_producto}/ingredientes`, {
+        this.http.post(`${environment.apiUrl}/productos/${this.id_producto()}/ingredientes`, {
           id_ingrediente: creado.id_ingrediente,
-          cantidad: Math.floor(Number(prod.nuevaCantidadCrear)),
+          cantidad: Math.floor(Number(this.nuevaCantidadCrear)),
         }),
       );
 
+      this.nuevoIngredienteNombre = '';
+      this.nuevaCantidadCrear = null;
       await this.cargarDatos();
     } catch (err: any) {
       await this.mostrarAviso('Error', err?.error?.message || 'No se pudo crear y añadir el ingrediente.');
     }
   }
 
-  async quitarIngrediente(prod: ProductoConReceta, ing: ProductoIngrediente) {
+  async quitarIngrediente(ing: ProductoIngrediente) {
     const alert = await this.alertCtrl.create({
       header: 'Quitar ingrediente',
-      message: `¿Quitar "${ing.nombre}" de la receta de ${prod.nombre}?`,
+      message: `¿Quitar "${ing.nombre}" de la receta de ${this.nombreProducto()}?`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {
@@ -192,7 +171,7 @@ export class ProductoIngredientesPage implements OnInit {
             try {
               await firstValueFrom(
                 this.http.delete(
-                  `${environment.apiUrl}/productos/${prod.id_producto}/ingredientes/${ing.id_ingrediente}`,
+                  `${environment.apiUrl}/productos/${this.id_producto()}/ingredientes/${ing.id_ingrediente}`,
                 ),
               );
               await this.cargarDatos();

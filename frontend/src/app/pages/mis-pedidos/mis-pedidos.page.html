@@ -22,11 +22,13 @@
               <ion-col>
                 <ion-card-title> Pedido #{{ pedido.id_pedido }} </ion-card-title>
               </ion-col>
-
               <ion-col size="auto">
-                <ion-text color="success">
-                  <strong>{{ pedido.estado }}</strong>
-                </ion-text>
+                <div
+                  [style.background-color]="'var(--ion-color-' + colorEstado(pedido.estado) + ')'"
+                  style="color: white; padding: 5px 10px; border-radius: 6px; font-weight: bold"
+                >
+                  {{ estadoPedido(pedido) }}
+                </div>
               </ion-col>
             </ion-row>
           </ion-card-header>
@@ -40,7 +42,12 @@
               <strong> Total $ {{ pedido.importe }} </strong>
             </ion-text>
 
-            <ion-button expand="block" fill="outline" color="primary" (click)="verDetalle(pedido.id_pedido)">
+            <ion-button
+              expand="block"
+              fill="outline"
+              color="primary"
+              [routerLink]="['/clientes', id_cliente(), 'pedidos', pedido.id_pedido]"
+            >
               Ver detalle
             </ion-button>
           </ion-card-content>
@@ -50,93 +57,4 @@
     </ion-row>
   </ion-grid>
   }
-
-  <ion-modal [isOpen]="modalAbierto" (didDismiss)="cerrarModal()">
-    <ng-template>
-      <ion-content>
-        @if (pedidoSeleccionado; as pedido) {
-        <ion-card>
-          <ion-grid>
-            <ion-row class="ion-align-items-center">
-              <ion-col>
-                <ion-card-title> Pedido #{{ pedido.id_pedido }} </ion-card-title>
-              </ion-col>
-
-              <ion-col size="auto">
-                <ion-text color="success">
-                  <strong>{{ pedido.estado }}</strong>
-                </ion-text>
-              </ion-col>
-            </ion-row>
-            <ion-row>
-              <ion-col size="4">
-                <ion-text color="medium">Fecha de creación</ion-text>
-                <p><strong>{{ formatearFecha(pedido.fecha_creacion) }}</strong></p>
-              </ion-col>
-
-              <ion-col size="4">
-                <ion-text color="medium">Fecha de entrega</ion-text>
-                <p><strong>{{ formatearFecha(pedido.fecha_entrega) }}</strong></p>
-              </ion-col>
-
-              <ion-col size="4">
-                <ion-text color="medium">Fecha de entregado</ion-text>
-                <p><strong>{{ formatearFecha(pedido.fecha_entregado) }}</strong></p>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-        </ion-card>
-
-        <ion-card>
-          <ion-card-content>
-            <ion-grid class="ion-no-padding">
-              <ion-row class="encabezado-productos">
-                <ion-col size="8">
-                  <strong>Productos</strong>
-                </ion-col>
-
-                <ion-col size="4" class="ion-text-end">
-                  <strong>Total</strong>
-                </ion-col>
-              </ion-row>
-            </ion-grid>
-
-            <ion-list>
-              @for (producto of pedido.productos; track producto.id_producto) {
-              <ion-item>
-                <ion-label> {{ nombreProducto(producto.id_producto) }} (x{{ producto.cantidad }}) </ion-label>
-
-                <ion-text slot="end">$ {{ producto.importe }}</ion-text>
-              </ion-item>
-              }
-            </ion-list>
-
-            <ion-list>
-              <ion-item>
-                <ion-label class="ion-text-end"><strong>TOTAL </strong></ion-label>
-                <ion-text slot="end">
-                  <strong> $ {{ pedido.importe }} </strong>
-                </ion-text>
-              </ion-item>
-
-              <ion-item>
-                <ion-label class="ion-text-end"><strong>PAGO </strong></ion-label>
-                <ion-text slot="end">$ {{ pedido.importe - pedido.saldo }} </ion-text>
-              </ion-item>
-
-              <ion-item lines="none">
-                <ion-label class="ion-text-end"><strong>SALDO </strong></ion-label>
-                <ion-text slot="end" color="warning">
-                  <strong>$ {{ pedido.saldo }}</strong>
-                </ion-text>
-              </ion-item>
-            </ion-list>
-          </ion-card-content>
-        </ion-card>
-
-        <ion-button expand="block" color="danger" (click)="cerrarModal()">Cerrar</ion-button>
-        }
-      </ion-content>
-    </ng-template>
-  </ion-modal>
 </ion-content>

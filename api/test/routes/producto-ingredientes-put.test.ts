@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { before, test } from "node:test";
 import assert from "node:assert";
 import { build } from "../helper.js";
 import {
@@ -9,6 +9,19 @@ import {
 import type { ProductoIngrediente } from "../../src/models/producto-ingredientes-model.ts";
 import { productoIngredientesRepository } from "../../src/repositories/producto-ingredientes-repository.ts";
 
+// Antes de los tests: login con el admin del seed para obtener el token
+let token: string;
+
+before(async () => {
+  const app = await build({ after: test.after });
+  const res = await app.inject({
+    method: "POST",
+    url: "/auth/login/username",
+    payload: { username: "admin", password: "5678" },
+  });
+  token = JSON.parse(res.payload).token;
+});
+
 test("PUT /productos/:id/ingredientes/:id_ingrediente modifica la cantidad", async (t) => {
   const app = await build(t);
   const contexto = await crearContextoDePrueba(t);
@@ -17,6 +30,7 @@ test("PUT /productos/:id/ingredientes/:id_ingrediente modifica la cantidad", asy
   const res = await app.inject({
     method: "PUT",
     url: `/productos/${contexto.producto.id_producto}/ingredientes/${contexto.ingrediente.id_ingrediente}`,
+    headers: { authorization: "Bearer " + token },
     payload: { cantidad: 30 },
   });
   const relacion: ProductoIngrediente = JSON.parse(res.payload);
@@ -43,6 +57,7 @@ test("PUT /productos/:id/ingredientes/:id_ingrediente sin relación devuelve 404
   const res = await app.inject({
     method: "PUT",
     url: `/productos/${producto.id_producto}/ingredientes/${ingrediente.id_ingrediente}`,
+    headers: { authorization: "Bearer " + token },
     payload: { cantidad: 30 },
   });
 
@@ -60,6 +75,7 @@ test("PUT /productos/:id/ingredientes/:id_ingrediente con producto inexistente d
   const res = await app.inject({
     method: "PUT",
     url: `/productos/${ID_INEXISTENTE}/ingredientes/${ingrediente.id_ingrediente}`,
+    headers: { authorization: "Bearer " + token },
     payload: { cantidad: 30 },
   });
 
@@ -74,8 +90,42 @@ test("PUT /productos/:id/ingredientes/:id_ingrediente con cantidad inválida dev
   const res = await app.inject({
     method: "PUT",
     url: `/productos/${contexto.producto.id_producto}/ingredientes/${contexto.ingrediente.id_ingrediente}`,
+    headers: { authorization: "Bearer " + token },
     payload: { cantidad: 0 },
   });
 
   assert.strictEqual(res.statusCode, 400);
+});
+
+test("PUT /productos/:id/ingredientes/:id_ingrediente sin token devuelve 401", async (t) => {
+  const app = await build(t);
+  const { producto, ingrediente } = await crearContextoDePrueba(t);
+
+  const res = await app.inject({
+    method: "PUT",
+    url: `/productos/${producto.id_producto}/ingredientes/${ingrediente.id_ingrediente}`,
+    payload: { cantidad: 30 },
+  });
+
+  assert.strictEqual(res.statusCode, 401);
+});
+
+test("PUT /productos/:id/ingredientes/:id_ingrediente con un panadero devuelve 403", async (t) => {
+  const app = await build(t);
+  const { producto, ingrediente } = await crearContextoDePrueba(t);
+  const login = await app.inject({
+    method: "POST",
+    url: "/auth/login/username",
+    payload: { username: "panadero", password: "5678" },
+  });
+  const tokenPanadero = JSON.parse(login.payload).token;
+
+  const res = await app.inject({
+    method: "PUT",
+    url: `/productos/${producto.id_producto}/ingredientes/${ingrediente.id_ingrediente}`,
+    headers: { authorization: "Bearer " + tokenPanadero },
+    payload: { cantidad: 30 },
+  });
+
+  assert.strictEqual(res.statusCode, 403);
 });

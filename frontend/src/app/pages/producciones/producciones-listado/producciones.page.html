@@ -58,19 +58,19 @@
                 </ion-button>
 
 
-                <!-- Botones de flujo de producción (Admin y Panadero) -->
+                
                 @if (!prod.fecha_inicio) {
                   <ion-button color="success" size="small" (click)="iniciar(prod)">
                     INICIAR
                   </ion-button>
+                }
+                @if (!prod.fecha_inicio && !esPanadero)
+                {
 
                   <ion-button color="tertiary" size="small" [routerLink]="['/admin/producciones', prod.id_produccion, 'productos']">
                   PRODUCTOS
                   </ion-button>
 
-                  <ion-button color="secondary" size="small" [routerLink]="['/admin/producciones', prod.id_produccion, 'ingredientes']">
-                  INGREDIENTES
-                  </ion-button>
 
                   <ion-button color="danger" size="small" (click)="confirmarEliminar(prod)">
                     ELIMINAR
