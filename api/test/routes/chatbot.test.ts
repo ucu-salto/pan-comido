@@ -10,9 +10,12 @@ if (existsSync(env)) process.loadEnvFile(env);
 
 const {
   _envejecerSesion,
+  buscarCliente,
   buscarComando,
   buscarProducto,
+  fechaHoy,
   dividirEnMensajes,
+  leerPedido,
   listaDeComandos,
   MAXIMO_CARACTERES,
   MINUTOS_SIN_RESPUESTA,
@@ -23,12 +26,21 @@ const {
   urlLogin,
 } = await import("../../src/services/chatbot.ts");
 const { productosRepository } = await import("../../src/repositories/productos-repository.ts");
+const { pedidosRepository } = await import("../../src/repositories/pedidos-repository.ts");
+const { clientesRepository } = await import("../../src/repositories/cliente-repo.ts");
+const { usuariosRepository } = await import("../../src/repositories/usuarios-repo.ts");
+const { myPool } = await import("../../src/db/database.ts");
+
+// Nombre al azar solo con letras (los números se leerían como cantidad)
+function letrasAlAzar(): string {
+  return Array.from(randomBytes(10), (b) => String.fromCharCode(97 + (b % 26))).join("");
+}
 
 type Contexto = { after: (fn: () => Promise<void> | void) => void };
 
 // Producto de prueba con nombre único, que se borra al terminar
 async function crearProducto(t: Contexto, precio = 10) {
-  const nombre = "bizcocho " + randomBytes(4).toString("hex").replace(/\d/g, "x");
+  const nombre = "bizcocho " + letrasAlAzar();
   const producto = await productosRepository.create({
     nombre,
     descripcion: nombre,
@@ -38,6 +50,9 @@ async function crearProducto(t: Contexto, precio = 10) {
     cantidad_por_lata: 20,
   });
   t.after(async () => {
+    // Los pedidos que guardó el bot y la producción de hoy lo usan
+    await myPool.query("DELETE FROM pedido_productos WHERE id_producto = $1", [producto.id_producto]);
+    await myPool.query("DELETE FROM produccion_productos WHERE id_producto = $1", [producto.id_producto]);
     await productosRepository.delete(producto.id_producto);
   });
   return producto;
@@ -233,7 +248,7 @@ test("si confirma el pedido y la conversación vuelve al inicio", async (t) => {
   const respuesta = await responderMensaje("Sí", numero);
   const despues = await responderMensaje("hola", numero);
 
-  assert.strictEqual(respuesta.comando, "pedido: confirmado");
+  assert.ok(respuesta.comando?.startsWith("pedido: confirmado"), respuesta.comando ?? "");
   assert.ok(respuesta.texto.includes("Pedido confirmado"));
   assert.ok(respuesta.texto.includes("Precio total del pedido:* $ 20"));
   assert.deepStrictEqual(respuesta.pedidoConfirmado, {
@@ -284,6 +299,18 @@ test("cancelar descarta el pedido", async (t) => {
   assert.strictEqual(despues.texto, listaDeComandos(numero));
 });
 
+test("cancelar mientras se arma el pedido cancela sin preguntar", async (t) => {
+  const pan = await crearProducto(t, 10);
+  const numero = numeroNuevo();
+  await responderMensaje(`2 ${pan.nombre}`, numero);
+
+  const respuesta = await responderMensaje("Cancelar", numero);
+  const despues = await responderMensaje("hola", numero);
+
+  assert.strictEqual(respuesta.comando, "pedido: cancelado");
+  assert.strictEqual(despues.texto, listaDeComandos(numero));
+});
+
 test("una respuesta que no es si, no ni cancelar repite la pregunta", async () => {
   const numero = numeroNuevo();
   await responderMensaje("pedido", numero);
@@ -310,11 +337,14 @@ test("un pedido sin respuesta por mucho tiempo se descarta", async (t) => {
   const pan = await crearProducto(t, 10);
   const numero = numeroNuevo();
   await responderMensaje("pedido", numero);
+  await responderMensaje(`3 ${pan.nombre}`, numero);
   _envejecerSesion(numero, MINUTOS_SIN_RESPUESTA + 1);
 
-  const respuesta = await responderMensaje(pan.nombre, numero);
+  // Empieza un pedido nuevo: no suma los 3 del pedido viejo
+  const respuesta = await responderMensaje(`2 ${pan.nombre}`, numero);
 
-  assert.strictEqual(respuesta.texto, listaDeComandos(numero));
+  assert.ok(respuesta.texto.includes("Recibimos tu pedido"), respuesta.texto);
+  assert.ok(respuesta.texto.includes(`${pan.nombre} x2: $ 20`), respuesta.texto);
 });
 
 test("los pedidos de dos clientes no se mezclan", async (t) => {
@@ -327,8 +357,278 @@ test("los pedidos de dos clientes no se mezclan", async (t) => {
   const respuestaBeto = await responderMensaje(pan.nombre, beto);
   const respuestaAna = await responderMensaje(pan.nombre, ana);
 
-  assert.strictEqual(respuestaBeto.texto, listaDeComandos(beto));
+  assert.ok(respuestaBeto.texto.includes(`${pan.nombre} x1: $ 10`), respuestaBeto.texto);
   assert.ok(respuestaAna.texto.includes(`${pan.nombre} x6`), respuestaAna.texto);
+});
+
+// ---------- cantidades ----------
+
+test("entiende la cantidad escrita de varias formas", async (t) => {
+  const pan = await crearProducto(t);
+  const nombre = pan.nombre;
+  const casos: [string, number][] = [
+    [`dos ${nombre}`, 2],
+    [`una docena de ${nombre}`, 12],
+    [`2 docenas ${nombre}`, 24],
+    [`media docena de ${nombre}`, 6],
+    [`10 de ${nombre}`, 10],
+    [`${nombre} x 3`, 3],
+    [`${nombre} x3`, 3],
+    [`${nombre}: 4`, 4],
+    [`${nombre} 5 unidades`, 5],
+    [`y 2 ${nombre}`, 2],
+    [`quiero 7 ${nombre}`, 7],
+  ];
+  for (const [texto, cantidad] of casos) {
+    const encontrado = await buscarProducto(texto);
+    assert.strictEqual(encontrado?.cantidad, cantidad, texto);
+    assert.strictEqual(encontrado?.item.id_producto, pan.id_producto, texto);
+  }
+});
+
+test("un producto con números en el nombre no los toma como cantidad", async (t) => {
+  const nombre = "bizcocho " + letrasAlAzar() + " x2";
+  const producto = await productosRepository.create({
+    nombre,
+    descripcion: nombre,
+    peso_masa_pronta: 1750,
+    peso_unitario: 123,
+    precio_unitario: 35,
+    cantidad_por_lata: 20,
+  });
+  t.after(async () => {
+    await productosRepository.delete(producto.id_producto);
+  });
+
+  assert.strictEqual((await buscarProducto(nombre))?.cantidad, 1);
+  assert.strictEqual((await buscarProducto(`3 ${nombre}`))?.cantidad, 3);
+  assert.strictEqual((await buscarProducto(`${nombre} x4`))?.cantidad, 4);
+});
+
+// ---------- pedido en un solo mensaje ----------
+
+test("lee un pedido con saludo y un producto por renglón", async (t) => {
+  const pan = await crearProducto(t, 10);
+  const torta = await crearProducto(t, 25);
+
+  const { encontrados, noEncontrados } = await leerPedido(
+    `Hola, buenas tardes!\n3 ${pan.nombre}s\n${torta.nombre} x2\nbollo raro\ngracias`,
+  );
+
+  assert.deepStrictEqual(
+    encontrados.map((e) => [e.item.id_producto, e.cantidad]),
+    [
+      [pan.id_producto, 3],
+      [torta.id_producto, 2],
+    ],
+  );
+  assert.deepStrictEqual(noEncontrados, ["bollo raro"]);
+});
+
+test("también separa productos con coma en el mismo renglón", async (t) => {
+  const pan = await crearProducto(t, 10);
+  const torta = await crearProducto(t, 25);
+
+  const { encontrados } = await leerPedido(`2 ${pan.nombre}, 1 ${torta.nombre}`);
+
+  assert.strictEqual(encontrados.length, 2);
+});
+
+test("un mensaje con productos arranca el pedido sin escribir pedido", async (t) => {
+  const pan = await crearProducto(t, 10);
+  const torta = await crearProducto(t, 25);
+  const numero = numeroNuevo();
+  const [, mes, dia] = fechaHoy().split("-");
+
+  const respuesta = await responderMensaje(
+    `hola buenas noches\n4 ${pan.nombre}\n1 ${torta.nombre}\nchipá`,
+    numero,
+  );
+
+  assert.ok(respuesta.comando?.startsWith("pedido: recibió"), respuesta.comando ?? "");
+  assert.ok(respuesta.texto.includes(`Recibimos tu pedido para hoy (${dia}/${mes})`), respuesta.texto);
+  assert.ok(respuesta.texto.includes(`${pan.nombre} x4: $ 40`), respuesta.texto);
+  assert.ok(respuesta.texto.includes("Precio total del pedido:* $ 65"), respuesta.texto);
+  assert.ok(respuesta.texto.includes('No encontré en el menú: "chipá"'), respuesta.texto);
+
+  // Sigue el flujo de siempre: listo -> confirmación -> si
+  await responderMensaje("listo", numero);
+  const confirmado = await responderMensaje("si", numero);
+  assert.strictEqual(confirmado.pedidoConfirmado?.total, 65);
+});
+
+test("dentro de un pedido, un mensaje con varios renglones suma todo", async (t) => {
+  const pan = await crearProducto(t, 10);
+  const torta = await crearProducto(t, 25);
+  const numero = numeroNuevo();
+  await responderMensaje("pedido", numero);
+
+  const respuesta = await responderMensaje(`2 ${pan.nombre}\n2 ${torta.nombre}`, numero);
+
+  assert.ok(respuesta.texto.includes("Precio total del pedido:* $ 70"), respuesta.texto);
+});
+
+test("un saludo solo no arranca un pedido", async () => {
+  const numero = numeroNuevo();
+
+  const respuesta = await responderMensaje("Hola, buenas tardes", numero);
+
+  assert.strictEqual(respuesta.texto, listaDeComandos(numero));
+});
+
+test("la fecha de hoy es la de Uruguay, no la del servidor", () => {
+  // 02:00 UTC del 18 son las 23:00 del 17 en Montevideo
+  assert.strictEqual(fechaHoy(new Date("2026-12-18T02:00:00Z")), "2026-12-17");
+  assert.strictEqual(fechaHoy(new Date("2026-12-18T03:30:00Z")), "2026-12-18");
+});
+
+// ---------- clientes registrados ----------
+
+// Cliente con un celular uruguayo (como se guarda en la base: 09...), la
+// producción de hoy abierta y los productos en esa producción.
+async function prepararCliente(t: Contexto, ...productos: { id_producto: number }[]) {
+  const aleatorio = randomBytes(8).toString("hex");
+  const celular = "09" + String(Math.floor(Math.random() * 1e7)).padStart(7, "0");
+  const nombre = "Cliente " + aleatorio;
+  const cliente = await clientesRepository.create({
+    username: aleatorio.slice(0, 20),
+    nombre,
+    email: aleatorio + "@test.com",
+    telefono: celular,
+  });
+  t.after(async () => {
+    await myPool.query(
+      "DELETE FROM pedido_productos WHERE id_pedido IN (SELECT id_pedido FROM pedidos WHERE id_cliente = $1)",
+      [cliente.id_cliente],
+    );
+    await myPool.query("DELETE FROM pedidos WHERE id_cliente = $1", [cliente.id_cliente]);
+    await myPool.query("DELETE FROM clientes WHERE id_cliente = $1", [cliente.id_cliente]);
+    await usuariosRepository.delete(cliente.id_cliente);
+  });
+
+  let produccion = await myPool.query<{ id_produccion: number }>(
+    "SELECT id_produccion FROM produccion WHERE fecha = $1 AND abierta",
+    [fechaHoy()],
+  );
+  if (!produccion.rows[0]) {
+    produccion = await myPool.query<{ id_produccion: number }>(
+      "INSERT INTO produccion (fecha) VALUES ($1) RETURNING id_produccion",
+      [fechaHoy()],
+    );
+  }
+  for (const p of productos) {
+    await myPool.query(
+      "INSERT INTO produccion_productos (id_produccion, id_producto) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+      [produccion.rows[0].id_produccion, p.id_producto],
+    );
+  }
+  return {
+    id_cliente: cliente.id_cliente,
+    nombre,
+    // Así lo manda WhatsApp: 598 y el celular sin el 0
+    numero: "598" + celular.slice(1),
+  };
+}
+
+test("buscarCliente encuentra al cliente con el número que manda WhatsApp", async (t) => {
+  const cliente = await prepararCliente(t);
+
+  assert.strictEqual((await buscarCliente(cliente.numero))?.id_cliente, cliente.id_cliente);
+  assert.strictEqual(await buscarCliente(numeroNuevo()), null);
+  assert.strictEqual(await buscarCliente(""), null);
+});
+
+test("buscarCliente no devuelve clientes desactivados", async (t) => {
+  const cliente = await prepararCliente(t);
+  await clientesRepository.delete(cliente.id_cliente);
+
+  assert.strictEqual(await buscarCliente(cliente.numero), null);
+});
+
+test("el pedido de un cliente registrado se guarda a su nombre para hoy", async (t) => {
+  const pan = await crearProducto(t, 10);
+  const torta = await crearProducto(t, 25);
+  const cliente = await prepararCliente(t, pan, torta);
+
+  await responderMensaje(`hola\n3 ${pan.nombre}\n${torta.nombre}`, cliente.numero);
+  await responderMensaje("listo", cliente.numero);
+  const respuesta = await responderMensaje("si", cliente.numero);
+
+  const id_pedido = respuesta.pedidoConfirmado?.id_pedido;
+  assert.ok(id_pedido, respuesta.texto);
+  assert.strictEqual(respuesta.pedidoConfirmado?.id_cliente, cliente.id_cliente);
+  assert.strictEqual(respuesta.pedidoConfirmado?.fecha_entrega, fechaHoy());
+  assert.strictEqual(respuesta.pedidoConfirmado?.total, 55);
+  assert.ok(respuesta.texto.includes(`Pedido #${id_pedido} confirmado para hoy`), respuesta.texto);
+  assert.ok(respuesta.texto.includes(cliente.nombre), respuesta.texto);
+  assert.ok(respuesta.texto.includes("/login?telefono=0"), respuesta.texto);
+
+  // Aparece en los pedidos del cliente (lo que ve en su cuenta)
+  const pedidos = await pedidosRepository.getByIdCliente(cliente.id_cliente);
+  assert.strictEqual(pedidos.length, 1);
+  assert.strictEqual(pedidos[0].id_pedido, id_pedido);
+  assert.strictEqual(pedidos[0].importe, 55);
+  assert.strictEqual(pedidos[0].notas, "Pedido por WhatsApp");
+  assert.strictEqual(pedidos[0].estado, "INGRESADO");
+  assert.deepStrictEqual(
+    pedidos[0].productos.map((p) => [p.id_producto, p.cantidad]).sort((a, b) => a[0] - b[0]),
+    [
+      [pan.id_producto, 3],
+      [torta.id_producto, 1],
+    ],
+  );
+  const { rows } = await myPool.query<{ fecha: string }>(
+    "SELECT fecha_entrega::date::text AS fecha FROM pedidos WHERE id_pedido = $1",
+    [id_pedido],
+  );
+  assert.strictEqual(rows[0].fecha, fechaHoy());
+});
+
+test("un número sin cuenta confirma el pedido pero no lo guarda", async (t) => {
+  const pan = await crearProducto(t, 10);
+  const numero = numeroNuevo();
+
+  await responderMensaje(`2 ${pan.nombre}`, numero);
+  await responderMensaje("listo", numero);
+  const respuesta = await responderMensaje("si", numero);
+
+  assert.strictEqual(respuesta.pedidoConfirmado?.id_pedido, undefined);
+  assert.ok(respuesta.texto.includes("no está registrado como cliente"), respuesta.texto);
+});
+
+test("si la base no acepta el pedido, avisa al cliente", async (t) => {
+  // El producto no está en la producción de hoy
+  const pan = await crearProducto(t, 10);
+  const cliente = await prepararCliente(t);
+
+  await responderMensaje(pan.nombre, cliente.numero);
+  await responderMensaje("listo", cliente.numero);
+  const respuesta = await responderMensaje("si", cliente.numero);
+
+  assert.ok(respuesta.comando?.startsWith("pedido: no se pudo guardar"), respuesta.comando ?? "");
+  assert.ok(respuesta.texto.includes("No pudimos registrar tu pedido"), respuesta.texto);
+  assert.strictEqual(respuesta.pedidoConfirmado, undefined);
+  assert.strictEqual((await pedidosRepository.getByIdCliente(cliente.id_cliente)).length, 0);
+});
+
+test("repetir pedido de un cliente registrado usa su último pedido de la base", async (t) => {
+  const pan = await crearProducto(t, 10);
+  const torta = await crearProducto(t, 25);
+  const cliente = await prepararCliente(t, pan, torta);
+  // Pedido hecho en el sitio, no por WhatsApp
+  await pedidosRepository.create({
+    id_cliente: cliente.id_cliente,
+    fecha_entrega: fechaHoy(),
+    productos: [
+      { id_producto: pan.id_producto, cantidad: 4 },
+      { id_producto: torta.id_producto, cantidad: 2 },
+    ],
+  });
+
+  const respuesta = await responderMensaje("repetir pedido", cliente.numero);
+
+  assert.ok(respuesta.texto.includes(`${pan.nombre} x4: $ 40`), respuesta.texto);
+  assert.ok(respuesta.texto.includes(`${torta.nombre} x2: $ 50`), respuesta.texto);
 });
 
 // ---------- repetir pedido ----------
@@ -365,7 +665,7 @@ test("repetir pedido arma el último pedido confirmado y se puede confirmar", as
   assert.ok(respuesta.texto.includes("Repetimos tu último pedido"));
   assert.ok(respuesta.texto.includes(`${pan.nombre} x2: $ 20`), respuesta.texto);
   assert.ok(respuesta.texto.includes("Precio total del pedido:* $ 45"), respuesta.texto);
-  assert.strictEqual(confirmado.comando, "pedido: confirmado");
+  assert.ok(confirmado.comando?.startsWith("pedido: confirmado"), confirmado.comando ?? "");
   assert.strictEqual(confirmado.pedidoConfirmado?.total, 45);
 });
 

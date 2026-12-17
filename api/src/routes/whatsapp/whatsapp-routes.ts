@@ -154,13 +154,17 @@ const whatsapp: FastifyPluginAsyncTypebox = async (fastify) => {
                 `📤 WhatsApp | a ${quien}: ${respuesta.comando ? respuesta.comando : "lista de comandos (no reconoció el mensaje)"}`,
               );
 
-              // 3. Pedido confirmado: lo mostramos completo en la consola
+              // 3. Pedido confirmado: lo mostramos completo en la consola.
+              //    Si el número es de un cliente, ya quedó guardado en la base.
               if (respuesta.pedidoConfirmado) {
-                const { items, total } = respuesta.pedidoConfirmado;
+                const { items, total, id_pedido, id_cliente, fecha_entrega } = respuesta.pedidoConfirmado;
+                const guardado = id_pedido
+                  ? `pedido #${id_pedido} del cliente ${id_cliente} para el ${fecha_entrega}`
+                  : "número sin cuenta, no se guardó en la base";
                 const detalle = items
                   .map((i) => `   - ${i.cantidad} x ${i.nombre} (id ${i.id_producto}) = $ ${i.precio_unitario * i.cantidad}`)
                   .join("\n");
-                fastify.log.info(`🧾 PEDIDO CONFIRMADO | ${quien} | total $ ${total}\n${detalle}`);
+                fastify.log.info(`🧾 PEDIDO CONFIRMADO | ${quien} | ${guardado} | total $ ${total}\n${detalle}`);
               }
 
               for (const parte of dividirEnMensajes(respuesta.texto)) {
