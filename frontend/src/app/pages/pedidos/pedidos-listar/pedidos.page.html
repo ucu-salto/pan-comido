@@ -76,7 +76,7 @@
             >
               @for (produccion of produccionesResource.value() ?? []; track produccion.id_produccion) {
               <ion-select-option [value]="produccion.id_produccion">
-                Producción {{ produccion.numero }} - {{ produccion.fecha | date:'dd/MM/yyyy' }}
+                Producción {{ produccion.numero }} - {{ fechaProduccion(produccion.fecha) }}
               </ion-select-option>
               }
             </ion-select>

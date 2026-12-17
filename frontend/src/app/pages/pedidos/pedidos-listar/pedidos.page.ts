@@ -25,7 +25,6 @@ import { AuthService } from '../../../services/api/auth.service';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { ErrorService } from '../../../services/notification/error.service';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
-import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-pedidos',
@@ -47,7 +46,6 @@ import { DatePipe } from '@angular/common';
     IonSelect,
     IonSelectOption,
     IonInput,
-    DatePipe,
     IonIcon,
   ],
 })
@@ -85,6 +83,12 @@ export class PedidosPage {
     const cliente = this.clientesResource.value()?.find((cliente) => cliente.id_cliente === id_cliente);
 
     return cliente?.nombre ?? `Cliente #${id_cliente}`;
+  }
+
+  public fechaProduccion(fecha: string): string {
+    const [año, mes, dia] = fecha.slice(0, 10).split('-');
+    if (!año || !mes || !dia) return fecha;
+    return `${dia}/${mes}/${año}`;
   }
 
   public pedidosDelDia = computed(() => {
