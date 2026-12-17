@@ -1,0 +1,90 @@
+<ion-content class="ion-padding">
+  <ion-title>Productos de la Producción #{{ id_produccion() }}</ion-title>
+
+  @if (pedidos().length > 0) {
+    @for (pedido of pedidos(); track pedido.id_pedido) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ pedido.nombre_cliente }} (Pedido #{{ pedido.id_pedido }})</ion-card-title>
+          <ion-card-subtitle>Estado: {{ pedido.estado }}</ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <!-- Lista de productos actuales en este pedido (Modificar cantidad / Quitar) -->
+          <ion-list>
+            @for (prod of pedido.productos; track prod.id_producto) {
+              <ion-item>
+                <ion-label>
+                  <h2>{{ obtenerNombreProducto(prod.id_producto) }}</h2>
+                </ion-label>
+
+                <ion-input
+                  type="number"
+                  min="1"
+                  [(ngModel)]="prod.cantidad"
+                  style="max-width: 90px; text-align: right;"
+                ></ion-input>
+
+                <ion-button
+                  slot="end"
+                  size="small"
+                  color="danger"
+                  (click)="quitarProductoDePedido(pedido, prod.id_producto)"
+                >
+                  Quitar
+                </ion-button>
+              </ion-item>
+            }
+          </ion-list>
+
+          <ion-button
+            expand="block"
+            color="primary"
+            class="ion-margin-top"
+            (click)="guardarCambiosPedido(pedido)"
+          >
+            Guardar cantidades
+          </ion-button>
+
+          <!-- Añadir un producto nuevo a este pedido -->
+          @if (productosDisponiblesParaPedido(pedido).length > 0) {
+            <div class="ion-margin-top">
+              <ion-item>
+                <ion-label position="stacked">Añadir producto</ion-label>
+                <ion-select [(ngModel)]="pedido.nuevoProductoId" placeholder="Seleccionar producto">
+                  @for (disp of productosDisponiblesParaPedido(pedido); track disp.id_producto) {
+                    <ion-select-option [value]="disp.id_producto">{{ disp.nombre }}</ion-select-option>
+                  }
+                </ion-select>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="stacked">Cantidad</ion-label>
+                <ion-input type="number" min="1" [(ngModel)]="pedido.nuevaCantidad" placeholder="Ej: 5"></ion-input>
+              </ion-item>
+
+              <ion-button
+                expand="block"
+                color="success"
+                size="small"
+                class="ion-margin-top"
+                [disabled]="!pedido.nuevoProductoId || !pedido.nuevaCantidad"
+                (click)="agregarProductoAPedido(pedido)"
+              >
+                + Añadir producto al pedido
+              </ion-button>
+            </div>
+          }
+        </ion-card-content>
+      </ion-card>
+    }
+  } @else {
+    <ion-card>
+      <ion-card-content>
+        <ion-text color="medium">Esta producción aún no tiene pedidos asociados.</ion-text>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <ion-button expand="block" color="medium" (click)="volver()">Volver</ion-button>
+</ion-content>
