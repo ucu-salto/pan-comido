@@ -15,6 +15,7 @@ const productos: FastifyPluginAsyncTypebox = async (
         200: Type.Array(Producto),
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "PANADERO", "RECEPCION", "CLIENTE"]),
     handler: async function (request, reply) {
       return await productosRepository.getAll();
     },
@@ -31,6 +32,7 @@ const productos: FastifyPluginAsyncTypebox = async (
         200: Producto,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN", "PANADERO", "RECEPCION", "CLIENTE"]),
     handler: async function (request, reply) {
       const producto = await productosRepository.getById(
         request.params.id_producto,
@@ -68,6 +70,7 @@ const productos: FastifyPluginAsyncTypebox = async (
         200: Producto,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const producto = await productosRepository.update(
         request.params.id_producto,
@@ -92,6 +95,7 @@ const productos: FastifyPluginAsyncTypebox = async (
         200: Producto,
       },
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const producto = request.body.activo
         ? await productosRepository.activate(request.params.id_producto)
@@ -109,6 +113,7 @@ const productos: FastifyPluginAsyncTypebox = async (
         id_producto: Type.Integer(),
       }),
     },
+    preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
       const borrado = await productosRepository.delete(
         request.params.id_producto,

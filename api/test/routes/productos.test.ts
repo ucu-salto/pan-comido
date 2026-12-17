@@ -8,7 +8,7 @@ import type {
 import { randomBytes } from "node:crypto";
 import { productosRepository } from "../../src/repositories/productos-repository.ts";
 
-// Login con el admin del seed para obtener el token (POST /productos está protegido)
+// Login con el admin del seed para obtener el token (las rutas de productos están protegidas)
 let token: string;
 
 before(async () => {
@@ -48,6 +48,7 @@ test("GET /productos devuelve el producto creado en el listado", async (t) => {
   //ACT
   const res = await app.inject({
     url: "/productos",
+    headers: { authorization: "Bearer " + token },
   });
   const productos: Producto[] = JSON.parse(res.payload);
   const productoEnListado = productos.find(
@@ -68,6 +69,7 @@ test("GET /productos/:id_producto devuelve el producto", async (t) => {
   //ACT
   const res = await app.inject({
     url: `/productos/${productoCreado.id_producto}`,
+    headers: { authorization: "Bearer " + token },
   });
   const producto: Producto = JSON.parse(res.payload);
 
@@ -84,6 +86,7 @@ test("GET /productos/:id_producto devuelve 404 si no existe", async (t) => {
   //ACT
   const res = await app.inject({
     url: "/productos/999999",
+    headers: { authorization: "Bearer " + token },
   });
 
   //ASSERT
@@ -140,6 +143,7 @@ test("PUT /productos/:id_producto modifica el producto", async (t) => {
   const res = await app.inject({
     method: "PUT",
     url: `/productos/${productoCreado.id_producto}`,
+    headers: { authorization: "Bearer " + token },
     payload: nuevosDatos,
   });
   const producto: Producto = JSON.parse(res.payload);
@@ -158,6 +162,7 @@ test("PUT /productos/:id_producto devuelve 404 si no existe", async (t) => {
   const res = await app.inject({
     method: "PUT",
     url: "/productos/999999",
+    headers: { authorization: "Bearer " + token },
     payload: datosProducto(),
   });
 
@@ -175,6 +180,7 @@ test("PATCH /productos/:id_producto desactiva el producto", async (t) => {
   const res = await app.inject({
     method: "PATCH",
     url: `/productos/${productoCreado.id_producto}`,
+    headers: { authorization: "Bearer " + token },
     payload: { activo: false },
   });
   const producto: Producto = JSON.parse(res.payload);
@@ -196,6 +202,7 @@ test("PATCH /productos/:id_producto activa el producto", async (t) => {
   const res = await app.inject({
     method: "PATCH",
     url: `/productos/${productoCreado.id_producto}`,
+    headers: { authorization: "Bearer " + token },
     payload: { activo: true },
   });
   const producto: Producto = JSON.parse(res.payload);
@@ -214,6 +221,7 @@ test("PATCH /productos/:id_producto devuelve 404 si no existe", async (t) => {
   const res = await app.inject({
     method: "PATCH",
     url: "/productos/999999",
+    headers: { authorization: "Bearer " + token },
     payload: { activo: false },
   });
 
@@ -230,6 +238,7 @@ test("DELETE /productos/:id_producto elimina el producto", async (t) => {
   const res = await app.inject({
     method: "DELETE",
     url: `/productos/${productoCreado.id_producto}`,
+    headers: { authorization: "Bearer " + token },
   });
   const productoBorrado = await productosRepository.getById(
     productoCreado.id_producto,
@@ -248,6 +257,7 @@ test("DELETE /productos/:id_producto devuelve 404 si no existe", async (t) => {
   const res = await app.inject({
     method: "DELETE",
     url: "/productos/999999",
+    headers: { authorization: "Bearer " + token },
   });
 
   //ASSERT
