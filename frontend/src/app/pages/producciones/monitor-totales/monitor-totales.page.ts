@@ -31,6 +31,7 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
   });
 
   totalesProductos = signal<ProductoMonitor[]>([]);
+  hayProduccionIniciada = signal<boolean>(false);
   sinConexion = signal<boolean>(false);
   ultimaActualizacion = signal<Date>(new Date());
 
@@ -62,13 +63,27 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
   async cargarTotalesDelDia() {
     try {
       const prodHoy = await this.produccionesService.getAll('hoy');
+      const abortadas: number[] = JSON.parse(localStorage.getItem('producciones_abortadas') || '[]');
+
+      // Excluir producciones ya cerradas
+      const noCerradas = prodHoy.filter((p) => !p.fecha_fin);
+      const iniciadas = noCerradas.filter((p) => Boolean(p.fecha_inicio));
+
+      const algunaIniciada = iniciadas.length > 0;
+      this.hayProduccionIniciada.set(algunaIniciada);
+
+      // Si hay producciones iniciadas, mostramos solo esas; si no hay ninguna iniciada, mostramos las abiertas en espera
+      const produccionesAMostrar = algunaIniciada ? iniciadas : noCerradas;
 
       const mapaTotales = new Map<string, ProductoMonitor>();
-      for (const prod of prodHoy) {
+      for (const prod of produccionesAMostrar) {
+        const estaIniciada = Boolean(prod.fecha_inicio);
+        const fueAbortada = abortadas.includes(prod.id_produccion);
         const items = await this.produccionPedidosService.getPedidosProductos(prod.id_produccion);
+
         for (const item of items) {
           const existente = mapaTotales.get(item.nombre_producto);
-          const itemElaborado = Boolean((item as any).elaborado);
+          const itemElaborado = estaIniciada && !fueAbortada && Boolean((item as any).elaborado);
 
           if (!existente) {
             mapaTotales.set(item.nombre_producto, {
@@ -76,12 +91,12 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
               nombre: item.nombre_producto,
               cantidad: Number(item.cantidad),
               elaborado: itemElaborado,
-              idsProduccion: [prod.id_produccion],
+              idsProduccion: estaIniciada ? [prod.id_produccion] : [],
             });
           } else {
             existente.cantidad += Number(item.cantidad);
             existente.elaborado = existente.elaborado && itemElaborado;
-            if (!existente.idsProduccion.includes(prod.id_produccion)) {
+            if (estaIniciada && !existente.idsProduccion.includes(prod.id_produccion)) {
               existente.idsProduccion.push(prod.id_produccion);
             }
           }
@@ -98,7 +113,13 @@ export class MonitorTotalesPage implements OnInit, OnDestroy {
   }
 
   async marcarElaborado(prod: ProductoMonitor) {
+    if (!this.hayProduccionIniciada() || prod.idsProduccion.length === 0) return;
+
     try {
+      const abortadas: number[] = JSON.parse(localStorage.getItem('producciones_abortadas') || '[]');
+      const nuevasAbortadas = abortadas.filter((id) => !prod.idsProduccion.includes(id));
+      localStorage.setItem('producciones_abortadas', JSON.stringify(nuevasAbortadas));
+
       for (const id_produccion of prod.idsProduccion) {
         await this.produccionPedidosService.marcarProductoElaborado(id_produccion, prod.id_producto);
       }

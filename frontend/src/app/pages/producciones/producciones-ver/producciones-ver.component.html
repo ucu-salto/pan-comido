@@ -1,5 +1,4 @@
-<!-- VISTA NORMAL EN PANTALLA (OPTIMIZADA PARA MÓVIL CON PESTAÑAS) -->
-<ion-content class="ion-padding solo-pantalla">
+<ion-content class="ion-padding">
   @if (produccion(); as p) {
     <ion-card>
       <ion-card-header>
@@ -23,15 +22,20 @@
 
         @if (!esPanadero) {
           <div class="ion-margin-top">
-            <ion-button color="dark" size="small" (click)="imprimirPlanilla()">
-              🖨️ IMPRIMIR / Guardar PDF
+            <ion-button
+              color="secondary"
+              size="small"
+              [disabled]="exportandoPdf()"
+              (click)="exportarPdfPlanilla()"
+            >
+              <ion-icon slot="start" name="document-text-outline"></ion-icon>
+              {{ exportandoPdf() ? 'Generando PDF...' : 'Exportar PDF' }}
             </ion-button>
           </div>
         }
       </ion-card-content>
     </ion-card>
 
-    <!-- 2. Pestañas para navegar rápido sin scroll largo -->
     <ion-segment [value]="vistaActiva" (ionChange)="cambiarVista($event)" class="ion-margin-vertical">
       <ion-segment-button value="productos">
         <ion-label>Productos</ion-label>
@@ -46,7 +50,6 @@
       }
     </ion-segment>
 
-    <!-- 3. Contenido dinámico según la pestaña seleccionada -->
     @if (vistaActiva === 'productos') {
       <ion-card>
         <ion-card-header>
@@ -113,62 +116,3 @@
     }
   }
 </ion-content>
-
-<!-- PLANILLA FORMATEADA PARA HOJA A4 (OCULTA EN PANTALLA, COMPLETA AL IMPRIMIR) -->
-@if (produccion(); as p) {
-  <div class="solo-impresion">
-    <header class="print-header">
-      <h1>Planilla de Producción #{{ p.numero }}</h1>
-      <p><strong>Fecha:</strong> {{ p.fecha | date:'dd/MM/yyyy':'UTC' }} | <strong>Estado:</strong> {{ obtenerEstado(p) }}</p>
-    </header>
-
-    <!-- 1. TOTALES PRIMERO -->
-    <section class="print-section">
-      <h2>1. Totales a Producir</h2>
-      <table class="print-table">
-        <thead>
-          <tr>
-            <th>Producto</th>
-            <th class="col-cant">Cantidad Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (prod of productosResource.value(); track prod.id_producto) {
-            <tr>
-              <td>{{ prod.nombre }}</td>
-              <td class="col-cant">{{ prod.cantidad }} un.</td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="2">Sin productos registrados</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </section>
-
-    <!-- 2. UN BLOQUE POR CLIENTE -->
-    <section class="print-section">
-      <h2>2. Detalle por Cliente</h2>
-      <div class="clientes-grid">
-        @for (pedido of pedidosPorCliente(); track pedido.id_pedido) {
-          <div class="cliente-bloque">
-            <h3>{{ pedido.nombre_cliente }} <small>(Pedido #{{ pedido.id_pedido }})</small></h3>
-            <ul>
-              @for (item of pedido.productos; track item.nombre_producto) {
-                <li>
-                  <span>{{ item.nombre_producto }}</span>
-                  <strong>{{ item.cantidad }} un.</strong>
-                </li>
-              }
-            </ul>
-          </div>
-        } @empty {
-          <p>No hay pedidos de clientes asociados.</p>
-        }
-      </div>
-    </section>
-  </div>
-}
-
-
