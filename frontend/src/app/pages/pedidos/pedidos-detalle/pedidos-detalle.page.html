@@ -150,8 +150,8 @@
                   <ion-col size="6" size-md="2"> ${{ producto.importe }} </ion-col>
 
                   <ion-col size="12" size-md="3">
-                    @if (!producto.horneado) {
-                    <ion-text color="medium">Por elaborar</ion-text>
+                    @if (!producto.elaborado) {
+                    <ion-text color="medium">Pendiente de elaborado</ion-text>
                     } @else if (producto.envasado) {
                     <ion-text color="success">Envasado</ion-text>
                     } @else if (produccion()?.abierta === false && pedido.estado === "ELABORACION") {

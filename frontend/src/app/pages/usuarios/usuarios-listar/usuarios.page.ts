@@ -14,8 +14,10 @@ import {
   IonRow,
   IonCol,
 } from '@ionic/angular';
-import { Router, RouterLinkActive, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import type { Usuario } from '../../../models/usuarios-models';
+import { NOTIFICATION_TYPES } from '../../../models/notifications';
+import { ErrorService } from '../../../services/notification/error.service';
 
 @Component({
   selector: 'app-usuarios',
@@ -39,6 +41,7 @@ import type { Usuario } from '../../../models/usuarios-models';
 export class UsuariosPage {
   private usuariosService = inject(UsuariosService);
   private alertController = inject(AlertController);
+  private errorService = inject(ErrorService);
 
   public usuariosResource = resource({
     loader: async () => {
@@ -73,9 +76,9 @@ export class UsuariosPage {
 
     const password: string = data.values.password;
     if (!/^[0-9]{4,}$/.test(password)) {
-      await this.mostrarAviso(
-        'Contraseña no válida',
-        'Tiene que tener solo números, mínimo 4. No se realizaron cambios',
+      this.errorService.addNotification(
+        NOTIFICATION_TYPES.ERROR,
+        'La contraseña debe tener solo números y un mínimo de 4. No se realizaron cambios',
       );
       return;
     }
@@ -83,12 +86,8 @@ export class UsuariosPage {
     try {
       await this.usuariosService.restablecerPassword(usuario.id_usuario, password);
       await this.mostrarAviso('Listo', `Se cambió la contraseña de ${usuario.username}`);
-    } catch (error) {
-      console.error('Error al restablecer la contraseña:', error);
-      await this.mostrarAviso(
-        'No se pudo restablecer',
-        'No se pudo cambiar la contraseña. Intentá de nuevo',
-      );
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
     }
   }
 
@@ -111,12 +110,8 @@ export class UsuariosPage {
     try {
       await this.usuariosService.revocarSesiones(usuario.id_usuario);
       await this.mostrarAviso('Listo', `Se revocaron las sesiones de ${usuario.username}`);
-    } catch (error) {
-      console.error('Error al revocar las sesiones:', error);
-      await this.mostrarAviso(
-        'No se pudo revocar',
-        'No se pudieron revocar las sesiones. Intentá de nuevo',
-      );
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
     }
   }
 
@@ -144,14 +139,8 @@ export class UsuariosPage {
     try {
       await this.usuariosService.delete(usuario.id_usuario);
       this.usuariosResource.reload();
-    } catch (error) {
-      console.error('Error al eliminar el usuario:', error);
-      const errorAlert = await this.alertController.create({
-        header: 'No se pudo eliminar',
-        message: 'El usuario esta relacionado con otros registros. No se realizaron cambios',
-        buttons: ['Aceptar'],
-      });
-      await errorAlert.present();
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
     }
   }
 }

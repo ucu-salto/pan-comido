@@ -93,7 +93,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
       precio_unitario: Number(l.precio_unitario),
       importe: Number(l.importe),
       envasado: l.envasado,
-      horneado: l.horneado,
+      elaborado: l.elaborado,
     })),
   };
 }
@@ -185,7 +185,7 @@ export const pedidosRepository = {
     );
     const ids = pedidos.rows.map((p) => p.id_pedido);
     const lineas = await myPool.query(
-      `SELECT pp.*, (prp.fecha_horneado IS NOT NULL) AS horneado
+      `SELECT pp.*, (prp.fecha_elaborado IS NOT NULL) AS elaborado
          FROM pedido_productos pp
          JOIN produccion_productos prp
            ON prp.id_produccion = pp.id_produccion
@@ -210,7 +210,7 @@ export const pedidosRepository = {
       return null;
     }
     const lineas = await myPool.query(
-      `SELECT pp.*, (prp.fecha_horneado IS NOT NULL) AS horneado
+      `SELECT pp.*, (prp.fecha_elaborado IS NOT NULL) AS elaborado
          FROM pedido_productos pp
          JOIN produccion_productos prp
            ON prp.id_produccion = pp.id_produccion
@@ -234,7 +234,7 @@ export const pedidosRepository = {
     const ids = pedidos.rows.map((p) => p.id_pedido);
 
     const lineas = await myPool.query(
-      `SELECT pp.*, (prp.fecha_horneado IS NOT NULL) AS horneado
+      `SELECT pp.*, (prp.fecha_elaborado IS NOT NULL) AS elaborado
          FROM pedido_productos pp
          JOIN produccion_productos prp
            ON prp.id_produccion = pp.id_produccion
