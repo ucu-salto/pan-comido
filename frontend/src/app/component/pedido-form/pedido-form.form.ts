@@ -1,7 +1,7 @@
-import { Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
-import { Location } from '@angular/common';
 import {
+  AlertController,
   IonButton,
   IonCard,
   IonCardContent,
@@ -59,7 +59,7 @@ export class PedidoFormForm {
   private produccionPedidosService = inject(ProduccionPedidosService);
   private produccionesService = inject(ProduccionesService);
   private errorService = inject(ErrorService);
-  private locationService = inject(Location);
+  private alertCtrl = inject(AlertController);
 
   public pedidoInicial = input<PedidoInput>({
     id_cliente: 0,
@@ -86,6 +86,15 @@ export class PedidoFormForm {
   public busquedaCliente = signal('');
   public mostrarClientes = signal(false);
   public indiceClienteActivo = signal(-1);
+
+  private reiniciarEstadoAuxiliar = effect(() => {
+    this.pedidoInicial();
+    this.busquedaCliente.set('');
+    this.mostrarClientes.set(false);
+    this.indiceClienteActivo.set(-1);
+    this.productoSeleccionado.set(null);
+    this.cantidadSeleccionada.set(1);
+  });
 
   // true cuando el pedido lo hace el propio cliente: no se muestra el buscador de cliente
   // y se usa el id_cliente que viene en pedidoInicial
@@ -379,7 +388,37 @@ export class PedidoFormForm {
     });
   }
 
-  public cancelarFormulario() {
-    this.locationService.back();
+  public async cancelarFormulario(): Promise<void> {
+    const inicial = this.pedidoInicial();
+    const actual = this.pedidoModel();
+    const productosIguales =
+      actual.productos.length === inicial.productos.length &&
+      actual.productos.every((linea) =>
+        inicial.productos.some(
+          (productoInicial) =>
+            productoInicial.id_producto === linea.id_producto && productoInicial.cantidad === linea.cantidad,
+        ),
+      );
+    const hayCambios =
+      actual.id_cliente !== inicial.id_cliente ||
+      actual.fecha_entrega !== inicial.fecha_entrega ||
+      (actual.notas ?? '') !== (inicial.notas ?? '') ||
+      !productosIguales;
+
+    if (hayCambios) {
+      const alert = await this.alertCtrl.create({
+        header: '¿Descartar los cambios?',
+        message: 'Se perderán los datos cargados en el pedido.',
+        buttons: [
+          { text: 'Seguir cargando', role: 'cancel' },
+          { text: 'Descartar', role: 'destructive' },
+        ],
+      });
+      await alert.present();
+      const { role } = await alert.onDidDismiss();
+      if (role !== 'destructive') return;
+    }
+
+    this.cancelar.emit();
   }
 }

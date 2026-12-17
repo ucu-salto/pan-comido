@@ -25,6 +25,15 @@ export class PedidosCrearPage {
     productos: [],
   };
 
+  ionViewWillEnter(): void {
+    this.pedidoVacio = {
+      id_cliente: 0,
+      fecha_entrega: '',
+      notas: null,
+      productos: [],
+    };
+  }
+
   public async crearPedido(pedido: PedidoInput): Promise<void> {
     try {
       const pedidoCreado = await this.pedidosService.create(pedido);
