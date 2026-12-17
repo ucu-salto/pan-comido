@@ -85,6 +85,7 @@ export class PedidoFormForm {
   public cantidadSeleccionada = signal<number | string>(1);
   public busquedaCliente = signal('');
   public mostrarClientes = signal(false);
+  public indiceClienteActivo = signal(-1);
 
   // true cuando el pedido lo hace el propio cliente: no se muestra el buscador de cliente
   // y se usa el id_cliente que viene en pedidoInicial
@@ -226,6 +227,7 @@ export class PedidoFormForm {
   public actualizarBusquedaCliente(valor: string | null | undefined): void {
     this.busquedaCliente.set(valor ?? '');
     this.mostrarClientes.set(true);
+    this.indiceClienteActivo.set(-1);
 
     this.pedidoModel.update((pedido) => ({
       ...pedido,
@@ -241,6 +243,47 @@ export class PedidoFormForm {
 
     this.busquedaCliente.set(nombre);
     this.mostrarClientes.set(false);
+    this.indiceClienteActivo.set(-1);
+  }
+
+  public manejarTeclaCliente(event: KeyboardEvent): void {
+    const clientes = this.clientesCoincidentes();
+
+    if (event.key === 'ArrowDown' && this.mostrarClientes()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        this.indiceClienteActivo.update((indice) => (indice + 1) % clientes.length);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowUp' && this.mostrarClientes()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        this.indiceClienteActivo.update((indice) => (indice <= 0 ? clientes.length - 1 : indice - 1));
+      }
+      return;
+    }
+
+    if (event.key === 'Enter' && this.mostrarClientes()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        const indice = this.indiceClienteActivo();
+        const cliente = clientes[indice >= 0 ? indice : 0];
+        this.seleccionarCliente(cliente.id_cliente, cliente.nombre);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && this.mostrarClientes()) {
+      event.preventDefault();
+      this.mostrarClientes.set(false);
+      this.indiceClienteActivo.set(-1);
+    }
+  }
+
+  public activarClienteConMouse(indice: number): void {
+    this.indiceClienteActivo.set(indice);
   }
 
   public fechaMinima = (() => {

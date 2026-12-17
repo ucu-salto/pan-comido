@@ -18,8 +18,14 @@
                         placeholder="Buscar cliente..."
                         id="cliente_pedido"
                         [value]="busquedaCliente()"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-controls="lista-clientes-pedido"
+                        [attr.aria-expanded]="mostrarClientes()"
+                        [attr.aria-activedescendant]="indiceClienteActivo() >= 0 ? 'cliente-opcion-' + clientesCoincidentes()[indiceClienteActivo()]?.id_cliente : null"
                         (ionFocus)="mostrarClientes.set(true)"
                         (ionInput)="actualizarBusquedaCliente($event.detail.value)"
+                        (keydown)="manejarTeclaCliente($event)"
                       ></ion-input>
                     </ion-col>
 
@@ -30,10 +36,24 @@
                 </ion-grid>
 
                 @if (mostrarClientes()) {
-                <ion-list>
-                  @for (cliente of clientesCoincidentes(); track cliente.id_cliente) {
-                  <ion-item button (click)="seleccionarCliente(cliente.id_cliente, cliente.nombre)">
-                    <ion-label>{{ cliente.nombre }}</ion-label>
+                <ion-list id="lista-clientes-pedido" role="listbox">
+                  @for (cliente of clientesCoincidentes(); track cliente.id_cliente; let i = $index) {
+                  <ion-item
+                    button
+                    role="option"
+                    [id]="'cliente-opcion-' + cliente.id_cliente"
+                    [attr.aria-selected]="indiceClienteActivo() === i"
+                    [class.cliente-activo]="indiceClienteActivo() === i"
+                    (mouseenter)="activarClienteConMouse(i)"
+                    (click)="seleccionarCliente(cliente.id_cliente, cliente.nombre)"
+                  >
+                    <ion-label>
+                      @if (indiceClienteActivo() === i) {
+                      <strong>{{ cliente.nombre }}</strong>
+                      } @else {
+                      {{ cliente.nombre }}
+                      }
+                    </ion-label>
                   </ion-item>
                   } @if (clientesCoincidentes().length === 0) {
                   <ion-item>
