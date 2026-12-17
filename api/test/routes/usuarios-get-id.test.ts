@@ -133,7 +133,7 @@ test("GET /usuarios/:id refleja los cambios hechos con PUT", async (t) => {
 
 test("GET /usuarios/:id es el mismo usuario que aparece en GET /usuarios", async (t) => {
   const app = await build(t);
-  const creado = await crearUsuarioDePrueba(t);
+  const creado = await crearUsuarioDePrueba(t, "RECEPCION");
 
   const porId = await app.inject({ url: "/usuarios/" + creado.id_usuario });
   const lista = await app.inject({ url: "/usuarios" });
