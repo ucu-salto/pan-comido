@@ -80,10 +80,9 @@ export class ClientesVerPage implements ViewWillEnter {
     const c = this.cliente();
     if (!c) return [];
     return [
-      { etiqueta: 'ID Cliente', valor: `#${c.id_cliente}` },
       { etiqueta: 'Nombre', valor: c.nombre },
-      { etiqueta: 'Usuario', valor: `@${c.username}` },
-      { etiqueta: 'Email', valor: c.email },
+      { etiqueta: 'Nombre de usuario', valor: `@${c.username}` },
+      { etiqueta: 'Correo electrónico', valor: c.email },
       { etiqueta: 'Teléfono', valor: c.telefono },
       { etiqueta: 'Saldo actual', valor: `$${c.saldo}` },
       {
@@ -253,7 +252,7 @@ export class ClientesVerPage implements ViewWillEnter {
           valor: c ? `${c.nombre} (@${c.username})` : `Cliente #${pedidoCompleto.id_cliente}`,
         },
         { etiqueta: 'Teléfono', valor: c?.telefono ?? '-' },
-        { etiqueta: 'Email', valor: c?.email ?? '-' },
+        { etiqueta: 'Correo electrónico', valor: c?.email ?? '-' },
         { etiqueta: 'Producción', valor: `#${pedidoCompleto.id_produccion}` },
         {
           etiqueta: 'Fecha del pedido',

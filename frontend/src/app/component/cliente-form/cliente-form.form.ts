@@ -40,9 +40,9 @@ export class ClienteFormComponent {
 
   public clienteForm = form(this.cliente, (schemaPath) => {
     required(schemaPath.nombre, { message: 'El nombre es obligatorio' });
-    required(schemaPath.username, { message: 'El username es obligatorio' });
-    required(schemaPath.email, { message: 'El email es obligatorio' });
-    email(schemaPath.email, { message: 'Ingresá un email válido' });
+    required(schemaPath.username, { message: 'El nombre de usuario es obligatorio' });
+    required(schemaPath.email, { message: 'El correo electrónico es obligatorio' });
+    email(schemaPath.email, { message: 'Ingresá un correo electrónico válido' });
     required(schemaPath.telefono, { message: 'El teléfono es obligatorio' });
   });
 
