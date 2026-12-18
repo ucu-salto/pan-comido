@@ -35,11 +35,11 @@ export class UsuarioFormForm {
 
   public usuarioModel = linkedSignal<UsuarioInput>(() => ({ ...this.usuarioInicial() }));
   public usuarioForm = form(this.usuarioModel, (usuario) => {
-    required(usuario.nombre, { message: 'Nombre is required' });
-    required(usuario.username, { message: 'Nombre de usuario is required' });
-    required(usuario.email, { message: 'Email is required' });
-    email(usuario.email, { message: 'Email is required' });
-    required(usuario.rol, { message: 'Rol is required' });
+    required(usuario.nombre, { message: 'El nombre es obligatorio' });
+    required(usuario.username, { message: 'El nombre de usuario es obligatorio' });
+    required(usuario.email, { message: 'El correo electrónico es obligatorio' });
+    email(usuario.email, { message: 'Ingresá un correo electrónico válido' });
+    required(usuario.rol, { message: 'El rol es obligatorio' });
   });
 
   public guardar = output<UsuarioInput>();
