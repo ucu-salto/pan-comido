@@ -118,12 +118,19 @@ const producciones: FastifyPluginAsyncTypebox = async (
     // Solo ADMIN.
     preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
-      const produccion = await produccionesRepository.update(
-        request.params.id_produccion,
-        request.body,
-      );
-      if (!produccion) return reply.notFound("Producción no encontrada");
-      return produccion;
+      try {
+        const produccion = await produccionesRepository.update(
+          request.params.id_produccion,
+          request.body,
+        );
+        if (!produccion) return reply.notFound("Producción no encontrada");
+        return produccion;
+      } catch (error: any) {
+        if (error.status) {
+          return reply.code(error.status).send({ message: error.message });
+        }
+        throw error;
+      }
     },
   });
 
