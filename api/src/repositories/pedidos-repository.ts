@@ -27,6 +27,15 @@ function errorHttp(status: number, mensaje: string) {
 // Existe en los datos de prueba; si falta (base nueva sin seed) se crea sin credenciales.
 export const USERNAME_MOSTRADOR = "mostrador";
 
+function fechaHoraLocal(valor: Date | string): string {
+  const fecha = valor instanceof Date ? valor : new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return String(valor);
+
+  const dosDigitos = (numero: number) => String(numero).padStart(2, "0");
+  return `${fecha.getFullYear()}-${dosDigitos(fecha.getMonth() + 1)}-${dosDigitos(fecha.getDate())}` +
+    `T${dosDigitos(fecha.getHours())}:${dosDigitos(fecha.getMinutes())}:${dosDigitos(fecha.getSeconds())}`;
+}
+
 async function obtenerIdMostrador(client: PoolClient): Promise<number> {
   const existe = await client.query(
     "SELECT id_usuario FROM usuarios WHERE username = $1",
@@ -80,7 +89,7 @@ function armarPedido(fila: any, lineas: any[]): Pedido {
     importe: Number(fila.importe),
     saldo: Number(fila.saldo),
     fecha_creacion: new Date(fila.fecha_creacion).toISOString(),
-    fecha_entrega: new Date(fila.fecha_entrega).toISOString(),
+    fecha_entrega: fechaHoraLocal(fila.fecha_entrega),
     fecha_entregado: fila.fecha_entregado
       ? new Date(fila.fecha_entregado).toISOString()
       : null,

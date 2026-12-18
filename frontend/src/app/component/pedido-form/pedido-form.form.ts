@@ -137,8 +137,8 @@ export class PedidoFormForm {
       return (_fecha: string) => true;
     }
 
-    const fechasAbiertas = this.fechasProduccionAbiertas();
-    return (fecha: string) => fechasAbiertas.has(fecha.slice(0, 10));
+    this.produccionesResource.value();
+    return (fecha: string) => this.obtenerIdProduccionParaFecha(fecha) !== undefined;
   });
 
   public totalEstimado = computed(() => {
@@ -380,7 +380,7 @@ export class PedidoFormForm {
       return;
     }
 
-    if (this.restringirFechasProduccion() && !this.fechasProduccionAbiertas().has(pedido.fecha_entrega.slice(0, 10))) {
+    if (this.restringirFechasProduccion() && this.idProduccionSeleccionada() === undefined) {
       this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Seleccioná una fecha con producción abierta');
       return;
     }
@@ -409,7 +409,7 @@ export class PedidoFormForm {
 
     this.guardar.emit({
       id_cliente: Number(pedido.id_cliente),
-      fecha_entrega: fechaEntrega.toISOString(),
+      fecha_entrega: pedido.fecha_entrega,
       notas: pedido.notas?.trim() || undefined,
       productos: pedido.productos.map((producto) => ({
         id_producto: Number(producto.id_producto),
