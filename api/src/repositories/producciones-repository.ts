@@ -68,6 +68,33 @@ class ProduccionesRepository implements BaseRepository<Produccion> {
     id_produccion: number,
     datos: ProduccionUpdate,
   ): Promise<Produccion | null> {
+    // Iniciar = pasar fecha_inicio de NULL a una fecha. Solo se permite
+    // si la producción es del día actual y sigue abierta.
+    const quiereIniciar =
+      datos.fecha_inicio !== undefined && datos.fecha_inicio !== null;
+    if (quiereIniciar) {
+      const permitida = await myPool.query(
+        `SELECT 1 FROM produccion
+          WHERE id_produccion = $1
+            AND fecha = CURRENT_DATE
+            AND fecha_inicio IS NULL`,
+        [id_produccion],
+      );
+      if (permitida.rowCount === 0) {
+        const existe = await myPool.query(
+          "SELECT 1 FROM produccion WHERE id_produccion = $1",
+          [id_produccion],
+        );
+        const error: any = new Error(
+          existe.rowCount
+            ? "Solo se puede iniciar una producción del día actual que esté abierta"
+            : "Producción no encontrada",
+        );
+        error.status = existe.rowCount ? 409 : 404;
+        throw error;
+      }
+    }
+
     const resultado = await myPool.query<Produccion>(
       `UPDATE produccion SET
         fecha = COALESCE($1, fecha),
