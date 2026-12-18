@@ -20,6 +20,17 @@ export class UsuariosDetallePage {
     loader: async ({ params }) => await this.usuariosService.getById(params.id_usuario),
   });
 
+  // Nombre del rol como se muestra en pantalla (el mismo que en el formulario de usuarios)
+  public etiquetaRol(rol: string): string {
+    const etiquetas: Record<string, string> = {
+      ADMIN: 'Administrador',
+      CLIENTE: 'Cliente',
+      RECEPCION: 'Recepcionista',
+      PANADERO: 'Panadero',
+    };
+    return etiquetas[rol] ?? rol;
+  }
+
   public volver() {
     this.locationService.back();
   }
