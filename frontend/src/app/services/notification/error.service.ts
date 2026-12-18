@@ -21,8 +21,7 @@ export class ErrorService {
   }
 
   public addErrorFromError(error: Error): void {
-    const message =
-      error instanceof HttpErrorResponse ? (error.error?.message ?? error.message) : error.message;
+    const message = error instanceof HttpErrorResponse ? (error.error?.message ?? error.message) : error.message;
 
     this.addNotification(NOTIFICATION_TYPES.ERROR, message);
   }

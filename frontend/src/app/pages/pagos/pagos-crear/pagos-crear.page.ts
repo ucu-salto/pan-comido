@@ -36,16 +36,8 @@ export class PagosCrearPage {
         throw new Error('No se encontró el pedido seleccionado');
       }
       await this.pagosService.createByCliente(pedido.id_cliente, pago);
-    } catch (error) {
-      if (error instanceof Error) {
-        this.errorService.addErrorFromError(error);
-      } else {
-        this.errorService.addNotification(
-          NOTIFICATION_TYPES.ERROR,
-          'No se pudo registrar el pago por un error inesperado.',
-        );
-      }
-      return;
+    } catch (error: any) {
+      this.errorService.addErrorFromError(error);
     }
 
     this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Pago registrado correctamente');
