@@ -31,6 +31,7 @@ interface IngredienteCatalogo {
 @Component({
   selector: 'app-produccion-ingredientes',
   templateUrl: './produccion-ingredientes.page.html',
+  styleUrls: ['./produccion-ingredientes.page.scss'],
   standalone: true,
   imports: [
     CommonModule,

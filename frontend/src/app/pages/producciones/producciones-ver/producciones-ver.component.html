@@ -17,7 +17,9 @@
         </p>
         <p><strong>Estado:</strong> {{ obtenerEstado(p) }}</p>
         <p>
-          <strong>Bandejas necesarias:</strong> {{ totalBandejas() }} {{ totalBandejas() === 1 ? 'bandeja' : 'bandejas' }}
+          <strong>Bandejas necesarias:</strong>
+          <span class="numero-grande">{{ totalBandejas() }}</span>
+          {{ totalBandejas() === 1 ? 'bandeja' : 'bandejas' }}
         </p>
 
         @if (!esPanadero) {
@@ -59,8 +61,8 @@
           <ion-list>
             @for (prod of productosResource.value(); track prod.id_producto) {
               <ion-item>
-                <ion-label>{{ prod.nombre }}</ion-label>
-                <ion-note slot="end">{{ prod.cantidad }} un.</ion-note>
+                <ion-label class="nombre-grande">{{ prod.nombre }}</ion-label>
+                <ion-note slot="end" class="numero-grande">{{ prod.cantidad }} un.</ion-note>
               </ion-item>
             } @empty {
               <p>No hay productos asociados a esta producción.</p>
@@ -79,8 +81,8 @@
           <ion-list>
             @for (ing of ingredientesResource.value(); track ing.id_ingrediente) {
               <ion-item>
-                <ion-label>{{ ing.nombre }}</ion-label>
-                <ion-note slot="end">{{ formatearCantidad(ing.cantidad) }}</ion-note>
+                <ion-label class="nombre-grande">{{ ing.nombre }}</ion-label>
+                <ion-note slot="end" class="numero-grande">{{ formatearCantidad(ing.cantidad) }}</ion-note>
               </ion-item>
             } @empty {
               <p>No hay ingredientes calculados.</p>
@@ -102,8 +104,8 @@
               <ion-list>
                 @for (item of pedido.productos; track item.nombre_producto) {
                   <ion-item>
-                    <ion-label>{{ item.nombre_producto }}</ion-label>
-                    <ion-note slot="end">{{ item.cantidad }} un.</ion-note>
+                    <ion-label class="nombre-grande">{{ item.nombre_producto }}</ion-label>
+                    <ion-note slot="end" class="numero-grande">{{ item.cantidad }} un.</ion-note>
                   </ion-item>
                 }
               </ion-list>

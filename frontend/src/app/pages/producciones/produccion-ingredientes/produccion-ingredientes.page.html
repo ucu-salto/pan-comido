@@ -12,7 +12,7 @@
           @for (ing of receta(); track ing.id_ingrediente) {
             <ion-item>
               <ion-label>
-                <h2>{{ ing.nombre }}</h2>
+                <h2 class="nombre-grande">{{ ing.nombre }}</h2>
                 <p>Gramos por kg de harina</p>
               </ion-label>
 
@@ -20,7 +20,7 @@
                 type="number"
                 min="1"
                 [(ngModel)]="ing.cantidad"
-                style="max-width: 90px; text-align: right;"
+                class="cantidad-grande cantidad-compacta"
               ></ion-input>
 
               <ion-button slot="end" size="small" color="primary" (click)="guardarCantidad(ing)">
@@ -56,7 +56,7 @@
 
       <ion-item>
         <ion-label position="stacked">Cantidad (g por kg harina)</ion-label>
-        <ion-input type="number" min="1" [(ngModel)]="cantidadNueva" placeholder="Ej: 500"></ion-input>
+        <ion-input type="number" min="1" [(ngModel)]="cantidadNueva" placeholder="Ej: 500" class="cantidad-grande"></ion-input>
       </ion-item>
 
       <ion-button
@@ -84,7 +84,7 @@
 
       <ion-item>
         <ion-label position="stacked">Cantidad (g por kg harina)</ion-label>
-        <ion-input type="number" min="1" [(ngModel)]="nuevaCantidadCrear" placeholder="Ej: 150"></ion-input>
+        <ion-input type="number" min="1" [(ngModel)]="nuevaCantidadCrear" placeholder="Ej: 150" class="cantidad-grande"></ion-input>
       </ion-item>
 
       <ion-button

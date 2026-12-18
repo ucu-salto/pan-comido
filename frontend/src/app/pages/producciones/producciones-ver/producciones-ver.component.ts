@@ -26,6 +26,7 @@ import { PdfService } from '../../../services/api/services/api/pdf.service';
 @Component({
   selector: 'app-ver-producciones',
   templateUrl: './producciones-ver.component.html',
+  styleUrls: ['./producciones-ver.component.scss'],
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [CommonModule],
