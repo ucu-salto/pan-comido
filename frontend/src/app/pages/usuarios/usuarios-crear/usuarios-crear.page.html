@@ -1,6 +1,7 @@
 <ion-content>
   <app-usuario-form
     [usuarioInicial]="usuarioVacio()"
+    [pedirPassword]="true"
     (guardar)="crearUsuario($event)"
     (cancelar)="cancelarUsuario()"
   ></app-usuario-form>

@@ -2,6 +2,7 @@ import { Type } from "typebox";
 import { usuariosRepository } from "../../repositories/usuarios-repo.ts";
 import {
   Usuario,
+  UsuarioCrearInput,
   UsuarioInput,
   UsuarioParams,
 } from "../../models/usuarios-models.ts";
@@ -43,11 +44,13 @@ const usuarios: FastifyPluginAsyncTypebox = async (fastify): Promise<void> => {
   fastify.post("/", {
     schema: {
       tags: ["usuarios"],
-      body: UsuarioInput,
+      body: UsuarioCrearInput,
       response: { 201: Usuario },
     },
     handler: async function (request, reply) {
-      const nuevo = await usuariosRepository.create(request.body);
+      // La contrasena no es parte del usuario: se guarda aparte, en credenciales
+      const { password, ...datos } = request.body;
+      const nuevo = await usuariosRepository.create(datos, password);
       return reply.code(201).send(nuevo);
       // try {
       //   const nuevo = await usuariosRepository.create(request.body);

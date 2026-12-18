@@ -34,6 +34,15 @@ export const UsuarioInput = Type.Object({
 
 export type UsuarioInput = Type.Static<typeof UsuarioInput>;
 
+// Al crear un usuario se puede mandar su contrasena (solo numeros, minimo 4,
+// igual que PasswordInput). Si no viene, el usuario queda sin credenciales.
+export const UsuarioCrearInput = Type.Object({
+  ...UsuarioInput.properties,
+  password: Type.Optional(Type.String({ pattern: "^[0-9]{4,}$" })),
+});
+
+export type UsuarioCrearInput = Type.Static<typeof UsuarioCrearInput>;
+
 export const UsuarioParams = Type.Object({
   id_usuario: Type.Integer(),
 });

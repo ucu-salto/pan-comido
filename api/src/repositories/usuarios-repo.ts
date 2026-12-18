@@ -26,12 +26,35 @@ class UsuariosRepository implements BaseRepository<Usuario> {
     return res.rows[0];
   }
 
-  async create(entity: UsuarioInput): Promise<Usuario> {
-    const res = await myPool.query(
-      "INSERT INTO usuarios (username, nombre, email, rol) VALUES ($1, $2, $3, $4) RETURNING *",
-      [entity.username, entity.nombre, entity.email, entity.rol],
-    );
-    return res.rows[0];
+  // Con password crea tambien sus credenciales, en la misma transaccion: si algo
+  // falla no queda un usuario sin contrasena a medio crear.
+  async create(entity: UsuarioInput, password?: string): Promise<Usuario> {
+    const datos = [entity.username, entity.nombre, entity.email, entity.rol];
+    const insertar =
+      "INSERT INTO usuarios (username, nombre, email, rol) VALUES ($1, $2, $3, $4) RETURNING *";
+    if (!password) {
+      const res = await myPool.query(insertar, datos);
+      return res.rows[0];
+    }
+
+    const client = await myPool.connect();
+    try {
+      await client.query("BEGIN");
+      const res = await client.query(insertar, datos);
+      const usuario: Usuario = res.rows[0];
+      await client.query(
+        `INSERT INTO credenciales (id_usuario, password_hash)
+         VALUES ($1, crypt($2, gen_salt('bf')))`,
+        [usuario.id_usuario, password],
+      );
+      await client.query("COMMIT");
+      return usuario;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   async update(

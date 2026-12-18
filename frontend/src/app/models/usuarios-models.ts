@@ -13,4 +13,6 @@ export interface UsuarioInput {
   username: string;
   email: string;
   rol: 'ADMIN' | 'PANADERO' | 'RECEPCION' | 'CLIENTE';
+  // Solo al crear: la API la guarda aparte, en las credenciales
+  password?: string;
 }
