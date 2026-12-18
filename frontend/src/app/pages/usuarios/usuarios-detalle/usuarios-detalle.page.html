@@ -5,11 +5,10 @@
     </ion-card-header>
     <ion-card-content>
       @if (usuarioResource.value(); as u) {
-      <p><strong>ID:</strong> {{ u.id_usuario }}</p>
       <p><strong>Nombre:</strong> {{ u.nombre }}</p>
-      <p><strong>Username:</strong> {{ u.username }}</p>
-      <p><strong>Email:</strong> {{ u.email }}</p>
-      <p><strong>Rol:</strong> {{ u.rol }}</p>
+      <p><strong>Nombre de usuario:</strong> {{ u.username }}</p>
+      <p><strong>Correo electrónico:</strong> {{ u.email }}</p>
+      <p><strong>Rol:</strong> {{ etiquetaRol(u.rol) }}</p>
       <p><strong>Estado:</strong> {{ u.activo ? 'Activo' : 'Desactivado' }}</p>
       @if (u.fecha_desactivado) {
       <p><strong>Fecha de desactivación:</strong> {{ u.fecha_desactivado | date: 'dd/MM/yyyy HH:mm' }}</p>

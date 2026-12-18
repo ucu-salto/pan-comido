@@ -10,8 +10,7 @@
             </ion-card-header>
 
             <ion-card-content>
-              <p><strong>ID:</strong> {{ c.id_cliente }}</p>
-              <p><strong>Email:</strong> {{ c.email }}</p>
+              <p><strong>Correo electrónico:</strong> {{ c.email }}</p>
               <p><strong>Teléfono:</strong> {{ c.telefono }}</p>
               <p><strong>Saldo:</strong> ${{ c.saldo }}</p>
               <p>
@@ -70,7 +69,10 @@
                 <ion-row class="ion-margin-bottom">
                   <ion-col size="12">
                     <p>
-                      <strong>Pedido #{{ pedido.id_pedido }}</strong>
+                      <a
+                        class="link-pedido"
+                        [routerLink]="['/clientes', c.id_cliente, 'pedidos', pedido.id_pedido]"
+                      >Pedido #{{ pedido.id_pedido }}</a>
                       <ion-badge
                         [style]="getEstiloEstadoPago(pedido.estadoPago)"
                         class="ion-margin-start"

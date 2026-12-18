@@ -1,7 +1,7 @@
 <ion-content class="ion-padding">
   <h2>Nueva Producción</h2>
 
-  <ion-item>
+  <ion-item class="campo-fecha">
     <ion-label position="stacked">Fecha *</ion-label>
     <ion-input 
       type="date" 
@@ -20,7 +20,7 @@
     <ion-button 
       type="button" 
       color="primary" 
-      [disabled]="!datosGenericos.fecha"
+      [disabled]="!datosGenericos.fecha || guardando"
       (click)="Guardar(datosGenericos)">
       GUARDAR
     </ion-button>

@@ -1,7 +1,7 @@
-import { Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
-import { Location } from '@angular/common';
 import {
+  AlertController,
   IonButton,
   IonCard,
   IonCardContent,
@@ -59,7 +59,7 @@ export class PedidoFormForm {
   private produccionPedidosService = inject(ProduccionPedidosService);
   private produccionesService = inject(ProduccionesService);
   private errorService = inject(ErrorService);
-  private locationService = inject(Location);
+  private alertCtrl = inject(AlertController);
 
   public pedidoInicial = input<PedidoInput>({
     id_cliente: 0,
@@ -83,8 +83,20 @@ export class PedidoFormForm {
 
   public productoSeleccionado = signal<number | null>(null);
   public cantidadSeleccionada = signal<number | string>(1);
+  public cantidadBorradores = signal<Record<number, string>>({});
   public busquedaCliente = signal('');
   public mostrarClientes = signal(false);
+  public indiceClienteActivo = signal(-1);
+
+  private reiniciarEstadoAuxiliar = effect(() => {
+    this.pedidoInicial();
+    this.busquedaCliente.set('');
+    this.mostrarClientes.set(false);
+    this.indiceClienteActivo.set(-1);
+    this.productoSeleccionado.set(null);
+    this.cantidadSeleccionada.set(1);
+    this.cantidadBorradores.set({});
+  });
 
   // true cuando el pedido lo hace el propio cliente: no se muestra el buscador de cliente
   // y se usa el id_cliente que viene en pedidoInicial
@@ -125,8 +137,8 @@ export class PedidoFormForm {
       return (_fecha: string) => true;
     }
 
-    const fechasAbiertas = this.fechasProduccionAbiertas();
-    return (fecha: string) => fechasAbiertas.has(fecha.slice(0, 10));
+    this.produccionesResource.value();
+    return (fecha: string) => this.obtenerIdProduccionParaFecha(fecha) !== undefined;
   });
 
   public totalEstimado = computed(() => {
@@ -167,7 +179,22 @@ export class PedidoFormForm {
     return this.pedidoModel().productos.find((linea) => linea.id_producto === idProducto)?.cantidad ?? 0;
   }
 
+  public cantidadValor(idProducto: number): string {
+    return this.cantidadBorradores()[idProducto] ?? String(this.cantidadProducto(idProducto));
+  }
+
+  public cantidadInvalida(idProducto: number): boolean {
+    const borrador = this.cantidadBorradores()[idProducto];
+    if (borrador === undefined) return false;
+    return !/^\d+$/.test(borrador) || !Number.isSafeInteger(Number(borrador));
+  }
+
   public cambiarCantidad(idProducto: number, cambio: number): void {
+    this.cantidadBorradores.update((borradores) => {
+      const { [idProducto]: _, ...resto } = borradores;
+      return resto;
+    });
+
     this.pedidoModel.update((pedido) => {
       const cantidadActual = pedido.productos.find((linea) => linea.id_producto === idProducto)?.cantidad ?? 0;
 
@@ -189,14 +216,17 @@ export class PedidoFormForm {
     });
   }
 
-  public actualizarCantidad(idProducto: number, valor: string | null | undefined): void {
-    const cantidadTexto = (valor ?? '').replace(/[^0-9]/g, '');
-    const cantidad = Number(cantidadTexto) || 0;
+  public actualizarCantidad(idProducto: number, event: CustomEvent<{ value?: string | null }>): void {
+    const valor = event.detail.value ?? '';
+    const cantidad = Number(valor);
+
+    this.cantidadBorradores.update((borradores) => ({ ...borradores, [idProducto]: valor }));
+    if (!/^\d+$/.test(valor) || !Number.isSafeInteger(cantidad)) return;
 
     this.pedidoModel.update((pedido) => {
       const productos = pedido.productos.filter((linea) => linea.id_producto !== idProducto);
 
-      if (cantidad > 0) {
+      if (valor !== '' && cantidad > 0) {
         productos.push({
           id_producto: idProducto,
           cantidad,
@@ -207,6 +237,11 @@ export class PedidoFormForm {
         ...pedido,
         productos,
       };
+    });
+
+    this.cantidadBorradores.update((borradores) => {
+      const { [idProducto]: _, ...resto } = borradores;
+      return resto;
     });
   }
 
@@ -226,6 +261,7 @@ export class PedidoFormForm {
   public actualizarBusquedaCliente(valor: string | null | undefined): void {
     this.busquedaCliente.set(valor ?? '');
     this.mostrarClientes.set(true);
+    this.indiceClienteActivo.set(-1);
 
     this.pedidoModel.update((pedido) => ({
       ...pedido,
@@ -241,6 +277,47 @@ export class PedidoFormForm {
 
     this.busquedaCliente.set(nombre);
     this.mostrarClientes.set(false);
+    this.indiceClienteActivo.set(-1);
+  }
+
+  public manejarTeclaCliente(event: KeyboardEvent): void {
+    const clientes = this.clientesCoincidentes();
+
+    if (event.key === 'ArrowDown' && this.mostrarClientes()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        this.indiceClienteActivo.update((indice) => (indice + 1) % clientes.length);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowUp' && this.mostrarClientes()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        this.indiceClienteActivo.update((indice) => (indice <= 0 ? clientes.length - 1 : indice - 1));
+      }
+      return;
+    }
+
+    if (event.key === 'Enter' && this.mostrarClientes()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        const indice = this.indiceClienteActivo();
+        const cliente = clientes[indice >= 0 ? indice : 0];
+        this.seleccionarCliente(cliente.id_cliente, cliente.nombre);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && this.mostrarClientes()) {
+      event.preventDefault();
+      this.mostrarClientes.set(false);
+      this.indiceClienteActivo.set(-1);
+    }
+  }
+
+  public activarClienteConMouse(indice: number): void {
+    this.indiceClienteActivo.set(indice);
   }
 
   public fechaMinima = (() => {
@@ -284,6 +361,11 @@ export class PedidoFormForm {
     event.preventDefault();
     this.pedidoForm().markAsTouched();
 
+    if (Object.keys(this.cantidadBorradores()).some((id) => this.cantidadInvalida(Number(id)))) {
+      this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Ingresá cantidades enteras en todos los productos');
+      return;
+    }
+
     const pedido = this.pedidoModel();
     const camposFaltantes: string[] = [];
     if (Number(pedido.id_cliente) < 1) {
@@ -298,7 +380,7 @@ export class PedidoFormForm {
       return;
     }
 
-    if (this.restringirFechasProduccion() && !this.fechasProduccionAbiertas().has(pedido.fecha_entrega.slice(0, 10))) {
+    if (this.restringirFechasProduccion() && this.idProduccionSeleccionada() === undefined) {
       this.errorService.addNotification(NOTIFICATION_TYPES.WARNING, 'Seleccioná una fecha con producción abierta');
       return;
     }
@@ -327,7 +409,7 @@ export class PedidoFormForm {
 
     this.guardar.emit({
       id_cliente: Number(pedido.id_cliente),
-      fecha_entrega: fechaEntrega.toISOString(),
+      fecha_entrega: pedido.fecha_entrega,
       notas: pedido.notas?.trim() || undefined,
       productos: pedido.productos.map((producto) => ({
         id_producto: Number(producto.id_producto),
@@ -336,7 +418,37 @@ export class PedidoFormForm {
     });
   }
 
-  public cancelarFormulario() {
-    this.locationService.back();
+  public async cancelarFormulario(): Promise<void> {
+    const inicial = this.pedidoInicial();
+    const actual = this.pedidoModel();
+    const productosIguales =
+      actual.productos.length === inicial.productos.length &&
+      actual.productos.every((linea) =>
+        inicial.productos.some(
+          (productoInicial) =>
+            productoInicial.id_producto === linea.id_producto && productoInicial.cantidad === linea.cantidad,
+        ),
+      );
+    const hayCambios =
+      actual.id_cliente !== inicial.id_cliente ||
+      actual.fecha_entrega !== inicial.fecha_entrega ||
+      (actual.notas ?? '') !== (inicial.notas ?? '') ||
+      !productosIguales;
+
+    if (hayCambios) {
+      const alert = await this.alertCtrl.create({
+        header: '¿Descartar los cambios?',
+        message: 'Se perderán los datos cargados en el pedido.',
+        buttons: [
+          { text: 'Seguir cargando', role: 'cancel' },
+          { text: 'Descartar', role: 'destructive' },
+        ],
+      });
+      await alert.present();
+      const { role } = await alert.onDidDismiss();
+      if (role !== 'destructive') return;
+    }
+
+    this.cancelar.emit();
   }
 }

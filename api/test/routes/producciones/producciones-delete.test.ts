@@ -83,6 +83,19 @@ test("DELETE /producciones/:id con texto devuelve 400", async (t) => {
   assert.strictEqual(res.statusCode, 400);
 });
 
+// Producción con pedidos no se puede eliminar.
+test("DELETE /producciones/:id con pedidos asociados devuelve 409", async (t) => {
+  const app = await build(t);
+
+  const res = await app.inject({
+    method: "DELETE",
+    headers: { authorization: "Bearer " + token },
+    url: "/producciones/1",
+  });
+
+  assert.strictEqual(res.statusCode, 409);
+  assert.match(JSON.parse(res.payload).message, /pedidos asociados/);
+});
 
 test("DELETE /producciones sin token devuelve 401", async (t) => {
   const app = await build(t);
