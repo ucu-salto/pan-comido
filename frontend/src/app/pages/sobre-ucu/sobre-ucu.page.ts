@@ -115,14 +115,6 @@ const INTEGRANTES: Integrante[] = [
     foto: 'assets/images/equipo/emanuel-aristov.jpg',
   },
   {
-    nombre: 'Joaquin Diaz',
-    rol: 'Infraestructura',
-    area: '',
-    equipo: 'INFRAESTRUCTURA',
-    lider: false,
-    foto: 'assets/images/equipo/joaquin-diaz.jpg',
-  },
-  {
     nombre: 'Nicolas Diaz',
     rol: 'Infraestructura',
     area: '',
@@ -144,7 +136,7 @@ const INTEGRANTES: Integrante[] = [
     area: '',
     equipo: 'INFRAESTRUCTURA',
     lider: false,
-    foto: '',
+    foto: 'assets/images/equipo/tamara-flores.jpg',
   },
   {
     nombre: 'Agustin Cigaran',
@@ -217,6 +209,14 @@ const INTEGRANTES: Integrante[] = [
     equipo: 'DESARROLLO',
     lider: false,
     foto: 'assets/images/equipo/lautaro-pereira.jpg',
+  },
+  {
+    nombre: 'Joaquin Diaz',
+    rol: 'Desarrollador',
+    area: '',
+    equipo: 'DESARROLLO',
+    lider: false,
+    foto: 'assets/images/equipo/joaquin-diaz.jpg',
   },
 ];
 
