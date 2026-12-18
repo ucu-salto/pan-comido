@@ -1,110 +1,90 @@
 <ion-content class="ion-padding">
   <!-- Barra superior de acciones -->
   <div class="header-actions">
-    <ion-button color="tertiary" [routerLink]="['/admin/producciones/monitor']">
-      📺 MODO MONITOR
-    </ion-button>
+    <ion-button color="tertiary" [routerLink]="['/admin/producciones/monitor']"> 📺 MODO MONITOR </ion-button>
 
     @if (!esPanadero) {
-      <ion-button color="success" [routerLink]="['/admin/producciones/crear']">
-        + CREAR
-      </ion-button>
+    <ion-button color="success" [routerLink]="['/admin/producciones/crear']"> + CREAR </ion-button>
     }
   </div>
 
   <!-- Filtros exclusivos para el Administrador (Presente predeterminado) -->
   @if (!esPanadero) {
-    <ion-segment [value]="filtroAdmin" (ionChange)="cambiarFiltro($event)" class="ion-margin-bottom">
-      <ion-segment-button value="pasadas">
-        <ion-label>Pasadas</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="hoy">
-        <ion-label>Presente (Hoy)</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="futuras">
-        <ion-label>Futuras</ion-label>
-      </ion-segment-button>
-    </ion-segment>
+  <ion-segment [value]="filtroAdmin" (ionChange)="cambiarFiltro($event)" class="ion-margin-bottom">
+    <ion-segment-button value="pasadas">
+      <ion-label>Pasadas</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="hoy">
+      <ion-label>Presente (Hoy)</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="futuras">
+      <ion-label>Futuras</ion-label>
+    </ion-segment-button>
+  </ion-segment>
   }
 
   <!-- Grilla de producciones -->
   <ion-grid>
     <ion-row>
       @for (prod of producciones; track prod.id_produccion) {
-        <ion-col size="12" size-md="6" size-lg="4">
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Producción #{{ prod.numero }}</ion-card-title>
-              <ion-card-subtitle>
-                Fecha: {{ prod.fecha | date:'dd/MM/yyyy' }}
-              </ion-card-subtitle>
-            </ion-card-header>
+      <ion-col size="12" size-md="6" size-lg="4">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Producción #{{ prod.numero }}</ion-card-title>
+            <ion-card-subtitle> Fecha: {{ prod.fecha | date:'dd/MM/yyyy' }} </ion-card-subtitle>
+          </ion-card-header>
 
-            <ion-card-content>
-              <p><strong>Estado:</strong> {{ obtenerEstado(prod) }}</p>
+          <ion-card-content>
+            <p><strong>Estado:</strong> {{ obtenerEstado(prod) }}</p>
 
-              @if (prod.fecha_inicio) {
-                <p><strong>Inicio:</strong> {{ prod.fecha_inicio | date:'HH:mm' }} hs</p>
+            @if (prod.fecha_inicio) {
+            <p><strong>Inicio:</strong> {{ prod.fecha_inicio | date:'HH:mm' }} hs</p>
+            } @if (prod.fecha_fin) {
+            <p><strong>Fin:</strong> {{ prod.fecha_fin | date:'HH:mm' }} hs</p>
+            }
+
+            <div class="ion-margin-top">
+              <!-- Ver detalle e ingredientes (Admin y Panadero) -->
+              <ion-button color="primary" size="small" [routerLink]="['/admin/producciones', prod.id_produccion]">
+                VER
+              </ion-button>
+
+              @if (!prod.fecha_inicio) {
+              <ion-button color="success" size="small" (click)="iniciar(prod)"> INICIAR </ion-button>
+              } @if (!prod.fecha_inicio && !esPanadero) {
+
+              <ion-button
+                color="tertiary"
+                size="small"
+                [routerLink]="['/admin/producciones', prod.id_produccion, 'productos']"
+              >
+                MODIFICAR PEDIDO
+              </ion-button>
+
+              <ion-button color="danger" size="small" (click)="confirmarEliminar(prod)"> ELIMINAR </ion-button>
+              } @else if (prod.fecha_inicio && !prod.fecha_fin) {
+              <ion-button
+                color="warning"
+                size="small"
+                [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']"
+              >
+                ENVASAR
+              </ion-button>
+
               }
 
-              @if (prod.fecha_fin) {
-                <p><strong>Fin:</strong> {{ prod.fecha_fin | date:'HH:mm' }} hs</p>
-              }
-
-              <div class="ion-margin-top">
-                <!-- Ver detalle e ingredientes (Admin y Panadero) -->
-                <ion-button color="primary" size="small" [routerLink]="['/admin/producciones', prod.id_produccion]">
-                  VER
-                </ion-button>
-
-
-                
-                @if (!prod.fecha_inicio) {
-                  <ion-button color="success" size="small" (click)="iniciar(prod)">
-                    INICIAR
-                  </ion-button>
-                }
-                @if (!prod.fecha_inicio && !esPanadero)
-                {
-
-                  <ion-button color="tertiary" size="small" [routerLink]="['/admin/producciones', prod.id_produccion, 'productos']">
-                  MODIFICAR PEDIDO
-                  </ion-button>
-
-
-                  <ion-button color="danger" size="small" (click)="confirmarEliminar(prod)">
-                    ELIMINAR
-                  </ion-button>
-                } @else if (prod.fecha_inicio && !prod.fecha_fin) {
-                  <ion-button
-                    color="warning"
-                    size="small"
-                    [routerLink]="['/admin/producciones', prod.id_produccion, 'pedidos']"
-                  >
-                    ANOTAR
-                  </ion-button>
-
-                }
-
-                <!-- Botones exclusivos del ADMIN -->
-                @if (!esPanadero) {
-                  @if (prod.fecha_inicio && !prod.fecha_fin) {
-                    <ion-button color="medium" size="small" (click)="confirmarAbortar(prod)">
-                      Cancelar
-                    </ion-button>
-                  }
-
-                }
-              </div>
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
+              <!-- Botones exclusivos del ADMIN -->
+              @if (!esPanadero) { @if (prod.fecha_inicio && !prod.fecha_fin) {
+              <ion-button color="medium" size="small" (click)="confirmarAbortar(prod)"> Cancelar </ion-button>
+              } }
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
       } @empty {
-        <ion-col size="12">
-          <p class="ion-text-center ion-padding">
-            No hay producciones registradas para esta vista.
-          </p>
-        </ion-col>
+      <ion-col size="12">
+        <p class="ion-text-center ion-padding">No hay producciones registradas para esta vista.</p>
+      </ion-col>
       }
     </ion-row>
   </ion-grid>
@@ -118,10 +98,3 @@
     (didDismiss)="mostrarAvisoError = false"
   ></ion-alert>
 </ion-content>
-
-
-
-
-
-
-
