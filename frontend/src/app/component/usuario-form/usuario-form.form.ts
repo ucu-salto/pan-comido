@@ -57,6 +57,7 @@ export class UsuarioFormForm {
         ? undefined
         : { kind: 'pattern', message: 'La contraseña debe tener al menos 4 números' };
     });
+  });
   public guardar = output<UsuarioInput>();
   public cancelar = output<void>();
 
