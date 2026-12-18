@@ -218,67 +218,60 @@
             <ion-text [color]="colorEstadoPago(pedido)"><strong>{{ estadoPago(pedido) }}</strong></ion-text>
             <ion-grid>
               <ion-row>
-                @if (filtroVista() !== 'pasados') { @if (pedido.estado === 'INGRESADO') {
-                <ion-col [size]="esAdmin ? (pedido.saldo > 0 ? '3' : '6') : (pedido.saldo > 0 ? '6' : '12')">
-                  <ion-button
-                    expand="block"
-                    fill="outline"
-                    color="primary"
-                    [routerLink]="'/admin/pedidos/producciones/' + pedido.id_produccion + '/pedidos/' + pedido.id_pedido"
-                  >
-                    Ver
-                  </ion-button>
-                </ion-col>
-
-                @if (pedido.saldo > 0) {
-                <ion-col [size]="esAdmin ? '4' : '6'">
-                  <ion-button
-                    expand="block"
-                    color="primary"
-                    [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'"
-                  >
-                    Editar
-                  </ion-button>
-                </ion-col>
+                @if (filtroVista() !== 'pasados') {
+                  @if (pedido.estado === 'INGRESADO') {
+                    <ion-col [size]="esAdmin ? (pedido.saldo > 0 ? '3' : '6') : (pedido.saldo > 0 ? '6' : '12')">
+                      <ion-button
+                        expand="block"
+                        fill="outline"
+                        color="primary"
+                        [routerLink]="'/admin/pedidos/producciones/' + pedido.id_produccion + '/pedidos/' + pedido.id_pedido"
+                      >Ver</ion-button>
+                    </ion-col>
+                    @if (pedido.saldo > 0) {
+                      <ion-col [size]="esAdmin ? '4' : '6'">
+                        <ion-button expand="block" color="primary" [routerLink]="'/admin/pedidos/' + pedido.id_pedido + '/editar'">Editar</ion-button>
+                      </ion-col>
+                    }
+                    @if (esAdmin) {
+                      <ion-col [size]="pedido.saldo > 0 ? '5' : '6'">
+                        <ion-button expand="block" color="danger" (click)="eliminarPedido(pedido)">Cancelar</ion-button>
+                      </ion-col>
+                    }
+                  } @else {
+                    <ion-col [size]="esAdmin && pedido.estado !== 'ENTREGADO' && pedido.estado !== 'CANCELADO' ? '6' : '12'">
+                      <ion-button
+                        expand="block"
+                        fill="outline"
+                        color="primary"
+                        [routerLink]="'/admin/pedidos/producciones/' + pedido.id_produccion + '/pedidos/' + pedido.id_pedido"
+                      >Ver</ion-button>
+                    </ion-col>
+                    @if (esAdmin && pedido.estado !== 'ENTREGADO' && pedido.estado !== 'CANCELADO') {
+                      <ion-col size="6">
+                        <ion-button expand="block" color="danger" (click)="eliminarPedido(pedido)">Cancelar</ion-button>
+                      </ion-col>
+                    }
+                  }
+                } @else {
+                  <ion-col [size]="esAdmin && pedido.estado !== 'ENTREGADO' && pedido.estado !== 'CANCELADO' ? '6' : '12'">
+                    <ion-button
+                      expand="block"
+                      fill="outline"
+                      color="primary"
+                      [routerLink]="'/admin/pedidos/producciones/' + pedido.id_produccion + '/pedidos/' + pedido.id_pedido"
+                    >Ver</ion-button>
+                  </ion-col>
+                  @if (esAdmin && pedido.estado !== 'ENTREGADO' && pedido.estado !== 'CANCELADO') {
+                    <ion-col size="6">
+                      <ion-button expand="block" color="danger" (click)="eliminarPedido(pedido)">Cancelar</ion-button>
+                    </ion-col>
+                  }
                 }
-
-                @if (esAdmin) {
-                <ion-col [size]="pedido.saldo > 0 ? '5' : '6'">
-                  <ion-button expand="block" color="danger" (click)="eliminarPedido(pedido)"> Cancelar </ion-button>
-                </ion-col>
-                } } @else {
-                <ion-col
-                  [size]="esAdmin && pedido.estado !== 'ENTREGADO' && pedido.estado !== 'CANCELADO' ? '6' : '12'"
-                >
-                  <ion-button
-                    expand="block"
-                    fill="outline"
-                    color="primary"
-                    [routerLink]="'/admin/pedidos/producciones/' + pedido.id_produccion + '/pedidos/' + pedido.id_pedido"
-                  >
-                    Ver
-                  </ion-button>
-                </ion-col>
-
-                @if (esAdmin && pedido.estado !== 'ENTREGADO' && pedido.estado !== 'CANCELADO') {
-                <ion-col size="6">
-                  <ion-button expand="block" color="danger" (click)="eliminarPedido(pedido)"> Cancelar </ion-button>
-                </ion-col>
-                } } @if (puedeMarcarListo && pedido.estado === 'LISTO') {
-                <ion-col size="12">
-                  <ion-button expand="block" color="success" (click)="entregarPedido(pedido)"> Entregar </ion-button>
-                </ion-col>
-                } } @else {
-                <ion-col size="12">
-                  <ion-button
-                    expand="block"
-                    fill="outline"
-                    color="primary"
-                    [routerLink]="'/admin/pedidos/producciones/' + pedido.id_produccion + '/pedidos/' + pedido.id_pedido"
-                  >
-                    Ver
-                  </ion-button>
-                </ion-col>
+                @if (puedeMarcarListo && pedido.estado === 'LISTO') {
+                  <ion-col size="12">
+                    <ion-button expand="block" color="success" (click)="entregarPedido(pedido)">Entregar</ion-button>
+                  </ion-col>
                 }
               </ion-row>
             </ion-grid>

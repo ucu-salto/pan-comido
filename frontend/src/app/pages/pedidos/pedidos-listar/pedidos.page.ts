@@ -26,6 +26,7 @@ import type { Pedido } from '../../../models/pedidos-models';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { AuthService } from '../../../services/api/auth.service';
 import { ProduccionesService } from '../../../services/api/producciones.service';
+import { PagosService } from '../../../services/api/services/api/pagos.service';
 import { ErrorService } from '../../../services/notification/error.service';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
 
@@ -60,6 +61,7 @@ export class PedidosPage {
   private clientesService = inject(ClientesService);
   private authService = inject(AuthService);
   private produccionesService = inject(ProduccionesService);
+  private pagosService = inject(PagosService);
   private alertController = inject(AlertController);
   private errorService = inject(ErrorService);
 
@@ -314,17 +316,34 @@ export class PedidosPage {
   }
 
   public async eliminarPedido(pedido: Pedido): Promise<void> {
-    if (this.filtroVista() === 'pasados') return;
+    if (this.filtroVista() === 'pasados') {
+      try {
+        const pagos = await this.pagosService.getByPedido(pedido.id_pedido);
+        if (pagos.length > 0) {
+          this.errorService.addNotification(
+            NOTIFICATION_TYPES.WARNING,
+            'No se puede cancelar el pedido porque tiene pagos asociados',
+          );
+          return;
+        }
+      } catch (error: any) {
+        this.errorService.addErrorFromError(error);
+        return;
+      }
+    }
 
     const iniciado = this.produccionIniciada(pedido);
+    const pedidoPasado = this.filtroVista() === 'pasados';
     const alert = await this.alertController.create({
-      header: iniciado ? 'Cancelar pedido' : 'Eliminar pedido',
-      message: iniciado
-        ? `La producción ya comenzó. El pedido #${pedido.id_pedido} se cancelará y sus productos pasaran a mostrador`
-        : `¿Querés eliminar completamente el pedido #${pedido.id_pedido}?`,
+      header: iniciado || pedidoPasado ? 'Cancelar pedido' : 'Eliminar pedido',
+      message: pedidoPasado
+        ? `¿Querés cancelar el pedido #${pedido.id_pedido}? Sus productos pasarán a mostrador`
+        : iniciado
+          ? `La producción ya comenzó. El pedido #${pedido.id_pedido} se cancelará y sus productos pasaran a mostrador`
+          : `¿Querés eliminar completamente el pedido #${pedido.id_pedido}?`,
       buttons: [
         { text: 'Volver', role: 'cancel' },
-        { text: iniciado ? 'Cancelar pedido' : 'Eliminar pedido', role: 'destructive' },
+        { text: iniciado || pedidoPasado ? 'Cancelar pedido' : 'Eliminar pedido', role: 'destructive' },
       ],
     });
     await alert.present();
