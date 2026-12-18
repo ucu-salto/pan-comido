@@ -28,28 +28,45 @@
   /* Grilla de 3 columnas cómodas en PC y 1 en teléfono */
   .grilla-productos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
     gap: 12px;
+    grid-auto-rows: 1fr;
   }
 
   .tarjeta-gigante {
     margin: 0;
+    display: flex;
+
+    ion-card-content {
+      width: 100%;
+    }
   }
 
   .fila-producto {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     padding: 12px 14px;
+    min-height: 64px;
   }
 
   .nombre-gigante {
     font-size: 1.25rem;
     font-weight: 600;
-    line-height: 1.2;
-    flex: 1;
-    min-width: 0;
+    line-height: 1.25;
+    /* Rompe palabras solo si no queda otra opción. */
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  .controles-producto {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .cantidad-gigante {

@@ -36,7 +36,7 @@
     <ion-card class="tarjeta-gigante">
       <ion-card-content class="fila-producto">
         <span class="nombre-gigante">{{ prod.nombre }}</span>
-        <div style="display: flex; align-items: center; gap: 12px">
+        <div class="controles-producto">
           <ion-badge color="primary" class="cantidad-gigante"> {{ prod.cantidad }} un. </ion-badge>
           <ion-button
             [color]="prod.elaborado ? 'medium' : !hayProduccionIniciada() || prod.idsProduccion.length === 0 ? 'medium' : 'warning'"
