@@ -57,6 +57,7 @@ interface PedidoProduccion {
 @Component({
   selector: 'app-produccion-productos',
   templateUrl: './produccion-productos.page.html',
+  styleUrls: ['./produccion-productos.page.scss'],
   standalone: true,
   imports: [
     CommonModule,

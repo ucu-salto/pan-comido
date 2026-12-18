@@ -1,0 +1,17 @@
+/* Cifras destacadas del resumen: bandejas, productos, ingredientes y pedidos. */
+.numero-grande {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+ion-note.numero-grande {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+ion-label.nombre-grande,
+ion-label.nombre-grande h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}

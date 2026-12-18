@@ -1,0 +1,16 @@
+/* Cantidades editables más grandes y legibles. */
+ion-input.cantidad-grande {
+  --font-size: 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+ion-input.cantidad-compacta {
+  max-width: 90px;
+  text-align: right;
+}
+
+h2.nombre-grande {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
