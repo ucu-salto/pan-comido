@@ -41,9 +41,7 @@ function encabezadoCliente(
 }
 
 async function crearCliente(t: TestContext): Promise<Cliente> {
-  const creado = await clientesRepository.create(datosCliente());
-  const { pin_inicial, ...cliente } = creado;
-  void pin_inicial;
+  const cliente = await clientesRepository.create(datosCliente());
   t.after(async () => {
     await clientesRepository.delete(cliente.id_cliente);
   });
@@ -134,9 +132,9 @@ test("POST /clientes crea un cliente", async (t) => {
     method: "POST",
     url: "/clientes",
     headers: encabezadoAdmin(app),
-    payload: entrada,
+    payload: { ...entrada, password: "4321" },
   });
-  const cliente = JSON.parse(res.payload) as Cliente & { pin_inicial: string };
+  const cliente = JSON.parse(res.payload) as Cliente;
   t.after(async () => {
     await clientesRepository.delete(cliente.id_cliente);
   });
@@ -148,15 +146,13 @@ test("POST /clientes crea un cliente", async (t) => {
   assert.equal(cliente.email, entrada.email);
   assert.equal(cliente.telefono, entrada.telefono);
   assert.equal(cliente.rol, "CLIENTE");
-  assert.match(cliente.pin_inicial, /^\d{6}$/);
-  assert.ok(
-    await authRepository.telefonoLogin(cliente.telefono, cliente.pin_inicial),
-  );
+  assert.equal("password" in cliente, false);
+  assert.ok(await authRepository.telefonoLogin(cliente.telefono, "4321"));
   const obtenido = await app.inject({
     url: `/clientes/${cliente.id_cliente}`,
     headers: encabezadoAdmin(app),
   });
-  assert.equal("pin_inicial" in JSON.parse(obtenido.payload), false);
+  assert.equal("password" in JSON.parse(obtenido.payload), false);
 });
 
 test("POST /clientes requiere un usuario de gestión", async (t) => {
@@ -165,7 +161,7 @@ test("POST /clientes requiere un usuario de gestión", async (t) => {
   const sinSesion = await app.inject({
     method: "POST",
     url: "/clientes",
-    payload: datosCliente(),
+    payload: { ...datosCliente(), password: "4321" },
   });
   const tokenCliente = app.jwt.sign({
     id_usuario: 1,
@@ -176,11 +172,46 @@ test("POST /clientes requiere un usuario de gestión", async (t) => {
     method: "POST",
     url: "/clientes",
     headers: { authorization: `Bearer ${tokenCliente}` },
-    payload: datosCliente(),
+    payload: { ...datosCliente(), password: "4321" },
   });
 
   assert.equal(sinSesion.statusCode, 401);
   assert.equal(sinPermiso.statusCode, 403);
+});
+
+test("POST /clientes exige una contraseña de al menos 4 números", async (t) => {
+  const app = await build(t);
+
+  for (const password of [undefined, "", "123", "abcd", "12a4", "12 34"]) {
+    const res = await app.inject({
+      method: "POST",
+      url: "/clientes",
+      headers: encabezadoAdmin(app),
+      payload: { ...datosCliente(), password },
+    });
+    assert.equal(res.statusCode, 400, `password ${password}`);
+  }
+});
+
+test("PUT y PATCH /clientes/:id_cliente no piden contraseña", async (t) => {
+  const app = await build(t);
+  const cliente = await crearCliente(t);
+
+  const put = await app.inject({
+    method: "PUT",
+    url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
+    payload: datosCliente(),
+  });
+  const patch = await app.inject({
+    method: "PATCH",
+    url: `/clientes/${cliente.id_cliente}`,
+    headers: encabezadoAdmin(app),
+    payload: { nombre: "Nuevo nombre" },
+  });
+
+  assert.equal(put.statusCode, 200);
+  assert.equal(patch.statusCode, 200);
 });
 
 test("POST /clientes rechaza un username que ya pertenece a otro usuario", async (t) => {
@@ -194,7 +225,7 @@ test("POST /clientes rechaza un username que ya pertenece a otro usuario", async
     method: "POST",
     url: "/clientes",
     headers: encabezadoAdmin(app),
-    payload: { ...datosCliente(), username: usuario.username },
+    payload: { ...datosCliente(), password: "4321", username: usuario.username },
   });
 
   assert.equal(res.statusCode, 409);
@@ -211,7 +242,7 @@ test("POST /clientes rechaza un email que ya pertenece a otro usuario", async (t
     method: "POST",
     url: "/clientes",
     headers: encabezadoAdmin(app),
-    payload: { ...datosCliente(), email: usuario.email },
+    payload: { ...datosCliente(), password: "4321", email: usuario.email },
   });
 
   assert.equal(res.statusCode, 409);
@@ -225,7 +256,7 @@ test("POST /clientes rechaza un teléfono que ya pertenece a otro cliente", asyn
     method: "POST",
     url: "/clientes",
     headers: encabezadoAdmin(app),
-    payload: { ...datosCliente(), telefono: cliente.telefono },
+    payload: { ...datosCliente(), password: "4321", telefono: cliente.telefono },
   });
 
   assert.equal(res.statusCode, 409);

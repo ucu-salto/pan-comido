@@ -76,6 +76,29 @@
       </ion-col>
     </ion-row>
 
+    @if (pedirPassword()) {
+      <ion-row>
+        <ion-col size="12" size-md="6">
+          <ion-input
+            id="clientepassword"
+            label="Contraseña"
+            labelPlacement="floating"
+            fill="outline"
+            type="password"
+            inputmode="numeric"
+            [formField]="clienteForm.password"
+          ></ion-input>
+          @if (clienteForm.password().touched() && clienteForm.password().invalid()) {
+            @for (error of clienteForm.password().errors(); track error) {
+              <ion-text color="danger">
+                <p class="ion-padding-start">{{ error.message }}</p>
+              </ion-text>
+            }
+          }
+        </ion-col>
+      </ion-row>
+    }
+
     <ion-row class="ion-margin-top">
       <ion-col size="6">
         <ion-button expand="block" color="danger" type="button" (click)="onCancel()">

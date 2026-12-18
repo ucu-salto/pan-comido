@@ -18,11 +18,8 @@ export type ClienteCreateBody = {
   username: string;
   email: string;
   telefono: string;
+  password: string;
 };
-
-export interface ClienteCreado extends Cliente {
-  pin_inicial: string;
-}
 
 export type ClienteUpdateBody = {
   nombre: string;
@@ -44,14 +41,15 @@ export class ClientesService {
     return firstValueFrom(this.http.get<Cliente>(`${this.url}/${id}`));
   }
 
-  create(cliente: Cliente): Promise<ClienteCreado> {
+  create(cliente: Cliente & { password: string }): Promise<Cliente> {
     const body: ClienteCreateBody = {
       nombre: cliente.nombre,
       username: cliente.username,
       email: cliente.email,
       telefono: cliente.telefono,
+      password: cliente.password,
     };
-    return firstValueFrom(this.http.post<ClienteCreado>(this.url, body));
+    return firstValueFrom(this.http.post<Cliente>(this.url, body));
   }
 
   update(id: string | number, cliente: Cliente): Promise<Cliente> {

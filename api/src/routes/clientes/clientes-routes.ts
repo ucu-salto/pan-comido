@@ -2,7 +2,7 @@ import { type FastifyPluginAsyncTypebox } from "@fastify/type-provider-typebox";
 import Type from "typebox";
 import {
   Cliente,
-  ClienteCreado,
+  ClienteCrearInput,
   ClienteInput,
   ClienteUpdate,
 } from "../../models/clientes-model.ts";
@@ -58,14 +58,15 @@ const clientes: FastifyPluginAsyncTypebox = async (
     schema: {
       tags: ["clientes"],
       summary: "Crear un cliente",
-      body: ClienteInput,
+      body: ClienteCrearInput,
       response: {
-        201: ClienteCreado,
+        201: Cliente,
       },
     },
     preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
-      const cliente = await clientesRepository.create(request.body);
+      const { password, ...datos } = request.body;
+      const cliente = await clientesRepository.create(datos, password);
       return reply.code(201).send(cliente);
     },
   });
