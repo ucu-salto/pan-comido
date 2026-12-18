@@ -20,6 +20,7 @@ export class Crear {
   datosGenericos: ProduccionInput = {
     fecha: '',
   };
+  guardando = false;
 
   onFechaInput(event: any) {
     this.datosGenericos.fecha = event.detail?.value ?? '';
@@ -28,18 +29,28 @@ export class Crear {
   async Guardar(datos: ProduccionInput = this.datosGenericos) {
     const fecha = (datos?.fecha || this.datosGenericos.fecha || '').trim();
 
-    if (!fecha) {
-      await this.mostrarError('Debés seleccionar una fecha antes de guardar.');
+    if (!fecha || this.guardando) {
+      if (!fecha) await this.mostrarError('Debés seleccionar una fecha antes de guardar.');
       return;
     }
 
+    this.guardando = true;
     try {
       await this.produccionesService.create({ fecha });
+      const ok = await this.alertController.create({
+        header: 'Producción creada',
+        message: 'Nueva producción guardada.',
+        buttons: ['Aceptar'],
+      });
+      await ok.present();
+      await ok.onDidDismiss();
       this.router.navigate(['/admin/producciones']);
     } catch (err: any) {
       const mensaje =
         err?.error?.message || 'No se pudo crear la producción para la fecha seleccionada.';
       await this.mostrarError(mensaje);
+    } finally {
+      this.guardando = false;
     }
   }
 

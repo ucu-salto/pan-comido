@@ -72,7 +72,7 @@
                   </ion-button>
 
 
-                  <ion-button color="danger" size="small" (click)="Eliminar(prod.id_produccion)">
+                  <ion-button color="danger" size="small" (click)="confirmarEliminar(prod)">
                     ELIMINAR
                   </ion-button>
                 } @else if (prod.fecha_inicio && !prod.fecha_fin) {
@@ -109,11 +109,11 @@
     </ion-row>
   </ion-grid>
 
-  <!-- Alerta si intenta eliminar una producción con pedidos asociados -->
+  <!-- Alerta de error al eliminar -->
   <ion-alert
     [isOpen]="mostrarAvisoError"
     header="No se puede eliminar"
-    message="Esta producción tiene pedidos asociados y no puede ser eliminada."
+    [message]="mensajeError"
     [buttons]="['Entendido']"
     (didDismiss)="mostrarAvisoError = false"
   ></ion-alert>

@@ -137,11 +137,21 @@ const producciones: FastifyPluginAsyncTypebox = async (
     // Solo ADMIN.
     preHandler: fastify.tieneRol(["ADMIN"]),
     handler: async function (request, reply) {
-      const eliminada = await produccionesRepository.delete(
-        request.params.id_produccion,
-      );
-      if (!eliminada) return reply.notFound("Producción no encontrada");
-      return reply.code(204).send(null);
+      try {
+        const eliminada = await produccionesRepository.delete(
+          request.params.id_produccion,
+        );
+        if (!eliminada) return reply.notFound("Producción no encontrada");
+        return reply.code(204).send(null);
+      } catch (error: any) {
+        // FK: hay pedidos asociados a la producción.
+        if (error?.code === "23503") {
+          return reply.conflict(
+            "No se puede eliminar la producción porque tiene pedidos asociados",
+          );
+        }
+        throw error;
+      }
     },
   });
 };

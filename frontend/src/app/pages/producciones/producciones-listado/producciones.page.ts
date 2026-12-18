@@ -60,6 +60,7 @@ export class ListarProducciones implements OnInit {
   producciones: Produccion[] = [];
   esPanadero = false;
   mostrarAvisoError = false;
+  mensajeError = 'No se pudo eliminar la producción.';
   filtroAdmin: 'hoy' | 'pasadas' | 'futuras' = 'hoy';
   private cargando = false;
 
@@ -157,11 +158,32 @@ export class ListarProducciones implements OnInit {
     try {
       await this.produccionesService.delete(id);
       await this.cargarProducciones();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error al eliminar:', err);
+      // Muestra el motivo real devuelto por la API.
+      this.mensajeError =
+        err?.error?.message || err?.message || 'No se pudo eliminar la producción.';
       this.mostrarAvisoError = true;
       this.cdref.detectChanges();
     }
+  }
+
+  async confirmarEliminar(prod: Produccion) {
+    const alert = await this.alertController.create({
+      header: 'Eliminar producción',
+      message: '¿Está seguro de que desea eliminar esta producción?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: async () => {
+            await this.Eliminar(prod.id_produccion);
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   obtenerEstado(prod: Produccion): 'Abierta' | 'Programada' | 'En curso' | 'Cerrada' {
