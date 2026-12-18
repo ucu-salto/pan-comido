@@ -93,6 +93,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/cambiar-password/cambiar-password.page').then((m) => m.CambiarPasswordPage),
   },
   {
+    path: 'sobre-ucu',
+    title: 'Sobre UCU',
+    loadComponent: () => import('./pages/sobre-ucu/sobre-ucu.page').then((m) => m.SobreUcuPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

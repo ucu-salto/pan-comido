@@ -1,0 +1,36 @@
+.foto {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.sin-foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e0e0e0;
+  color: #757575;
+  font-size: 5rem;
+}
+
+ion-card-title {
+  font-size: 1.1rem;
+}
+
+ion-badge {
+  width: fit-content;
+  margin-bottom: 6px;
+}
+
+.lider {
+  border: 3px solid var(--ion-color-warning);
+}
+
+.area {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.titulo-equipo {
+  margin: 24px 0 0 8px;
+}
