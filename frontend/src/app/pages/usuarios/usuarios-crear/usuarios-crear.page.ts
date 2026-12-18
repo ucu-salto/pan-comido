@@ -22,7 +22,7 @@ export class UsuariosCrearPage {
     nombre: '',
     username: '',
     email: '',
-    rol: 'CLIENTE',
+    rol: 'RECEPCION',
   });
 
   public async crearUsuario(usuario: UsuarioInput) {
@@ -32,7 +32,7 @@ export class UsuariosCrearPage {
         nombre: '',
         username: '',
         email: '',
-        rol: 'CLIENTE',
+        rol: 'RECEPCION',
       });
       this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Usuario creado correctamente');
       await this.router.navigate(['/admin/usuarios']);
