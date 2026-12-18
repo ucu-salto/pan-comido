@@ -69,7 +69,10 @@
                 <ion-row class="ion-margin-bottom">
                   <ion-col size="12">
                     <p>
-                      <strong>Pedido #{{ pedido.id_pedido }}</strong>
+                      <a
+                        class="link-pedido"
+                        [routerLink]="['/clientes', c.id_cliente, 'pedidos', pedido.id_pedido]"
+                      >Pedido #{{ pedido.id_pedido }}</a>
                       <ion-badge
                         [style]="getEstiloEstadoPago(pedido.estadoPago)"
                         class="ion-margin-start"
