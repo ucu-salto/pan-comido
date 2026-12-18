@@ -116,7 +116,7 @@ const producciones: FastifyPluginAsyncTypebox = async (
       response: { 200: ProduccionSchema },
     },
     // Solo ADMIN.
-    preHandler: fastify.tieneRol(["ADMIN"]),
+    preHandler: fastify.tieneRol(["ADMIN", "PANADERO"]), //FIXME: Panadero no debería editar la producción, pero falta una ruta patch aparte solo para iniciar.
     handler: async function (request, reply) {
       const produccion = await produccionesRepository.update(
         request.params.id_produccion,
