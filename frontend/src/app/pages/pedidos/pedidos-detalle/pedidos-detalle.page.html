@@ -21,7 +21,12 @@
       </ion-col>
     </ion-row>
 
-    @if (!esCliente() && pedido.estado === "LISTO") {
+    @if (
+      !esCliente() &&
+      pedido.estado === "LISTO" &&
+      produccion()?.fecha_inicio &&
+      !produccion()?.fecha_fin
+    ) {
     <ion-row>
       <ion-col size="12" size-md="4">
         <ion-button expand="block" color="primary" (click)="volverAElaboracion(pedido.id_pedido)">
