@@ -1,0 +1,41 @@
+<ion-content class="ion-padding">
+  <div class="ion-text-center">
+    <h1>Sobre UCU</h1>
+    <p>
+      Pan Comido fue desarrollado por estudiantes de la Universidad Católica del Uruguay, en el marco del Reto, en
+      diciembre de 2026.
+    </p>
+  </div>
+
+  @for (equipo of equipos; track equipo.id) { @let integrantes = integrantesDe(equipo.id); @if (integrantes.length > 0)
+  {
+  <h2 class="titulo-equipo">{{ equipo.titulo }}</h2>
+  <ion-grid>
+    <ion-row>
+      @for (integrante of integrantes; track integrante.nombre) {
+      <ion-col size="6" size-md="4" size-lg="3">
+        <ion-card [class.lider]="integrante.lider">
+          @if (integrante.foto) {
+          <img [src]="integrante.foto" [alt]="integrante.nombre" class="foto" />
+          } @else {
+          <div class="foto sin-foto">
+            <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+          </div>
+          }
+          <ion-card-header>
+            @if (integrante.lider) {
+            <ion-badge color="warning">Líder</ion-badge>
+            }
+            <ion-card-title>{{ integrante.nombre }}</ion-card-title>
+            <ion-card-subtitle>{{ integrante.rol }}</ion-card-subtitle>
+            @if (integrante.area) {
+            <p class="area">{{ integrante.area }}</p>
+            }
+          </ion-card-header>
+        </ion-card>
+      </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
+  } }
+</ion-content>
