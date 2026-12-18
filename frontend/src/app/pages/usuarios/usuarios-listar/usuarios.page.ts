@@ -143,4 +143,8 @@ export class UsuariosPage {
       this.errorService.addErrorFromError(error);
     }
   }
+
+  ionViewWillEnter(): void {
+    this.usuariosResource.reload();
+  }
 }
