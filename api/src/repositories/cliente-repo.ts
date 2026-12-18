@@ -2,7 +2,6 @@ import { randomInt } from "node:crypto";
 import { myPool } from "../db/database.ts";
 import type {
   Cliente,
-  ClienteCreado,
   ClienteInput,
   ClienteUpdate,
 } from "../models/clientes-model.ts";
@@ -48,8 +47,11 @@ class ClientesRepository implements BaseRepository<Cliente> {
     return cliente ? { ...cliente, saldo: Number(cliente.saldo) } : null;
   }
 
-  async create(cliente: ClienteInput): Promise<ClienteCreado> {
-    const pin_inicial = randomInt(100000, 1000000).toString();
+  // Sin password (solo helpers de test) se genera una al azar
+  async create(
+    cliente: ClienteInput,
+    password: string = randomInt(100000, 1000000).toString(),
+  ): Promise<Cliente> {
     const client = await myPool.connect();
     try {
       await client.query("BEGIN");
@@ -69,7 +71,7 @@ class ClientesRepository implements BaseRepository<Cliente> {
       await client.query(
         `INSERT INTO credenciales (id_usuario, password_hash)
          VALUES ($1, crypt($2, gen_salt('bf')))`,
-        [id_cliente, pin_inicial],
+        [id_cliente, password],
       );
 
       const resultado = await client.query<Cliente>(
@@ -83,11 +85,7 @@ class ClientesRepository implements BaseRepository<Cliente> {
       if (!clienteCreado) throw new Error("Error al crear el cliente");
 
       await client.query("COMMIT");
-      return {
-        ...clienteCreado,
-        saldo: Number(clienteCreado.saldo),
-        pin_inicial,
-      };
+      return { ...clienteCreado, saldo: Number(clienteCreado.saldo) };
     } catch (error) {
       await client.query("ROLLBACK");
       throw error;

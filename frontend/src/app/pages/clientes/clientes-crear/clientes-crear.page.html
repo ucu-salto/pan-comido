@@ -2,6 +2,7 @@
   <app-cliente-form
     titulo="Nuevo cliente"
     [clienteInicial]="clienteVacio"
+    [pedirPassword]="true"
     (guardado)="handleGuardar($event)"
     (cancelado)="handleCancelar()"
   />

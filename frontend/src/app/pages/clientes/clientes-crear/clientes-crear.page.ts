@@ -31,12 +31,12 @@ export class ClientesCrearPage {
     ultimo_pago: null,
   };
 
-  public async handleGuardar(nuevoCliente: Cliente): Promise<void> {
+  public async handleGuardar(nuevoCliente: Cliente & { password?: string }): Promise<void> {
     try {
-      const clienteCreado = await this.clienteService.create(nuevoCliente);
+      await this.clienteService.create({ ...nuevoCliente, password: nuevoCliente.password ?? '' });
       const alert = await this.alertController.create({
         header: 'Cliente creado',
-        message: `PIN inicial: ${clienteCreado.pin_inicial}`,
+        message: 'El cliente ya puede ingresar con la contraseña que elegiste.',
         buttons: ['Entendido'],
       });
       await alert.present();

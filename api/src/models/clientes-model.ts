@@ -13,16 +13,17 @@ export const Cliente = Type.Object({
   ultimo_pago: Type.Union([Type.String({ format: "date-time" }), Type.Null()]),
 });
 
-export const ClienteCreado = Type.Object({
-  ...Cliente.properties,
-  pin_inicial: Type.String({ pattern: "^[0-9]{6}$" }),
-});
-
 export const ClienteInput = Type.Object({
   username: UsuarioInput.properties.username,
   nombre: UsuarioInput.properties.nombre,
   email: UsuarioInput.properties.email,
   telefono: Type.String(),
+});
+
+// Al registrar un cliente se elige su contraseña (solo números, mínimo 4)
+export const ClienteCrearInput = Type.Object({
+  ...ClienteInput.properties,
+  password: Type.String({ pattern: "^[0-9]{4,}$" }),
 });
 
 export const ClienteUpdate = Type.Object({
@@ -33,6 +34,6 @@ export const ClienteUpdate = Type.Object({
 });
 
 export type Cliente = Type.Static<typeof Cliente>;
-export type ClienteCreado = Type.Static<typeof ClienteCreado>;
+export type ClienteCrearInput = Type.Static<typeof ClienteCrearInput>;
 export type ClienteInput = Type.Static<typeof ClienteInput>;
 export type ClienteUpdate = Type.Static<typeof ClienteUpdate>;
