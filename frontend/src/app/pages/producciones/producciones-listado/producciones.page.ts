@@ -24,6 +24,7 @@ import { ProduccionesService } from '../../../services/api/producciones.service'
 import { Produccion } from '../../../models/produccion.model';
 import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 import { AuthService } from '../../../services/api/auth.service';
+import { ErrorService } from '../../../services/notification/error.service';
 
 @Component({
   selector: 'app-producciones',
@@ -56,6 +57,7 @@ export class ListarProducciones implements OnInit {
   private router = inject(Router);
   private produccionpedidoService = inject(ProduccionPedidosService);
   private authService = inject(AuthService);
+  private errorService = inject(ErrorService);
 
   producciones: Produccion[] = [];
   esPanadero = false;
@@ -126,8 +128,8 @@ export class ListarProducciones implements OnInit {
     try {
       await this.produccionesService.iniciar(prod);
       await this.cargarProducciones();
-    } catch (err) {
-      console.error('Error al iniciar producción:', err);
+    } catch (err: any) {
+      this.errorService.addErrorFromError(err);
     }
   }
 
@@ -161,8 +163,7 @@ export class ListarProducciones implements OnInit {
     } catch (err: any) {
       console.error('Error al eliminar:', err);
       // Muestra el motivo real devuelto por la API.
-      this.mensajeError =
-        err?.error?.message || err?.message || 'No se pudo eliminar la producción.';
+      this.mensajeError = err?.error?.message || err?.message || 'No se pudo eliminar la producción.';
       this.mostrarAvisoError = true;
       this.cdref.detectChanges();
     }
