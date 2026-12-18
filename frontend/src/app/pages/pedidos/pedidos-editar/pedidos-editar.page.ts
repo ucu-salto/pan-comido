@@ -1,11 +1,11 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
-import { Router } from '@angular/router';
 import { IonContent, IonText } from '@ionic/angular';
 import type { Pedido, PedidoInput } from '../../../models/pedidos-models';
 import { PedidoFormForm } from '../../../component/pedido-form/pedido-form.form';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { ErrorService } from '../../../services/notification/error.service';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-pedidos-editar',
@@ -17,7 +17,7 @@ export class PedidosEditarPage {
   public id_pedido = input.required<number>();
 
   private pedidosService = inject(PedidosService);
-  private router = inject(Router);
+  private location = inject(Location);
   private errorService = inject(ErrorService);
 
   public pedidoResource = resource({
@@ -60,14 +60,14 @@ export class PedidosEditarPage {
       }
 
       this.errorService.addNotification(NOTIFICATION_TYPES.INFO, 'Pedido actualizado correctamente');
-      await this.router.navigate(['/admin/pedidos']);
+      this.location.back();
     } catch (error: any) {
       this.errorService.addErrorFromError(error);
     }
   }
 
-  public async cancelarPedido(): Promise<void> {
-    await this.router.navigate(['/admin/pedidos']);
+  public cancelarPedido(): void {
+    this.location.back();
   }
 
   private convertirPedido(pedido: Pedido): PedidoInput {

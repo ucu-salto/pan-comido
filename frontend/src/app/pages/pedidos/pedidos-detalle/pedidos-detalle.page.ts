@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
+import { Location } from '@angular/common';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import {
   IonContent,
@@ -16,7 +17,7 @@ import {
 } from '@ionic/angular';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { ProductosService } from '../../../services/api/productos.service';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { ProduccionesService } from '../../../services/api/producciones.service';
 import { ProduccionPedidosService } from '../../../services/api/produccion-pedido.service';
 
@@ -46,7 +47,7 @@ export class PedidosDetallePage {
   private productosService = inject(ProductosService);
   private produccionesService = inject(ProduccionesService);
   private produccionPedidosService = inject(ProduccionPedidosService);
-  private router = inject(Router);
+  private location = inject(Location);
 
   public id_pedido = input.required<number>();
   public id_produccion = input<number>();
@@ -148,12 +149,8 @@ export class PedidosDetallePage {
     this.pedidoResource.reload();
   }
 
-  public async volver() {
-    if (this.id_cliente() !== undefined) {
-      await this.router.navigate(['/clientes', this.id_cliente(), 'pedidos']);
-    } else {
-      await this.router.navigate(['/admin/pedidos']);
-    }
+  public volver(): void {
+    this.location.back();
   }
 
   ionViewWillEnter() {

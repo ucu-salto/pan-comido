@@ -16,6 +16,9 @@ import {
   IonSelectOption,
   IonInput,
   IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
 } from '@ionic/angular';
 import { PedidosService } from '../../../services/api/pedidos.service';
 import { RouterLink } from '@angular/router';
@@ -23,9 +26,9 @@ import type { Pedido } from '../../../models/pedidos-models';
 import { ClientesService } from '../../../services/api/services/api/clientes.service';
 import { AuthService } from '../../../services/api/auth.service';
 import { ProduccionesService } from '../../../services/api/producciones.service';
+import { PagosService } from '../../../services/api/services/api/pagos.service';
 import { ErrorService } from '../../../services/notification/error.service';
 import { NOTIFICATION_TYPES } from '../../../models/notifications';
-import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-pedidos',
@@ -47,8 +50,10 @@ import { DatePipe } from '@angular/common';
     IonSelect,
     IonSelectOption,
     IonInput,
-    DatePipe,
     IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
   ],
 })
 export class PedidosPage {
@@ -56,6 +61,7 @@ export class PedidosPage {
   private clientesService = inject(ClientesService);
   private authService = inject(AuthService);
   private produccionesService = inject(ProduccionesService);
+  private pagosService = inject(PagosService);
   private alertController = inject(AlertController);
   private errorService = inject(ErrorService);
 
@@ -63,6 +69,9 @@ export class PedidosPage {
 
   public filtroFecha = signal('');
   public filtroCliente = signal<number | undefined>(undefined);
+  public busquedaClienteFiltro = signal('');
+  public mostrarClientesFiltro = signal(false);
+  public indiceClienteFiltroActivo = signal(-1);
   public filtroProduccion = signal<number | undefined>(undefined);
   public filtroEstado = signal<Pedido['estado'] | undefined>(undefined);
 
@@ -85,6 +94,67 @@ export class PedidosPage {
     const cliente = this.clientesResource.value()?.find((cliente) => cliente.id_cliente === id_cliente);
 
     return cliente?.nombre ?? `Cliente #${id_cliente}`;
+  }
+
+  public clientesCoincidentesFiltro = computed(() => {
+    const busqueda = this.busquedaClienteFiltro().trim().toLowerCase();
+    return (this.clientesResource.value() ?? []).filter((cliente) => cliente.nombre.toLowerCase().includes(busqueda));
+  });
+
+  public actualizarBusquedaClienteFiltro(valor: string | null | undefined): void {
+    this.busquedaClienteFiltro.set(valor ?? '');
+    this.filtroCliente.set(undefined);
+    this.mostrarClientesFiltro.set(true);
+    this.indiceClienteFiltroActivo.set(-1);
+  }
+
+  public seleccionarClienteFiltro(idCliente: number, nombre: string): void {
+    this.filtroCliente.set(idCliente);
+    this.busquedaClienteFiltro.set(nombre);
+    this.mostrarClientesFiltro.set(false);
+    this.indiceClienteFiltroActivo.set(-1);
+  }
+
+  public manejarTeclaClienteFiltro(event: KeyboardEvent): void {
+    const clientes = this.clientesCoincidentesFiltro();
+
+    if (event.key === 'ArrowDown' && this.mostrarClientesFiltro()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        this.indiceClienteFiltroActivo.update((indice) => (indice + 1) % clientes.length);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowUp' && this.mostrarClientesFiltro()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        this.indiceClienteFiltroActivo.update((indice) => (indice <= 0 ? clientes.length - 1 : indice - 1));
+      }
+      return;
+    }
+
+    if (event.key === 'Enter' && this.mostrarClientesFiltro()) {
+      event.preventDefault();
+      if (clientes.length > 0) {
+        const indice = this.indiceClienteFiltroActivo();
+        const cliente = clientes[indice >= 0 ? indice : 0];
+        this.seleccionarClienteFiltro(cliente.id_cliente, cliente.nombre);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && this.mostrarClientesFiltro()) {
+      event.preventDefault();
+      this.mostrarClientesFiltro.set(false);
+      this.indiceClienteFiltroActivo.set(-1);
+    }
+  }
+
+  public fechaProduccion(fecha: string): string {
+    const [año, mes, dia] = fecha.slice(0, 10).split('-');
+    if (!año || !mes || !dia) return fecha;
+    return `${dia}/${mes}/${año}`;
   }
 
   public pedidosDelDia = computed(() => {
@@ -215,11 +285,25 @@ export class PedidosPage {
     return pedido.fecha_entregado ? 'ENTREGADO' : pedido.estado;
   }
 
-  public estadoPago(pedido: Pedido): string {
+  public estadoPago(pedido: Pedido): 'PAGO' | 'PAGO PARCIAL' | 'NO PAGO' {
     if (pedido.saldo <= 0) {
-      return 'Pago';
+      return 'PAGO';
     }
-    return 'No pago';
+    if (pedido.saldo < pedido.importe) {
+      return 'PAGO PARCIAL';
+    }
+    return 'NO PAGO';
+  }
+
+  public colorEstadoPago(pedido: Pedido): 'success' | 'warning' | 'danger' {
+    switch (this.estadoPago(pedido)) {
+      case 'PAGO':
+        return 'success';
+      case 'PAGO PARCIAL':
+        return 'warning';
+      case 'NO PAGO':
+        return 'danger';
+    }
   }
 
   public puedeMarcarListo =
@@ -232,17 +316,34 @@ export class PedidosPage {
   }
 
   public async eliminarPedido(pedido: Pedido): Promise<void> {
-    if (this.filtroVista() === 'pasados') return;
+    if (this.filtroVista() === 'pasados') {
+      try {
+        const pagos = await this.pagosService.getByPedido(pedido.id_pedido);
+        if (pagos.length > 0) {
+          this.errorService.addNotification(
+            NOTIFICATION_TYPES.WARNING,
+            'No se puede cancelar el pedido porque tiene pagos asociados',
+          );
+          return;
+        }
+      } catch (error: any) {
+        this.errorService.addErrorFromError(error);
+        return;
+      }
+    }
 
     const iniciado = this.produccionIniciada(pedido);
+    const pedidoPasado = this.filtroVista() === 'pasados';
     const alert = await this.alertController.create({
-      header: iniciado ? 'Cancelar pedido' : 'Eliminar pedido',
-      message: iniciado
-        ? `La producción ya comenzó. El pedido #${pedido.id_pedido} se cancelará y sus productos pasaran a mostrador`
-        : `¿Querés eliminar completamente el pedido #${pedido.id_pedido}?`,
+      header: iniciado || pedidoPasado ? 'Cancelar pedido' : 'Eliminar pedido',
+      message: pedidoPasado
+        ? `¿Querés cancelar el pedido #${pedido.id_pedido}? Sus productos pasarán a mostrador`
+        : iniciado
+          ? `La producción ya comenzó. El pedido #${pedido.id_pedido} se cancelará y sus productos pasaran a mostrador`
+          : `¿Querés eliminar completamente el pedido #${pedido.id_pedido}?`,
       buttons: [
         { text: 'Volver', role: 'cancel' },
-        { text: iniciado ? 'Cancelar pedido' : 'Eliminar pedido', role: 'destructive' },
+        { text: iniciado || pedidoPasado ? 'Cancelar pedido' : 'Eliminar pedido', role: 'destructive' },
       ],
     });
     await alert.present();
@@ -269,6 +370,9 @@ export class PedidosPage {
   public limpiarFiltros(): void {
     this.filtroFecha.set('');
     this.filtroCliente.set(undefined);
+    this.busquedaClienteFiltro.set('');
+    this.mostrarClientesFiltro.set(false);
+    this.indiceClienteFiltroActivo.set(-1);
     this.filtroProduccion.set(undefined);
     this.filtroEstado.set(undefined);
   }
